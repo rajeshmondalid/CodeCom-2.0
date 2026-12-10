@@ -1,0 +1,2 @@
+ALTER TABLE exam_attempts ADD COLUMN deadline_at DATETIME NULL;
+ALTER TABLE submissions ADD COLUMN language VARCHAR(20) NOT NULL DEFAULT 'c';

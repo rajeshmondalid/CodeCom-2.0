@@ -1,0 +1,6 @@
+/.env
+/.env.*
+/Admin/config.local.php
+/code.zip
+/error_log
+/database/snapshots/
