@@ -61,3 +61,8 @@ from the Volunteer applications page. Volunteer passwords are stored as hashes.
 
 See [OnlineCompiler.io setup](ONLINECOMPILER-JUDGE.md) for configuring and
 testing the hosted judge.
+# Volunteer portal access
+
+Administrators and volunteers use the same entry point: `Admin/login.php`. The administrator account is sent to the admin dashboard; an approved volunteer is sent to `Volunteer/index.php` and receives a separate, restricted session.
+
+Before using volunteer access, apply migrations `008_volunteer_registrations.sql` and `009_volunteer_portal_access.sql` in order. In **Admin > Volunteer applications**, set an account to **Active**, choose a role name, select its feature permissions, and save. Volunteers sign in with the email and password submitted on the volunteer registration form.

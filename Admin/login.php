@@ -6,6 +6,10 @@ if (isset($_SESSION['admin_email'])) {
     header('Location: index.php');
     exit;
 }
+if (isset($_SESSION['volunteer_id'])) {
+    header('Location: ../Volunteer/index.php');
+    exit;
+}
 
 // 2. Handle Login Logic
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -29,10 +33,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['admin_email'] = $user['em'];
         header('Location: index.php');
         exit;
-    } else {
-        header('Location: login.php?error=' . urlencode('Invalid email or password'));
-        exit;
     }
+
+    try {
+        require_once __DIR__ . '/config.php';
+        $statement = $pdo->prepare('SELECT id, password_hash, portal_status FROM volunteer_registrations WHERE email = ? LIMIT 1');
+        $statement->execute([strtolower($email)]);
+        $volunteer = $statement->fetch(PDO::FETCH_ASSOC);
+        if ($volunteer && password_verify($password, $volunteer['password_hash'])) {
+            if ($volunteer['portal_status'] !== 'active') {
+                $message = $volunteer['portal_status'] === 'suspended'
+                    ? 'Your volunteer portal access is suspended.'
+                    : 'Your volunteer application is awaiting portal approval.';
+                header('Location: login.php?error=' . urlencode($message));
+                exit;
+            }
+            session_regenerate_id(true);
+            $_SESSION['volunteer_id'] = (int) $volunteer['id'];
+            $pdo->prepare('UPDATE volunteer_registrations SET last_login_at = NOW() WHERE id = ?')
+                ->execute([(int) $volunteer['id']]);
+            header('Location: ../Volunteer/index.php');
+            exit;
+        }
+    } catch (PDOException $exception) {
+        error_log('Volunteer sign-in failed (SQLSTATE ' . $exception->getCode() . ').');
+    }
+
+    header('Location: login.php?error=' . urlencode('Invalid email or password'));
+    exit;
 }
 ?>
 <!DOCTYPE html>
@@ -94,6 +122,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             margin: 0; font-size: 1.8rem; color: #fff; 
             display: flex; align-items: center; justify-content: center; gap: 10px; 
         }
+        .signin-subtitle { margin: 8px 0 0; color: var(--text-muted); font-size: .86rem; }
         .brand-badge {
             display: inline-block;
             background: rgba(218, 54, 51, 0.15); /* Red/Orange Tint for Admin */
@@ -171,7 +200,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
 
         <div class="brand">
-            <h1>Admin sign-in</h1>
+            <h1>Portal sign-in</h1>
+            <p class="signin-subtitle">For administrators and approved volunteers</p>
         </div>
 
         <?php if (is_string($_GET['error'] ?? null)): ?>
@@ -183,7 +213,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <form action="" method="post">
             <div class="form-group">
-                <label class="form-label" for="admin-email">Administrator email</label>
+                <label class="form-label" for="admin-email">Email address</label>
                 <div class="input-wrapper">
                     <i data-lucide="user-cog" width="18" class="input-icon"></i>
                     <input required id="admin-email" name="email" class="form-input" type="email" autocomplete="username">
@@ -198,7 +228,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
             </div>
 
-            <button class="submit-btn" type="submit">Sign in</button>
+            <button class="submit-btn" type="submit">Continue to portal</button>
         </form>
     </div>
 

@@ -214,7 +214,7 @@ foreach ($additionalAdminNavigation as $item) {
 <aside class="admin-sidebar" aria-label="Admin navigation">
     <a class="admin-sidebar-brand" href="index.php">
         <span class="admin-sidebar-mark" aria-hidden="true">CC</span>
-        <span class="admin-sidebar-brand-copy"><strong>CodeCom</strong><small>ADMIN CONSOLE</small></span>
+        <span class="admin-sidebar-brand-copy"><strong>CodeCom</strong><small>ADMIN PORTAL</small></span>
     </a>
     <p class="admin-sidebar-label">Workspace</p>
     <nav aria-label="Admin pages">
@@ -237,6 +237,7 @@ foreach ($additionalAdminNavigation as $item) {
         </details>
     </nav>
     <div class="admin-sidebar-footer">
+        <a href="volunteers.php">Manage volunteer access</a>
         <a href="../index.php">Participant portal</a>
         <a href="logout.php">Sign out</a>
     </div>
