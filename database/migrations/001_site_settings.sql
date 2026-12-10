@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS site_settings (
+    id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
+    site_name VARCHAR(80) NOT NULL,
+    registration_open TINYINT(1) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

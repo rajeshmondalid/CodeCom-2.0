@@ -1,0 +1,17 @@
+[26-Aug-2025 17:52:43 UTC] Connection failed: SQLSTATE[28000] [1045] Access denied for user 'u651672092_nshmadmin'@'localhost' (using password: YES)
+[26-Aug-2025 17:52:44 UTC] Connection failed: SQLSTATE[28000] [1045] Access denied for user 'u651672092_nshmadmin'@'localhost' (using password: YES)
+[26-Aug-2025 17:52:45 UTC] Connection failed: SQLSTATE[28000] [1045] Access denied for user 'u651672092_nshmadmin'@'localhost' (using password: YES)
+[26-Aug-2025 17:52:46 UTC] Connection failed: SQLSTATE[28000] [1045] Access denied for user 'u651672092_nshmadmin'@'localhost' (using password: YES)
+[26-Aug-2025 17:52:46 UTC] Connection failed: SQLSTATE[28000] [1045] Access denied for user 'u651672092_nshmadmin'@'localhost' (using password: YES)
+[26-Aug-2025 17:52:49 UTC] Connection failed: SQLSTATE[28000] [1045] Access denied for user 'u651672092_nshmadmin'@'localhost' (using password: YES)
+[26-Aug-2025 17:52:49 UTC] Connection failed: SQLSTATE[28000] [1045] Access denied for user 'u651672092_nshmadmin'@'localhost' (using password: YES)
+[29-Aug-2025 04:07:39 UTC] Registration Error: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id_em' in 'WHERE'
+[29-Aug-2025 04:08:39 UTC] Registration Error: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id_em' in 'WHERE'
+[23-Sep-2025 15:59:31 UTC] Connection failed: SQLSTATE[28000] [1045] Access denied for user 'espyhqwn_codecom-admin'@'localhost' (using password: YES)
+[23-Sep-2025 15:59:31 UTC] Connection failed: SQLSTATE[28000] [1045] Access denied for user 'espyhqwn_codecom-admin'@'localhost' (using password: YES)
+[23-Sep-2025 15:59:40 UTC] Connection failed: SQLSTATE[28000] [1045] Access denied for user 'espyhqwn_codecom-admin'@'localhost' (using password: YES)
+[23-Sep-2025 15:59:43 UTC] Connection failed: SQLSTATE[28000] [1045] Access denied for user 'espyhqwn_codecom-admin'@'localhost' (using password: YES)
+[26-Jan-2026 04:39:15 UTC] Registration Error: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id_em' in 'WHERE'
+[26-Jan-2026 04:40:26 UTC] Registration Error: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id_em' in 'WHERE'
+[26-Jan-2026 04:41:17 UTC] Registration Error: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id_em' in 'WHERE'
+[06-Feb-2026 06:18:46 UTC] Connection failed: SQLSTATE[08004] [1040] Too many connections
