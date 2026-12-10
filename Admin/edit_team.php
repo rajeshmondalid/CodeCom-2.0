@@ -20,7 +20,9 @@ $message = "";
 $msg_type = "";
 
 // 1. Fetch Existing Data
-$stmt = $pdo->prepare("SELECT * FROM teams WHERE id = ?");
+$stmt = $pdo->prepare('SELECT id, team_name, ld_name, ld_em, ld_ph, ld_dept,
+    m1_name, m1_ph, m1_dept, m2_name, m2_ph, m2_dept, m3_name, m3_ph, m3_dept
+    FROM teams WHERE id = ?');
 $stmt->execute([$id]);
 $team = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -28,7 +30,6 @@ if (!$team) {
     http_response_code(404);
     die("Team not found.");
 }
-unset($team['psd']);
 $_SESSION['team_edit_csrf'] ??= bin2hex(random_bytes(32));
 $csrf = $_SESSION['team_edit_csrf'];
 
@@ -60,10 +61,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             || ($password !== '' && strlen(trim($password)) < 8)) {
             throw new InvalidArgumentException('Use a new password between 8 and 72 bytes, or leave it blank.');
         }
-        $duplicate = $pdo->prepare('SELECT 1 FROM teams WHERE id <> ? AND ld_em = ? LIMIT 1');
-        $duplicate->execute([$id, $values['ld_em']]);
-        if ($duplicate->fetchColumn()) {
-            throw new InvalidArgumentException('That leader email is already used by another team.');
+        if ($values['ld_em'] !== $team['ld_em']) {
+            $duplicate = $pdo->prepare('SELECT 1 FROM teams WHERE id <> ? AND ld_em = ? LIMIT 1');
+            $duplicate->execute([$id, $values['ld_em']]);
+            if ($duplicate->fetchColumn()) {
+                throw new InvalidArgumentException('That leader email is already used by another team.');
+            }
         }
         // Updated Query to include Departments
         $sql = "UPDATE teams SET 
