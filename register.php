@@ -102,13 +102,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         if ($duplicate->fetchColumn()) {
                             $error = 'That team name or leader email is already registered.';
                         } else {
-                            $insert = $pdo->prepare('INSERT INTO teams
-                                (team_name, ld_name, ld_em, ld_ph, ld_dept,
-                                 m1_name, m1_ph, m1_dept, m2_name, m2_ph, m2_dept,
-                                 m3_name, m3_ph, m3_dept, psd)
-                                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-                            $insert->execute([...array_values($values), password_hash($password, PASSWORD_BCRYPT)]);
-                            $success = true;
+                            $pdo->beginTransaction();
+                            try {
+                                $insert = $pdo->prepare('INSERT INTO teams
+                                    (team_name, ld_name, ld_em, ld_ph, ld_dept,
+                                     m1_name, m1_ph, m1_dept, m2_name, m2_ph, m2_dept,
+                                     m3_name, m3_ph, m3_dept, psd)
+                                    VALUES (:team_name, :ld_name, :ld_em, :ld_ph, :ld_dept,
+                                            :m1_name, :m1_ph, :m1_dept, :m2_name, :m2_ph, :m2_dept,
+                                            :m3_name, :m3_ph, :m3_dept, :psd)');
+                                $insert->execute($values + ['psd' => $password]);
+                                $check = $pdo->prepare('SELECT psd FROM teams WHERE id = ?');
+                                $check->execute([$pdo->lastInsertId()]);
+                                if ($check->fetchColumn() !== $password) {
+                                    throw new RuntimeException('The team password could not be stored intact.');
+                                }
+                                $pdo->commit();
+                                $success = true;
+                            } finally {
+                                if ($pdo->inTransaction()) {
+                                    $pdo->rollBack();
+                                }
+                            }
                         }
                     }
                 } finally {
@@ -120,6 +135,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             if ($success) {
                 $_SESSION['team_registered'] = true;
+                $_SESSION['registered_team_email'] = $values['ld_em'];
                 unset($_SESSION['registration_csrf']);
                 header('Location: register.php', true, 303);
                 exit;

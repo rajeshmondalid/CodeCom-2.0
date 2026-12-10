@@ -8,6 +8,7 @@
     <title><?= htmlspecialchars($pageTitle ?? 'Volunteer portal') ?> // CodeCom</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
     <link rel="stylesheet" href="../assets/css/theme.css">
+    <?php require dirname(__DIR__, 2) . '/Admin/partials/sidebar-style.php'; ?>
 </head>
 <body>
 <aside class="admin-sidebar" aria-label="Volunteer navigation">

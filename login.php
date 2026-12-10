@@ -53,6 +53,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 $siteSettings = readSiteSettings($pdo);
 $siteName = htmlspecialchars($siteSettings['site_name']);
+$registeredEmail = $_SESSION['registered_team_email'] ?? '';
+unset($_SESSION['registered_team_email']);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -82,7 +84,8 @@ $siteName = htmlspecialchars($siteSettings['site_name']);
             <?php endif; ?>
             <form method="post">
                 <label for="leader-email">Leader email</label>
-                <input required id="leader-email" name="email" type="email" autocomplete="username">
+                <input required id="leader-email" name="email" type="email" autocomplete="username"
+                       value="<?= htmlspecialchars($registeredEmail) ?>">
                 <label for="leader-password">Password</label>
                 <input required id="leader-password" name="password" type="password" autocomplete="current-password">
                 <button class="site-button" type="submit">Sign in</button>

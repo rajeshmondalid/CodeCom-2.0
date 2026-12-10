@@ -25,6 +25,7 @@ foreach ($additionalAdminNavigation as $item) {
     }
 }
 ?>
+<?php require __DIR__ . '/sidebar-style.php'; ?>
 <aside class="admin-sidebar" aria-label="Admin navigation">
     <a class="admin-sidebar-brand" href="index.php">
         <img class="codecom-logo" src="../images/logo.png" alt="CodeCom" width="168" height="56">

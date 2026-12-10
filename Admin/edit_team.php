@@ -79,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         $stmt = $pdo->prepare($sql);
         $stmt->execute([
-            $values['team_name'], $password !== '' ? password_hash(trim($password), PASSWORD_DEFAULT) : null,
+            $values['team_name'], $password !== '' ? trim($password) : null,
             $values['ld_name'], $values['ld_em'], $values['ld_ph'], $values['ld_dept'],
             $values['m1_name'], $values['m1_ph'], $values['m1_dept'],
             $values['m2_name'], $values['m2_ph'], $values['m2_dept'],
