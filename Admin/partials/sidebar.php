@@ -27,8 +27,8 @@ foreach ($additionalAdminNavigation as $item) {
 ?>
 <aside class="admin-sidebar" aria-label="Admin navigation">
     <a class="admin-sidebar-brand" href="index.php">
-        <span class="admin-sidebar-mark" aria-hidden="true">CC</span>
-        <span class="admin-sidebar-brand-copy"><strong>CodeCom</strong><small>ADMIN PORTAL</small></span>
+        <img class="codecom-logo" src="../images/logo.png" alt="CodeCom" width="168" height="56">
+        <span class="admin-sidebar-brand-copy"><small>ADMIN PORTAL</small></span>
     </a>
     <p class="admin-sidebar-label">Workspace</p>
     <nav aria-label="Admin pages">

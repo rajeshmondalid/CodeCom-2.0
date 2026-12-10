@@ -67,6 +67,7 @@ if(!$cert) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" type="image/png" href="images/logo.png">
     <meta charset="UTF-8">
     <title>Certificate - <?= htmlspecialchars($student_name) ?></title>
     

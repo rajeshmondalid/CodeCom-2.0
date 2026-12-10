@@ -41,6 +41,7 @@ if (isset($_GET['exam_id'])) {
         <!DOCTYPE html>
         <html lang="en">
         <head>
+            <link rel="icon" type="image/png" href="images/logo.png">
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <title>Exam attempt closed</title>
@@ -117,6 +118,7 @@ $siteName = htmlspecialchars(readSiteSettings($pdo)['site_name']);
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" type="image/png" href="images/logo.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Before you start // <?= $siteName ?></title>

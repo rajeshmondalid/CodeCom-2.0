@@ -57,6 +57,7 @@ $siteName = htmlspecialchars($siteSettings['site_name']);
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" type="image/png" href="images/logo.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Team sign-in // <?= $siteName ?></title>
@@ -65,7 +66,7 @@ $siteName = htmlspecialchars($siteSettings['site_name']);
 <body class="participant-login">
     <main class="signin-layout">
         <header class="signin-brand">
-            <img src="https://skf.edu.in/images/skf-newlogo-new1.jpg?v=3" alt="Supreme Knowledge Foundation" width="88" height="50">
+            <img class="codecom-logo" src="images/logo.png" alt="" width="144" height="48">
             <div>
                 <p class="signin-site"><?= $siteName ?></p>
                 <?php if ($siteSettings['site_subtitle'] !== ''): ?>

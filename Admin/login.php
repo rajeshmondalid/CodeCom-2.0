@@ -67,6 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" type="image/png" href="../images/logo.png">
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Admin sign-in // CodeCom</title>
@@ -197,7 +198,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <div class="login-card">
         <div class="logo-container">
-            <img src="https://skf.edu.in/images/skf-newlogo-new1.jpg?v=3" alt="Logo" class="logo-img">
+            <img src="../images/logo.png" alt="CodeCom" class="codecom-logo" width="240" height="80">
         </div>
 
         <div class="brand">

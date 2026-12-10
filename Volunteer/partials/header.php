@@ -2,6 +2,7 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark" class="shared-admin volunteer-portal">
 <head>
+    <link rel="icon" type="image/png" href="../images/logo.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= htmlspecialchars($pageTitle ?? 'Volunteer portal') ?> // CodeCom</title>
@@ -11,8 +12,8 @@
 <body>
 <aside class="admin-sidebar" aria-label="Volunteer navigation">
     <a class="admin-sidebar-brand" href="index.php">
-        <span class="admin-sidebar-mark" aria-hidden="true">CC</span>
-        <span class="admin-sidebar-brand-copy"><strong>CodeCom</strong><small>VOLUNTEER PORTAL</small></span>
+        <img class="codecom-logo" src="../images/logo.png" alt="CodeCom" width="168" height="56">
+        <span class="admin-sidebar-brand-copy"><small>VOLUNTEER PORTAL</small></span>
     </a>
     <p class="admin-sidebar-label">Workspace</p>
     <nav aria-label="Volunteer features">

@@ -161,6 +161,11 @@ a { color: var(--theme-link); }
 }
 .signin-brand { display: flex; align-items: center; gap: .85rem; margin-bottom: 1rem; }
 .signin-brand img { display: block; object-fit: contain; background: #fff; border-radius: .25rem; }
+.codecom-logo { display: block; max-width: 100%; height: auto; object-fit: contain; }
+.signin-brand img.codecom-logo { background: transparent; }
+.admin-sidebar .admin-sidebar-brand { align-items: flex-start; flex-direction: column; gap: .15rem; }
+.admin-login .codecom-logo { margin-inline: auto; }
+.dashboard-brand .codecom-logo, .signin-brand .codecom-logo { flex: 0 1 9rem; min-width: 0; }
 .signin-brand p { margin: 0; color: var(--theme-muted); font-size: .87rem; }
 .signin-brand .signin-site { color: var(--theme-text); font-size: 1.1rem; font-weight: 700; }
 .signin-form-panel {

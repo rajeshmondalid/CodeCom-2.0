@@ -2,6 +2,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" type="image/png" href="images/logo.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>About CodeCom</title>
@@ -21,6 +22,7 @@
         </div>
 
         <section class="hero">
+            <img class="codecom-logo" src="images/logo.png" alt="" width="180" height="60">
             <h1>About CodeCom</h1>
             <p>
                 CodeCom is the portal for team registration, coding exams, results, and certificates.

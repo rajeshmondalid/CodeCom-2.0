@@ -134,6 +134,7 @@ $siteName = htmlspecialchars($settings['site_name']);
 <!DOCTYPE html>
 <html lang="en" data-theme="dark" class="registration-page volunteer-registration-page">
 <head>
+    <link rel="icon" type="image/png" href="images/logo.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Volunteer registration // <?= $siteName ?></title>
@@ -146,7 +147,7 @@ $siteName = htmlspecialchars($settings['site_name']);
         <a href="register.php">Team registration</a>
     </nav>
     <header>
-        <span class="site-name"><?= $siteName ?></span>
+        <img class="codecom-logo" src="images/logo.png" alt="CodeCom" width="180" height="60">
         <h1>Volunteer registration</h1>
         <p>Join the CodeCom volunteer team.</p>
         <p class="volunteer-deadline"><strong>Registration closes at 10:00 AM IST on 14 December 2026.</strong></p>

@@ -47,6 +47,7 @@ if ($total_teams === 0) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" type="image/png" href="../images/logo.png">
     <meta charset="UTF-8">
     <title>Bulk Print (Page <?= $page ?>)</title>
     

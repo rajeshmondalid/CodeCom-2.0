@@ -154,6 +154,7 @@ function registrationField(string $key, array $fields, array $values, string $er
 <!DOCTYPE html>
 <html lang="en" data-theme="dark" class="registration-page">
 <head>
+    <link rel="icon" type="image/png" href="images/logo.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Team registration // <?= $siteName ?></title>
@@ -168,7 +169,7 @@ function registrationField(string $key, array $fields, array $values, string $er
         <?php endif; ?>
     </nav>
     <header>
-        <span class="site-name"><?= $siteName ?></span>
+        <img class="codecom-logo" src="images/logo.png" alt="CodeCom" width="180" height="60">
         <h1>Team registration</h1>
         <?php if (!$success && $registrationOpen && $settings['registration_intro'] !== ''): ?>
             <p><?= htmlspecialchars($settings['registration_intro']) ?></p>

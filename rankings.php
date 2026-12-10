@@ -178,6 +178,7 @@ if ($fragment) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" type="image/png" href="images/logo.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Leaderboard // <?= $siteName ?></title>
@@ -192,6 +193,7 @@ if ($fragment) {
     <main>
         <header class="rankings-header">
             <div>
+                <img class="codecom-logo" src="images/logo.png" alt="CodeCom" width="144" height="48">
                 <h1>Leaderboard</h1>
                 <?php if ($enabled): ?><p>Score = 100 points per solve + accuracy percentage + bonus.</p><?php endif; ?>
             </div>
