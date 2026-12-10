@@ -35,6 +35,7 @@ $title = $exam ? 'Edit Member' : 'Add Member';
 include __DIR__ . '/partials/common.php';
 ?>
 <body>
+    <?php require __DIR__ . '/partials/sidebar.php'; ?>
     <h1><?= $member ? 'Edit Member' : 'Add Member' ?></h1>
     <form method="POST">
         <label for="name">Name:</label>

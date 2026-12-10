@@ -75,6 +75,7 @@ $cert = $pdo->query("SELECT * FROM certificate_config WHERE id = 1")->fetch(PDO:
     <link rel="stylesheet" href="../assets/css/theme.css">
 </head>
 <body>
+    <?php require __DIR__ . '/partials/sidebar.php'; ?>
 
 <div class="container">
     <div class="header">

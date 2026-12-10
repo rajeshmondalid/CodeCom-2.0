@@ -203,6 +203,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="stylesheet" href="../assets/css/theme.css">
 </head>
 <body>
+    <?php require __DIR__ . '/partials/sidebar.php'; ?>
 
 <div class="container">
     <div class="header">

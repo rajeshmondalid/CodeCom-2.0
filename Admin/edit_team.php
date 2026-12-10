@@ -1,15 +1,18 @@
 <?php
-session_start();
-// Security Check
-if (!isset($_SESSION['admin_email'])) {
-    header('Location: login.php');
-    exit;
+$volunteerTeamEditor = ($volunteerTeamEditor ?? false) === true;
+if (!$volunteerTeamEditor) {
+    session_start();
+    if (empty($_SESSION['admin_email'])) {
+        header('Location: login.php');
+        exit;
+    }
 }
-include 'config.php';
-
-$id = $_GET['id'] ?? null;
+require_once __DIR__ . '/config.php';
+header('Cache-Control: no-store');
+$back = $volunteerTeamEditor ? 'feature.php?name=teams' : 'teams.php';
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 if (!$id) {
-    header("Location: teams.php");
+    header('Location: ' . $back);
     exit;
 }
 
@@ -22,12 +25,46 @@ $stmt->execute([$id]);
 $team = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$team) {
+    http_response_code(404);
     die("Team not found.");
 }
+unset($team['psd']);
+$_SESSION['team_edit_csrf'] ??= bin2hex(random_bytes(32));
+$csrf = $_SESSION['team_edit_csrf'];
 
 // 2. Handle Update
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!is_string($_POST['csrf'] ?? null) || !hash_equals($csrf, $_POST['csrf'])) {
+        http_response_code(403);
+        exit('The form expired. Reload it and try again.');
+    }
     try {
+        $limits = ['team_name' => 100, 'ld_name' => 100, 'ld_em' => 100, 'ld_ph' => 15, 'ld_dept' => 50];
+        for ($number = 1; $number <= 3; $number++) {
+            $limits += ["m{$number}_name" => 100, "m{$number}_ph" => 15, "m{$number}_dept" => 50];
+        }
+        $values = [];
+        foreach ($limits as $field => $limit) {
+            $value = $_POST[$field] ?? null;
+            if (!is_string($value) || !preg_match('/\A[^\p{Cc}]{0,' . $limit . '}\z/u', trim($value))) {
+                throw new InvalidArgumentException('Check the length and characters of the team details.');
+            }
+            $values[$field] = trim($value);
+        }
+        if ($values['team_name'] === '' || $values['ld_name'] === '' || $values['ld_ph'] === ''
+            || !filter_var($values['ld_em'], FILTER_VALIDATE_EMAIL)) {
+            throw new InvalidArgumentException('Enter a team name, leader name, valid email, and phone.');
+        }
+        $password = $_POST['psd'] ?? '';
+        if (!is_string($password) || str_contains($password, "\0") || strlen(trim($password)) > 72
+            || ($password !== '' && strlen(trim($password)) < 8)) {
+            throw new InvalidArgumentException('Use a new password between 8 and 72 bytes, or leave it blank.');
+        }
+        $duplicate = $pdo->prepare('SELECT 1 FROM teams WHERE id <> ? AND ld_em = ? LIMIT 1');
+        $duplicate->execute([$id, $values['ld_em']]);
+        if ($duplicate->fetchColumn()) {
+            throw new InvalidArgumentException('That leader email is already used by another team.');
+        }
         // Updated Query to include Departments
         $sql = "UPDATE teams SET 
                 team_name = ?, psd = COALESCE(?, psd),
@@ -39,11 +76,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         $stmt = $pdo->prepare($sql);
         $stmt->execute([
-            $_POST['team_name'], ($_POST['psd'] ?? '') !== '' ? $_POST['psd'] : null,
-            $_POST['ld_name'], $_POST['ld_em'], $_POST['ld_ph'], $_POST['ld_dept'],
-            $_POST['m1_name'], $_POST['m1_ph'], $_POST['m1_dept'],
-            $_POST['m2_name'], $_POST['m2_ph'], $_POST['m2_dept'],
-            $_POST['m3_name'], $_POST['m3_ph'], $_POST['m3_dept'],
+            $values['team_name'], $password !== '' ? password_hash(trim($password), PASSWORD_DEFAULT) : null,
+            $values['ld_name'], $values['ld_em'], $values['ld_ph'], $values['ld_dept'],
+            $values['m1_name'], $values['m1_ph'], $values['m1_dept'],
+            $values['m2_name'], $values['m2_ph'], $values['m2_dept'],
+            $values['m3_name'], $values['m3_ph'], $values['m3_dept'],
             $id
         ]);
 
@@ -51,15 +88,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $msg_type = "success";
         
         // Refresh data to show updated values immediately
-        $stmt = $pdo->prepare("SELECT * FROM teams WHERE id = ?");
-        $stmt->execute([$id]);
-        $team = $stmt->fetch(PDO::FETCH_ASSOC);
+        $team = array_replace($team, $values);
 
+    } catch (InvalidArgumentException $e) {
+        $message = $e->getMessage();
+        $msg_type = "error";
     } catch (PDOException $e) {
-        $message = "Error: " . $e->getMessage();
+        error_log('Team update failed: ' . $e->getCode());
+        $message = 'Could not save the team.';
         $msg_type = "error";
     }
 }
+if ($volunteerTeamEditor):
+    $pageTitle = 'Edit team';
+    require dirname(__DIR__) . '/Volunteer/partials/header.php';
+else:
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -165,18 +208,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="stylesheet" href="../assets/css/theme.css">
 </head>
 <body>
+    <?php require __DIR__ . '/partials/sidebar.php'; ?>
+<?php endif; ?>
 
-<div class="container">
-    <div class="header">
+<div class="container team-editor">
+    <div class="header portal-heading portal-heading-row">
         <h1>Edit Team #<?= htmlspecialchars($team['id']) ?></h1>
-        <a href="teams.php" class="back-link"><i data-lucide="arrow-left"></i> Back to Teams</a>
+        <a href="<?= htmlspecialchars($back) ?>" class="back-link">Back to Teams</a>
     </div>
 
     <?php if ($message): ?>
-        <div class="alert <?= $msg_type ?>"><?= htmlspecialchars($message) ?></div>
+        <div class="alert portal-alert <?= $msg_type ?>" role="<?= $msg_type === 'error' ? 'alert' : 'status' ?>"><?= htmlspecialchars($message) ?></div>
     <?php endif; ?>
 
     <form method="POST">
+        <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
         
         <div class="card">
             <div class="section-title"><i data-lucide="shield"></i> Credentials</div>
@@ -187,7 +233,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
                 <div>
                     <label>Password</label>
-                    <input type="password" name="psd" autocomplete="new-password" placeholder="Leave blank to keep current password">
+                    <input type="password" name="psd" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Leave blank to keep current password">
                 </div>
             </div>
         </div>
@@ -249,8 +295,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </form>
 </div>
 
+<?php if ($volunteerTeamEditor): ?>
+    <?php require dirname(__DIR__) . '/Volunteer/partials/footer.php'; ?>
+<?php else: ?>
 <script>
     lucide.createIcons();
 </script>
 </body>
 </html>
+<?php endif; ?>

@@ -21,25 +21,48 @@ images/               Existing public image URLs
 tools/                CLI maintenance and verification scripts
 ```
 
-Use the existing installation's `Admin/config.php` for database settings and
-the compiler key. Deploy the new directories together with the PHP entry
-points. Keep the Apache `.htaccess` files in place to deny direct access to
-internal PHP and database files. If you use a different web server, configure
-the equivalent restrictions there.
+Configure `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and
+`ONLINECOMPILER_API_KEY` with environment variables, or copy
+`Admin/config.example.php` to the ignored `Admin/config.local.php` and set the
+values there. Never commit the local configuration or credentials. Deploy the
+new directories together with the PHP entry points. Keep the Apache
+`.htaccess` files in place to deny direct access to internal PHP and database
+files. If you use a different web server, configure the equivalent
+restrictions there.
 
 For an existing database that still needs website settings and public team
 registration, apply the numbered SQL files under `database/migrations/` in
 order. If you already applied the original `site_settings.sql` and
 `team_registration.sql`, moving them does not require running them again.
-Historical dumps and scripts are kept separately and are not part of this
-upgrade.
+Historical database snapshots are excluded from source control because they
+may contain production data.
 
 Apply `003_exam_monitoring.sql` before deploying the updated exam and
 leaderboard pages. Deploy between exams because open editor tabs will need
 to reload to use the new exam-specific tokens. Active solve time starts
-being recorded after deployment.
-Historical elapsed times are retained in the database and are not shown as
-active solve time.
+being recorded after deployment. Historical elapsed times are retained in
+the database and are not shown as active solve time.
+
+Apply `004_site_preferences.sql` to enable the expanded Website Settings
+page. Existing site names and registration settings are retained.
+
+Apply `005_exam_monitor_history.sql` before deploying the update that keeps
+monitoring records when exam attempts are reset. Open editor tabs must
+reload to use the new attempt-specific tokens.
+
+Apply `006_help_desk_queries.sql` to enable student help-desk reports and the
+admin Queries page.
+
+Apply `007_help_desk_replies.sql` to enable admin replies and team notifications.
+
+Apply `008_volunteer_registrations.sql` to collect volunteer applications. Admins
+can pause or resume applications from Website Settings and review submissions
+from the Volunteer applications page. Volunteer passwords are stored as hashes.
 
 See [OnlineCompiler.io setup](ONLINECOMPILER-JUDGE.md) for configuring and
 testing the hosted judge.
+# Volunteer portal access
+
+Administrators and volunteers use the same entry point: `Admin/login.php`. The administrator account is sent to the admin dashboard; an approved volunteer is sent to `Volunteer/index.php` and receives a separate, restricted session.
+
+Before using volunteer access, apply migrations `008_volunteer_registrations.sql` and `009_volunteer_portal_access.sql` in order. In **Admin > Volunteer applications**, set an account to **Active**, choose a role name, select its feature permissions, and save. Volunteers sign in with the email and password submitted on the volunteer registration form.

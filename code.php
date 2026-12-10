@@ -21,12 +21,18 @@ if (!$exam_id) {
     die("Error: No Exam Session Found.");
 }
 
-$deadline = activeExamDeadline($pdo);
+$activeAttempt = findActiveExamAttempt($pdo);
+$deadline = (int) ($activeAttempt['deadline'] ?? 0);
 $monitorSummary = examMonitorSummary(examMonitorState($pdo, (int) $exam_id, (int) $_SESSION['team_id']));
 if (!$deadline) {
+    if (boundExamAttemptWasReset($pdo) && !$monitorSummary['terminated']) {
+        header('Location: startexam.php?exam_id=' . (int) $exam_id);
+        exit;
+    }
     header('Location: ' . ($monitorSummary['terminated'] ? 'examlocked.php' : 'examended.php'));
     exit;
 }
+$_SESSION['exam_attempt_id'] = (int) $activeAttempt['id'];
 $availableLanguages = availableExamLanguages();
 $siteName = htmlspecialchars(readSiteSettings($pdo)['site_name']);
 
@@ -38,6 +44,8 @@ $team_data = $stmt->fetch(PDO::FETCH_ASSOC);
 if (!$team_data) {
     die("Team data not found.");
 }
+$helpTeam = $team_data;
+$helpSource = 'exam';
 
 // 4. Fetch All Questions & Randomize
 try {
@@ -217,7 +225,7 @@ try {
     }
     #output-text { color: var(--text-main); white-space: pre-wrap; }
     #error-text { color: var(--danger); font-weight: 600; white-space: pre-wrap; }
-    #success-text { color: var(--primary); font-weight: 600; white-space: pre-wrap; }
+    #success-text { color: var(--theme-link); font-weight: 600; white-space: pre-wrap; }
     #loading-svg { margin: 20px auto; display: block; }
 
     /* CONTROLS */
@@ -277,6 +285,7 @@ try {
     #completion-progress { color: #dbeaff; font-variant-numeric: tabular-nums; }
     .completion-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
     .completion-actions button { min-height: 44px; background: #dbeaff; color: #0b2c6a; }
+    .completion-actions button[hidden] { display: none; }
     #question-progress { font-variant-numeric: tabular-nums; color: var(--text-muted); font-size: .875rem; }
     #fullscreen-gate section { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 16px; padding: 32px; }
     #fullscreen-gate h1 { margin: 0 0 12px; text-wrap: balance; }
@@ -302,6 +311,7 @@ try {
       <p class="exam-monitor-status" data-monitor-status role="status"></p>
       <p class="exam-monitor-connection" data-monitor-connection role="status"></p>
       <button type="button" id="enter-fullscreen" disabled>Enter fullscreen</button>
+      <a class="site-button" id="rejoin-exam" href="startexam.php?exam_id=<?= (int) $exam_id ?>" hidden>Rejoin exam</a>
       <noscript>Enable JavaScript and reload to open the exam workspace.</noscript>
     </section>
   </div>
@@ -329,6 +339,7 @@ try {
       </div>
       
       <div style="margin-top: auto;">
+        <button type="button" data-open-help>Help / report a technical issue</button>
         <button id="previous-question" type="button">Previous problem</button>
         <button id="next-question" type="button">Next problem</button>
       </div>
@@ -381,17 +392,18 @@ try {
         </svg>
 
         <div id="output-text"></div>
-        <div id="error-text"></div>
-        <div id="success-text"></div>
+        <div id="error-text" role="status"></div>
+        <div id="success-text" role="status"></div>
       </div>
 
       <div class="controls-bar">
-        <label for="custom-input">Standard input for Run Code</label>
-        <textarea id="custom-input" rows="2" spellcheck="false" placeholder="Enter input or use the example"></textarea>
+        <label for="custom-input">Input for the preview run</label>
+        <textarea id="custom-input" rows="2" spellcheck="false" aria-describedby="sample-run-hint" placeholder="Enter input or use the example"></textarea>
+        <small id="sample-run-hint">Run Code saves a hidden-test verdict and can show output for the input here. You can retry until the solution passes.</small>
         <div class="workspace-actions">
           <button id="sample-input-btn" type="button" class="btn-effects runcode">Use example input</button>
-          <button id="runcode-btn" type="button" class="btn-effects runcode">Run Code</button>
-          <button id="submitcode-btn" type="button" class="btn-effects submitcode">Submit Code</button>
+          <button id="runcode-btn" type="button" class="btn-effects submitcode">Run Code</button>
+          <button id="submitcode-btn" type="button" class="btn-effects runcode">Submit only</button>
         </div>
       </div>
     </div>
@@ -405,12 +417,17 @@ try {
         <div class="completion-actions">
           <button id="completion-previous" type="button" class="btn-effects">Previous problem</button>
           <button id="completion-next" type="button" class="btn-effects">Next problem</button>
+          <button id="completion-exit" type="button" class="btn-effects" hidden>Exit to Home</button>
         </div>
       </div>
     </section>
   </div>
 
+  <?php require __DIR__ . '/app/Site/help_dialog.php'; ?>
+  <?php require __DIR__ . '/app/Site/help_reply_notification.php'; ?>
+
   <script src="https://cdn.jsdelivr.net/npm/ace-builds@1.36.5/src-noconflict/ace.js"></script>
+  <script src="assets/js/help-desk.js" defer></script>
   
   <script>
     const examQuestions = <?= json_encode($all_questions, JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
@@ -418,7 +435,7 @@ try {
     const initialQuestion = <?= $qnid ?>;
     
     const examDeadline = <?= $deadline * 1000 ?>;
-    const examClockOffset = <?= time() * 1000 ?> - Date.now();
+    const examClockOffset = <?= (int) (microtime(true) * 1000) ?> - Date.now();
     const examToken = <?= json_encode(examCsrfToken()) ?>;
     const initialMonitor = <?= json_encode($monitorSummary) ?>;
     const examLanguages = <?= json_encode(examLanguages(), JSON_HEX_TAG) ?>;

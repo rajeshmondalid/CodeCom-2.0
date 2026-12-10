@@ -69,12 +69,7 @@ $notices = $stmt->fetchAll(PDO::FETCH_ASSOC);
         * { box-sizing: border-box; }
         body { background-color: var(--bg-body); color: var(--text-main); font-family: 'Inter', sans-serif; margin: 0; display: flex; min-height: 100vh; }
         
-        /* Sidebar */
-        .sidebar { width: 260px; background: #000; border-right: 1px solid var(--border); padding: 24px; display: flex; flex-direction: column; position: fixed; height: 100%; }
-        .nav-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; color: var(--text-muted); text-decoration: none; border-radius: 8px; font-weight: 500; margin-bottom: 4px; }
-        .nav-item:hover, .nav-item.active { background: var(--bg-input); color: #fff; }
-        
-        .main { margin-left: 260px; flex: 1; padding: 40px; }
+        .main { margin-left: 0; flex: 1; padding: 40px; }
         .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
         
         .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 30px; }
@@ -107,11 +102,7 @@ $notices = $stmt->fetchAll(PDO::FETCH_ASSOC);
 </head>
 <body>
 
-    <nav class="sidebar">
-        <div style="font-size:1.2rem; font-weight:800; color:#fff; margin-bottom:40px;">AdminHub</div>
-        <a href="index.php" class="nav-item"><i data-lucide="home" size="20"></i> Dashboard</a>
-        <a href="manage_notices.php" class="nav-item active"><i data-lucide="bell" size="20"></i> Notices</a>
-    </nav>
+    <?php require __DIR__ . '/partials/sidebar.php'; ?>
 
     <main class="main">
         <div class="header"><h1>Notice Board Manager</h1></div>

@@ -34,6 +34,7 @@ $title = $result ? 'Edit Result' : 'Add Result';
 include __DIR__ . '/partials/common.php';
 ?>
 <body>
+    <?php require __DIR__ . '/partials/sidebar.php'; ?>
     <h1><?= $result ? 'Edit Result' : 'Add Result' ?></h1>
     <form method="POST">
         <label for="team_id">Team ID:</label>

@@ -34,7 +34,7 @@ if (strlen($raw) > 524288 || !is_string($language) || !isset(examLanguages()[$la
     !is_int($question) || $question < 1 || !in_array($action, ['run', 'submit'], true)) {
     respond(400, ['message' => 'Invalid source, language, question, or input.']);
 }
-require 'Admin/config.php';
+require_once __DIR__ . '/Admin/config.php';
 try {
     if (!activeExamDeadline($pdo)) {
         respond(403, ['message' => 'This exam attempt is closed.']);
@@ -70,20 +70,11 @@ try {
     if ((int) ($state['active_question_id'] ?? 0) === $question) {
         updateExamWorkspace($pdo, $exam, $team, null, $state);
     }
-    $secondsAtSubmission = false;
-    if ($action === 'submit') {
-        $time = $pdo->prepare('SELECT active_seconds FROM exam_problem_active_time
-            WHERE exam_id = ? AND team_id = ? AND question_id = ? AND solved_at IS NULL');
-        $time->execute([$exam, $team, $question]);
-        $secondsAtSubmission = $time->fetchColumn();
-    }
+    $time = $pdo->prepare('SELECT active_seconds FROM exam_problem_active_time
+        WHERE exam_id = ? AND team_id = ? AND question_id = ? AND solved_at IS NULL');
+    $time->execute([$exam, $team, $question]);
+    $secondsAtSubmission = $time->fetchColumn();
     $pdo->commit();
-
-    if ($action === 'run') {
-        $result = judgeCode($language, $code, $stdin);
-        respond(200, ['output' => $result['stage']['stdout'], 'error' =>
-            $result['stage']['stderr'] ?: ($result['stage']['message'] ?? '')]);
-    }
 
     $cases = [];
     for ($i = 1; $i <= 4; $i++) {
@@ -96,8 +87,9 @@ try {
     if (!$cases) {
         respond(503, ['message' => 'No hidden tests are configured for this question.']);
     }
-    set_time_limit(75);
-    $passed = judgeSubmission($language, $code, $cases);
+    set_time_limit(105);
+    $verdict = judgeSubmission($language, $code, $cases);
+    $passed = $verdict === 'accepted';
     $pdo->beginTransaction();
     lockExamAttempt($pdo, $exam, $team);
     if (!activeExamDeadline($pdo)) {
@@ -121,7 +113,26 @@ try {
         $finish->execute([(int) $secondsAtSubmission, $exam, $team, $question]);
     }
     $pdo->commit();
-    respond(200, ['passed' => $passed, 'solved' => $passed || !empty($previous['pass'])]);
+
+    $response = ['passed' => $passed, 'solved' => $passed || !empty($previous['pass']), 'verdict' => $verdict];
+    // Save the hidden verdict first. A preview failure must not undo the result.
+    if ($action === 'run' && !$response['solved']) {
+        try {
+            $result = judgeCode($language, $code, $stdin);
+            $stage = $result['stage'];
+            $response['output'] = $stage['stdout'];
+            $response['error'] = $stage['stderr'] ?: ($stage['message'] ?? ($result['ok'] ? '' : 'Preview execution failed.'));
+            $sampleInput = (string) ($problem['ex_in'] ?? '');
+            $sampleOutput = $problem['ex_out'] ?? null;
+            if ($result['ok'] && is_string($sampleOutput) && ($sampleInput !== '' || $sampleOutput !== '')
+                && str_replace(["\r\n", "\r"], "\n", $stdin) === str_replace(["\r\n", "\r"], "\n", $sampleInput)) {
+                $response['sample'] = comparePublicSample($stage['stdout'], $sampleOutput);
+            }
+        } catch (Throwable $error) {
+            $response['error'] = 'The preview could not run. Your hidden-test result was saved.';
+        }
+    }
+    respond(200, $response);
 } catch (ExamJudgeBusy $error) {
     respond(503, ['message' => 'The code judge is busy or has reached its usage limit. Please retry shortly. Your draft is still in the editor.']);
 } catch (ExamJudgeOffline $error) {

@@ -165,6 +165,7 @@ $questions = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <link rel="stylesheet" href="../assets/css/theme.css">
 </head>
 <body>
+    <?php require __DIR__ . '/partials/sidebar.php'; ?>
 
     <div class="header">
         <a href="index.php" class="back-btn" title="Back to Dashboard">

@@ -28,6 +28,7 @@ $title = "Delete Exam";
 include __DIR__ . '/partials/common.php';
 ?>
 <body>
+    <?php require __DIR__ . '/partials/sidebar.php'; ?>
     <h1>Delete Exam</h1>
     <?php if (isset($error_message)): ?>
         <p style="color: red;"><?php echo htmlspecialchars($error_message); ?></p>

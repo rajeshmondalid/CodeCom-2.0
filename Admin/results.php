@@ -2,6 +2,19 @@
 require dirname(__DIR__) . '/app/Admin/require_admin.php';
 require "config.php";
 
+$title = 'Exam results';
+require __DIR__ . '/partials/common.php';
+?>
+<body class="results-admin">
+    <style>
+        .results-content { width: min(100%, 76rem); margin: 0 auto; }
+        .results-table-wrap { overflow-x: auto; }
+    </style>
+    <?php require __DIR__ . '/partials/sidebar.php'; ?>
+    <main class="results-content">
+        <h1>Exam results</h1>
+        <div class="results-table-wrap">
+<?php
 try {
     // Fetch all exams
     $stmt = $pdo->query("SELECT * FROM exams");
@@ -71,3 +84,7 @@ try {
 // Close the connection
 $pdo = null;
 ?>
+        </div>
+    </main>
+</body>
+</html>

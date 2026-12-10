@@ -27,6 +27,7 @@ $title = "Add Result";
 include __DIR__ . '/partials/common.php';
 ?>
 <body>
+    <?php require __DIR__ . '/partials/sidebar.php'; ?>
     <h1>Add Result</h1>
     <form method="POST">
         <label for="team_id">Team ID:</label>

@@ -2,6 +2,8 @@
 require dirname(__DIR__) . '/app/Admin/require_admin.php';
 require 'config.php';
 $_SESSION['attempt_reset_csrf'] ??= bin2hex(random_bytes(32));
+$attemptResetMessage = $_SESSION['attempt_reset_message'] ?? '';
+unset($_SESSION['attempt_reset_message']);
 
 // 1. Fetch Data
 try {
@@ -94,7 +96,11 @@ foreach ($submissions as $submission) {
     <link rel="stylesheet" href="../assets/css/theme.css">
 </head>
 <body>
+    <?php require __DIR__ . '/partials/sidebar.php'; ?>
 
+    <?php if ($attemptResetMessage !== ''): ?>
+        <p role="status"><?= htmlspecialchars($attemptResetMessage) ?></p>
+    <?php endif; ?>
     <div class="header">
         <div style="display:flex; align-items:center; gap:20px;">
             <a href="index.php" class="back-btn" title="Back to Dashboard">
@@ -168,7 +174,7 @@ foreach ($submissions as $submission) {
                     <input type="hidden" name="team_id" value="<?= $tid ?>">
                     <button type="submit" class="btn view-btn" style="width:100%">View Code</button>
                 </form>
-                <form action="delete_attempt.php" method="post" onsubmit="return confirm('Reset all attempts for this team?');">
+                <form action="delete_attempt.php" method="post" onsubmit="return confirm('Reset all attempts for this team? Browser activity and submissions will be kept.');">
                     <input type="hidden" name="team_id" value="<?= (int) $tid ?>">
                     <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['attempt_reset_csrf']) ?>">
                     <button type="submit" class="btn delete-btn" aria-label="Reset team attempts">

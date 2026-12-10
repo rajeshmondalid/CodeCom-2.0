@@ -214,6 +214,7 @@ $exams = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <link rel="stylesheet" href="../assets/css/theme.css">
 </head>
 <body>
+    <?php require __DIR__ . '/partials/sidebar.php'; ?>
 
     <div class="header">
         <h1>Exams</h1>

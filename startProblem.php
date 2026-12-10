@@ -21,6 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' ||
 
 $input = json_decode(file_get_contents('php://input', false, null, 0, 1024), true);
 $question = $input['question_id'] ?? null;
+$statusOnly = ($input['status_only'] ?? false) === true;
 if (!is_array($input) || !array_key_exists('question_id', $input)
     || ($question !== null && (!is_int($question) || $question < 1))) {
     timingResponse(400, ['message' => 'Invalid question.']);
@@ -32,10 +33,19 @@ try {
     $team = (int) $_SESSION['team_id'];
     $pdo->beginTransaction();
     lockExamAttempt($pdo, $exam, $team);
-    $state = examMonitorState($pdo, $exam, $team);
     if (!activeExamDeadline($pdo)) {
+        if (boundExamAttemptWasReset($pdo)) {
+            $pdo->rollBack();
+            timingResponse(409, ['reset' => true, 'message' => 'This attempt was reset. Rejoin to start a new timer.']);
+        }
+        $state = examMonitorState($pdo, $exam, $team);
         $pdo->rollBack();
         timingResponse(403, examMonitorSummary($state) + ['message' => 'This exam attempt is closed.']);
+    }
+    $state = examMonitorState($pdo, $exam, $team);
+    if ($statusOnly) {
+        $pdo->commit();
+        timingResponse(200, examMonitorSummary($state));
     }
     if ($question !== null) {
         $valid = $pdo->prepare('SELECT 1 FROM questions WHERE id = ? AND exam_id = ?');

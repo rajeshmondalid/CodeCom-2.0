@@ -119,6 +119,7 @@ if ($total_teams === 0) {
     </style>
 </head>
 <body>
+    <?php require __DIR__ . '/partials/sidebar.php'; ?>
 
     <div class="controls-bar no-print">
         <div class="status">

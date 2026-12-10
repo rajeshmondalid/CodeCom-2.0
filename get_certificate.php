@@ -58,12 +58,11 @@ $members = [
     </style>
     <link rel="stylesheet" href="assets/css/theme.css">
 </head>
-<body>
+<body class="participant-certificates">
 
 <div class="container">
     <div class="header">
-        <i data-lucide="award" size="40" color="#6366f1"></i>
-        <h1>Your Certificates</h1>
+        <h1>Team certificates</h1>
         <p>Select a member to view and download their certificate.</p>
     </div>
 
@@ -75,7 +74,7 @@ $members = [
                     <h3><?= htmlspecialchars($data['name']) ?></h3>
                     <span><?= htmlspecialchars($data['role']) ?></span>
                 </div>
-                <a href="print_certificate.php?team_id=<?= $team['id'] ?>&role=<?= $role_key ?>" target="_blank" class="download-btn">
+                <a href="print_certificate.php?team_id=<?= $team['id'] ?>&role=<?= $role_key ?>" target="_blank" rel="noopener noreferrer" class="download-btn">
                     <i data-lucide="download" size="16"></i> Download
                 </a>
             </div>
@@ -86,6 +85,7 @@ $members = [
     <a href="index.php" class="back-btn"><i data-lucide="arrow-left" size="18"></i> Back to Dashboard</a>
 </div>
 
+<?php require __DIR__ . '/app/Site/help_reply_notification.php'; ?>
 <script>lucide.createIcons();</script>
 </body>
 </html>

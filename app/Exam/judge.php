@@ -99,7 +99,26 @@ function missingExamLanguages(): array
 
 function normalizeExamOutput(string $output): string
 {
-    return trim(str_replace(["\r\n", "\r"], "\n", $output));
+    $lines = explode("\n", str_replace(["\r\n", "\r"], "\n", $output));
+    $lines = array_map(static fn (string $line): string => rtrim($line, " \t\v\f"), $lines);
+    return rtrim(implode("\n", $lines), "\n");
+}
+
+function comparePublicSample(string $output, string $expected): array
+{
+    $actual = normalizeExamOutput($output);
+    $expectedNormalized = normalizeExamOutput($expected);
+    if ($actual === $expectedNormalized) {
+        return ['matches' => true, 'expected' => $expected, 'message' => 'Sample output matches.'];
+    }
+    $message = 'Sample output does not match. Compare your output with the expected sample, including line breaks.';
+    if ($expectedNormalized !== '' && str_ends_with($actual, $expectedNormalized)) {
+        $prefix = substr($actual, 0, -strlen($expectedNormalized));
+        if (preg_match('/\p{L}/u', $prefix) && preg_match('/[\s:=]\z/', $prefix)) {
+            $message = 'The expected sample appears after extra text. Remove prompts or labels and print only the requested result.';
+        }
+    }
+    return ['matches' => false, 'expected' => $expected, 'message' => $message];
 }
 
 function examJudgeReady(): bool
@@ -192,7 +211,7 @@ function examJudgePost(array $connection, array $payload, int $timeout): array
     return json_decode($body, true, 32, JSON_THROW_ON_ERROR);
 }
 
-function judgeSubmission(string $language, string $source, array $cases): bool
+function judgeSubmission(string $language, string $source, array $cases): string
 {
     // Native compiler IDs used by OnlineCompiler.io's batch grading endpoint.
     $compilers = [
@@ -231,11 +250,11 @@ function judgeSubmission(string $language, string $source, array $cases): bool
         throw new RuntimeException('Unexpected hidden test count from the judge.');
     }
     if ($verdict === 'accepted' && ($result['passed'] ?? null) === count($tests)) {
-        return true;
+        return 'accepted';
     }
     if (in_array($verdict, ['wrong_answer', 'compilation_error', 'runtime_error',
         'time_limit_exceeded', 'memory_limit_exceeded', 'output_limit_exceeded'], true)) {
-        return false;
+        return $verdict;
     }
     throw new RuntimeException('Unexpected hidden test verdict from the judge.');
 }

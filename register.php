@@ -9,6 +9,7 @@ header('Cache-Control: no-store');
 $settings = readSiteSettings($pdo);
 $siteName = htmlspecialchars($settings['site_name']);
 $registrationOpen = $settings['registration_open'];
+$maxTeammates = $settings['max_teammates'];
 $success = !empty($_SESSION['team_registered']);
 unset($_SESSION['team_registered']);
 $_SESSION['registration_csrf'] ??= bin2hex(random_bytes(32));
@@ -61,12 +62,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $errorField = 'password';
             }
         }
+        $highestMember = 0;
         for ($number = 1; $number <= 3 && $error === ''; $number++) {
             $name = $values["m{$number}_name"];
             $phone = $values["m{$number}_ph"];
             $department = $values["m{$number}_dept"];
-            if (($name !== '' || $phone !== '' || $department !== '')
-                && ($name === '' || $department === '' || !preg_match('/\A[0-9]{10}\z/', $phone))) {
+            if ($name === '' && $phone === '' && $department === '') {
+                continue;
+            }
+            $highestMember = $number;
+            if ($number > $maxTeammates) {
+                $error = 'The registration limit has changed. Review the teammates shown and submit again.';
+            } elseif ($name === '' || $department === '' || !preg_match('/\A[0-9]{10}\z/', $phone)) {
                 $error = "Enter all details and a 10-digit phone number for member {$number}, or leave that member blank.";
                 $errorField = "m{$number}_name";
             }
@@ -82,9 +89,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     throw new RuntimeException('Registration lock unavailable.');
                 }
                 try {
-                    if (!readSiteSettings($pdo)['registration_open']) {
-                        $registrationOpen = false;
+                    $settings = readSiteSettings($pdo);
+                    $maxTeammates = $settings['max_teammates'];
+                    $registrationOpen = $settings['registration_open'];
+                    if (!$registrationOpen) {
                         http_response_code(403);
+                    } elseif ($highestMember > $maxTeammates) {
+                        $error = 'The registration limit has changed. Review the teammates shown and submit again.';
                     } else {
                         $duplicate = $pdo->prepare('SELECT 1 FROM teams WHERE team_name = ? OR ld_em = ? LIMIT 1');
                         $duplicate->execute([$values['team_name'], $values['ld_em']]);
@@ -150,12 +161,17 @@ function registrationField(string $key, array $fields, array $values, string $er
 </head>
 <body>
 <main>
-    <nav aria-label="Participant navigation"><a href="login.php">Team sign-in</a></nav>
+    <nav aria-label="Participant navigation">
+        <a href="login.php">Team sign-in</a>
+        <?php if ($settings['volunteer_registration_open']): ?>
+            <a href="volunteer-register.php">Volunteer registration</a>
+        <?php endif; ?>
+    </nav>
     <header>
         <span class="site-name"><?= $siteName ?></span>
         <h1>Team registration</h1>
-        <?php if (!$success && $registrationOpen): ?>
-            <p>The team leader submits this form and uses the email and password below to sign in.</p>
+        <?php if (!$success && $registrationOpen && $settings['registration_intro'] !== ''): ?>
+            <p><?= htmlspecialchars($settings['registration_intro']) ?></p>
         <?php endif; ?>
     </header>
     <?php if ($success): ?>
@@ -167,7 +183,9 @@ function registrationField(string $key, array $fields, array $values, string $er
     <?php elseif (!$registrationOpen): ?>
         <section class="form-section">
             <h2>Registration is closed</h2>
-            <p>Already registered?</p>
+            <?php if ($settings['registration_closed_message'] !== ''): ?>
+                <p><?= htmlspecialchars($settings['registration_closed_message']) ?></p>
+            <?php endif; ?>
             <a href="login.php">Sign in to your team</a>
         </section>
     <?php else: ?>
@@ -198,10 +216,11 @@ function registrationField(string $key, array $fields, array $values, string $er
                     </small>
                 </div>
             </section>
+            <?php if ($maxTeammates > 0): ?>
             <section class="form-section" aria-labelledby="roster-heading">
                 <h2 id="roster-heading">Teammates</h2>
-                <p class="form-note">Optional. Add up to three teammates and complete all fields for each person you add.</p>
-                <?php for ($number = 1; $number <= 3; $number++): ?>
+                <p class="form-note">Optional. Add up to <?= $maxTeammates ?> <?= $maxTeammates === 1 ? 'teammate' : 'teammates' ?> and complete all fields for each person.</p>
+                <?php for ($number = 1; $number <= $maxTeammates; $number++): ?>
                     <?php $prefix = "m{$number}_"; ?>
                     <details <?= $values[$prefix . 'name'] !== '' || $values[$prefix . 'ph'] !== ''
                         || $values[$prefix . 'dept'] !== '' || str_starts_with($errorField, $prefix) ? 'open' : '' ?>>
@@ -214,6 +233,7 @@ function registrationField(string $key, array $fields, array $values, string $er
                     </details>
                 <?php endfor; ?>
             </section>
+            <?php endif; ?>
             <div class="registration-actions">
                 <button type="submit">Register team</button>
                 <a href="login.php">Already registered? Sign in</a>

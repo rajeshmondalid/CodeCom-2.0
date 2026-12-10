@@ -11,13 +11,8 @@ $members = $stmt->fetchAll();
 $title = "Members";
 include __DIR__ . '/partials/common.php';
 ?>
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Members</title>
-    <link rel="stylesheet" href="../assets/css/theme.css">
-</head>
 <body>
+    <?php require __DIR__ . '/partials/sidebar.php'; ?>
     <h1>Members</h1>
     <table border="1">
         <tr>

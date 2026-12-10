@@ -1,3 +1,4 @@
+<?php session_start(); ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,5 +15,6 @@
     <p>Contact the exam administrator if you believe this was a mistake.</p>
     <a href="index.php">Return to dashboard</a>
   </main>
+  <?php require __DIR__ . '/app/Site/help_reply_notification.php'; ?>
 </body>
 </html>

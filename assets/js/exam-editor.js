@@ -25,8 +25,32 @@ const lastExamEvent = new Map();
 let monitorState = initialMonitor;
 let monitorQueue = Promise.resolve();
 let hiddenTimer = null;
+let attemptReset = false;
+let countdownInterval;
 
 function showMonitorState(next) {
+  if (next?.reset) {
+    attemptReset = true;
+    examReady = false;
+    leavingQuestion = true;
+    clearInterval(countdownInterval);
+    clearTimeout(hiddenTimer);
+    clearTimeout(focusCheck);
+    timerEl.textContent = "Reset";
+    examWorkspace.inert = true;
+    fullscreenGate.hidden = false;
+    document.querySelector("#fullscreen-title").textContent = "Attempt reset";
+    fullscreenStatus.textContent = "Rejoin the exam to start again with the full exam duration.";
+    for (const element of fullscreenGate.querySelectorAll("[data-monitor-status], [data-monitor-connection]")) {
+      element.textContent = "";
+    }
+    fullscreenButton.hidden = true;
+    const rejoin = document.querySelector("#rejoin-exam");
+    rejoin.hidden = false;
+    rejoin.focus();
+    return;
+  }
+  if (attemptReset) return;
   if (next?.terminated) {
     leavingQuestion = true;
     location.replace("examlocked.php");
@@ -46,6 +70,7 @@ function showMonitorState(next) {
 
 function sendMonitorRequest(url, payload) {
   monitorQueue = monitorQueue.then(async () => {
+    if (attemptReset) return;
     const retryable = ["tab-hidden", "tab-visible"].includes(payload.event);
     for (let attempt = 0; attempt < (retryable ? 2 : 1); attempt++) {
       try {
@@ -83,6 +108,7 @@ function reportExamEvent(event) {
 }
 
 function updateExamGate() {
+  if (attemptReset) return;
   const wasReady = examReady;
   examReady = enteredFullscreen && document.fullscreenElement === document.documentElement &&
     !document.hidden && document.hasFocus();
@@ -186,13 +212,12 @@ for (const event of ["copy", "cut", "paste", "drop"]) {
 }
 
 function initTimer() {
-  const interval = setInterval(() => {
-    const now = new Date().getTime();
-    const distance = examDeadline - (now + examClockOffset);
+  const renderTime = () => {
+    const distance = examDeadline - (Date.now() + examClockOffset);
 
     // Time expired
-    if (distance < 0) {
-      clearInterval(interval);
+    if (distance <= 0) {
+      clearInterval(countdownInterval);
       timerEl.textContent = "00:00:00";
       timerWrapperEl.style.backgroundColor = "#aa0000";
       alert("Time is up! Redirecting...");
@@ -201,11 +226,14 @@ function initTimer() {
     }
 
     // Formatting
-    const minutes = Math.floor(distance / (1000 * 60));
-    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+    const totalSeconds = Math.ceil(distance / 1000);
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
     
     timerEl.textContent = `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
-  }, 1000);
+  };
+  countdownInterval = setInterval(renderTime, 250);
+  renderTime();
 }
 
 // Initialize Timer
@@ -232,6 +260,7 @@ const completion = document.querySelector("#completion");
 const completionTitle = document.querySelector("#completion-title");
 const completionPrevious = document.querySelector("#completion-previous");
 const completionNext = document.querySelector("#completion-next");
+const completionExit = document.querySelector("#completion-exit");
 const exampleButton = document.querySelector("#sample-input-btn");
 let questionIndex = initialQuestion;
 let draftPrefix;
@@ -301,9 +330,14 @@ function setCompilerLoadingState(loading) {
   updateQuestionControls();
 }
 
+function allProblemsSolved() {
+  return examQuestions.length > 0 && examQuestions.every(question => acceptedQuestions.has(Number(question.id)));
+}
+
 function updateQuestionControls() {
   const question = examQuestions[questionIndex];
   const solved = acceptedQuestions.has(Number(question.id));
+  const finished = allProblemsSolved();
   completion.hidden = !solved;
   examWorkspace.classList.toggle("is-complete", solved);
   document.querySelector("#question-position").textContent = `${questionIndex + 1} of ${examQuestions.length}`;
@@ -311,6 +345,11 @@ function updateQuestionControls() {
   document.querySelector("#question-progress").textContent = progress;
   document.querySelector("#completion-progress").textContent = progress;
   document.querySelector("#completion-problem").textContent = question.title;
+  document.querySelector("#completion-problem").hidden = finished;
+  completionTitle.textContent = finished ? "All problems completed" : "Problem completed";
+  completionPrevious.hidden = completionNext.hidden = finished;
+  completionExit.hidden = !finished;
+  completionExit.disabled = isCompiling;
   previousQuestion.disabled = completionPrevious.disabled = isCompiling || questionIndex === 0;
   nextQuestion.disabled = completionNext.disabled = isCompiling || questionIndex === examQuestions.length - 1;
   const unavailable = availableLanguages.length === 0;
@@ -363,13 +402,26 @@ previousQuestion.addEventListener("click", () => moveQuestion(-1));
 nextQuestion.addEventListener("click", () => moveQuestion(1));
 completionPrevious.addEventListener("click", () => moveQuestion(-1));
 completionNext.addEventListener("click", () => moveQuestion(1));
+completionExit.addEventListener("click", () => {
+  if (isCompiling || !allProblemsSolved()) return;
+  leavingQuestion = true;
+  clearTimeout(hiddenTimer);
+  hiddenTimer = null;
+  clearTimeout(focusCheck);
+  location.replace("index.php");
+});
 exampleButton.addEventListener("click", () => {
   customInput.value = examQuestions[questionIndex].ex_in ?? "";
   customInput.focus();
 });
 openQuestion(initialQuestion);
 setInterval(() => {
-  if (examReady) startCurrentProblemTimer();
+  if (attemptReset || leavingQuestion || document.hidden) return;
+  if (examReady) {
+    startCurrentProblemTimer();
+  } else {
+    sendMonitorRequest("startProblem.php", { question_id: null, status_only: true });
+  }
 }, 5000);
 if (location.search || location.hash) history.replaceState(null, "", location.pathname);
 
@@ -404,20 +456,35 @@ async function requestJudge(action) {
       errorTextEl.textContent = data.message || "Judge request failed. Please retry.";
       return;
     }
-    if (action === "run") {
-      outputTextEl.textContent = data.output || (data.error ? "" : "Program produced no output.");
-      errorTextEl.textContent = data.error || "";
-    } else if (data.passed || data.solved) {
+    if (data.passed || data.solved) {
       acceptedQuestions.add(questionId);
     } else {
-      errorTextEl.textContent = "Submission saved. Some hidden tests did not pass. You can edit and try again.";
+      const feedback = {
+        wrong_answer: "Wrong answer. Your output did not match a hidden test. Check your logic and print only the requested result, without labels, prompts, or debug output.",
+        compilation_error: action === "run" ? "Compilation failed. Check the compiler message below." : "Compilation failed. Use Run Code to see the compiler message and fix your syntax.",
+        runtime_error: "Your program stopped with an error on a hidden test. Check how your code handles input and edge cases.",
+        time_limit_exceeded: "Your program ran out of time on a hidden test. Check for slow or infinite loops.",
+        memory_limit_exceeded: "Your program exceeded the memory limit on a hidden test.",
+        output_limit_exceeded: "Your program printed too much output. Check for debug prints or loops that do not stop.",
+      };
+      const messages = [feedback[data.verdict] ?? "Some hidden tests did not pass. Edit your code and try again."];
+      if (action === "run") {
+        outputTextEl.textContent = data.output || (data.error ? "" : "Preview produced no output.");
+        if (data.error) messages.push(data.error);
+        if (data.sample?.matches) {
+          successTextEl.textContent = "The public sample passed. The hidden verdict is shown above.";
+        } else if (data.sample) {
+          messages.push(`${data.sample.message}\nExpected sample output:\n${data.sample.expected || "(empty)"}`);
+        }
+      }
+      errorTextEl.textContent = messages.join("\n\n");
     }
   } catch {
     errorTextEl.textContent = "Judge request failed. Please retry.";
   } finally {
     setCompilerLoadingState(false);
     startCurrentProblemTimer();
-    if (examReady && action === "submit" && !completion.hidden) focusCurrentQuestion();
+    if (examReady && !completion.hidden) focusCurrentQuestion();
   }
 }
 

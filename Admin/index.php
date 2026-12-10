@@ -51,7 +51,7 @@ try {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Command Center</title>
+    <title>Admin dashboard</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
@@ -80,36 +80,7 @@ try {
             min-height: 100vh;
         }
 
-        /* SIDEBAR */
-        .sidebar {
-            width: 260px;
-            background: #000;
-            border-right: 1px solid var(--border);
-            padding: 24px;
-            display: flex; flex-direction: column;
-            position: fixed; height: 100%; z-index: 10;
-        }
-
-        .brand {
-            font-size: 1.2rem; font-weight: 800; color: #fff;
-            margin-bottom: 40px; display: flex; align-items: center; gap: 12px;
-        }
-
-        .nav-section {
-            font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;
-            letter-spacing: 1px; margin-bottom: 10px; margin-top: 20px; font-weight: 700;
-        }
-
-        .nav-item {
-            display: flex; align-items: center; gap: 12px;
-            padding: 10px 12px; color: var(--text-muted); text-decoration: none;
-            border-radius: 8px; font-weight: 500; margin-bottom: 4px; transition: 0.2s;
-        }
-        .nav-item:hover, .nav-item.active { background: var(--bg-hover); color: #fff; }
-        .nav-item.active { background: rgba(99, 102, 241, 0.1); color: var(--primary); }
-
-        /* MAIN CONTENT */
-        .main { margin-left: 260px; flex: 1; padding: 40px; }
+        .main { margin-left: 0; flex: 1; padding: 40px; }
 
         .header {
             display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;
@@ -175,50 +146,24 @@ try {
         @media (max-width: 1024px) {
             .bento-grid { grid-template-columns: 1fr; }
             .col-span-2, .col-span-4 { grid-column: auto; }
-            .sidebar { width: 70px; padding: 20px 10px; }
-            .brand span, .nav-item span, .nav-section { display: none; }
-            .main { margin-left: 70px; }
+            .main { margin-left: 0; }
         }
     </style>
     <link rel="stylesheet" href="../assets/css/theme.css">
 </head>
 <body class="admin-dashboard">
 
-    <nav class="sidebar">
-        <div class="brand">
-            <div style="background:var(--primary); padding:6px; border-radius:8px;"><i data-lucide="layout-grid" color="white" size="20"></i></div>
-            <span>Admin Panel</span>
-        </div>
-
-        <div class="nav-section">Overview</div>
-        <a href="index.php" class="nav-item active"><i data-lucide="home" size="20"></i> <span>Dashboard</span></a>
-        
-        <div class="nav-section">Management</div>
-        <a href="teams.php" class="nav-item"><i data-lucide="users" size="20"></i> <span>Teams</span></a>
-        <a href="manage_notices.php" class="nav-item"><i data-lucide="bell" size="20"></i> <span>Notices</span></a>
-        <a href="exams.php" class="nav-item"><i data-lucide="file-text" size="20"></i> <span>Exams</span></a>
-        <a href="questions.php" class="nav-item"><i data-lucide="help-circle" size="20"></i> <span>Questions</span></a>
-        <a href="submissions.php" class="nav-item"><i data-lucide="code" size="20"></i> <span>Submissions</span></a>
-        <a href="exam_activity.php" class="nav-item"><i data-lucide="shield" size="20"></i> <span>Exam Activity</span></a>
-
-        <div class="nav-section">Configuration</div>
-        <a href="settings.php" class="nav-item"><i data-lucide="settings" size="20"></i> <span>Website Settings</span></a>
-        <a href="certificate_settings.php" class="nav-item"><i data-lucide="award" size="20"></i> <span>Certificates</span></a>
-
-        <div class="sidebar-account" style="margin-top:auto; border-top:1px solid var(--border); padding-top:20px;">
-            <a href="logout.php" class="nav-item" style="color:var(--danger);"><i data-lucide="log-out" size="20"></i> <span>Logout</span></a>
-        </div>
-    </nav>
+    <?php require __DIR__ . '/partials/sidebar.php'; ?>
 
     <main class="main">
         <header class="header">
             <div>
-                <h1 style="margin-bottom: 5px;">Command Center</h1>
+                <h1>Admin dashboard</h1>
                 <span style="color:var(--text-muted)">Overview for <?= $siteName ?></span>
             </div>
         </header>
 
-        <div class="bento-grid">
+        <div class="bento-grid admin-stat-grid">
             <div class="card">
                 <div class="stat-val"><?= $stats['teams'] ?></div>
                 <div class="stat-lbl">Registered Teams</div>
@@ -232,28 +177,26 @@ try {
                 <div class="stat-lbl">Question Bank</div>
             </div>
             <div class="card">
-                <div class="stat-val" style="color:var(--success);"><?= $stats['exams'] ?></div>
-                <div class="stat-lbl">Active Exams</div>
+                <div class="stat-val"><?= $stats['exams'] ?></div>
+                <div class="stat-lbl">Exams</div>
             </div>
         </div>
 
-        <div class="bento-grid">
+        <h2 class="admin-shortcut-heading">Quick links</h2>
+        <div class="bento-grid admin-shortcut-grid">
             <a href="manage_notices.php" class="card action-card">
                 <div class="action-icon"><i data-lucide="bell" size="20"></i></div>
-                <div class="action-title">Notice Board</div>
-                <div class="action-desc">Post Announcements & Updates</div>
+                <div class="action-title">Post a notice</div>
             </a>
 
             <a href="print_bulk.php" class="card action-card">
                 <div class="action-icon"><i data-lucide="printer" size="20"></i></div>
-                <div class="action-title">Bulk Printing</div>
-                <div class="action-desc">Generate All Certificates at once</div>
+                <div class="action-title">Print certificates</div>
             </a>
 
             <a href="add_team.php" class="card action-card">
                 <div class="action-icon"><i data-lucide="user-plus" size="20"></i></div>
-                <div class="action-title">Add New Team</div>
-                <div class="action-desc">Register a new team manually</div>
+                <div class="action-title">Add a team</div>
             </a>
 
             <div class="card clarity-card">
@@ -261,19 +204,16 @@ try {
                     <img src="https://claritystatic.azureedge.net/images/logo.ico" width="20" alt="">
                     <span style="font-weight:700; color:#fff;">Microsoft Clarity</span>
                 </div>
-                <div style="color:#a1a1aa; font-size:0.85rem; margin-bottom:15px;">
-                    Watch live user sessions and screen recordings.
-                </div>
-                <a href="https://clarity.microsoft.com/projects/view/v85gjw0xvw/recordings" target="_blank" class="clarity-btn">
-                    Watch Live <i data-lucide="external-link" size="16"></i>
+                <a href="https://clarity.microsoft.com/projects/view/v85gjw0xvw/recordings" target="_blank" rel="noopener noreferrer" class="clarity-btn">
+                    Open recordings <i data-lucide="external-link" size="16"></i>
                 </a>
             </div>
         </div>
 
         <div class="table-container">
             <div class="table-header">
-                <h3 style="margin:0;">Top Performing Teams</h3>
-                <a href="submissions.php" style="color:var(--primary); text-decoration:none; font-size:0.9rem; font-weight:600;">View All Activity &rarr;</a>
+                <h3 style="margin:0;">Top teams by accepted submissions</h3>
+                <a href="exam_activity.php" style="color:var(--theme-link); text-decoration:none; font-size:0.9rem; font-weight:600;">Activities &amp; attempts &rarr;</a>
             </div>
             <table>
                 <thead>

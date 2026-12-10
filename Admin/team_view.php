@@ -56,6 +56,7 @@ $edit_id = isset($_GET['edit']) ? intval($_GET['edit']) : 0;
     <link rel="stylesheet" href="../assets/css/theme.css">
 </head>
 <body>
+    <?php require __DIR__ . '/partials/sidebar.php'; ?>
     <h1>Teams</h1>
     <a href="add_team.php" style="text-decoration: none; padding: 10px; background: #007BFF; color: white; border-radius: 5px;">Add New Team</a>
     <br><br>

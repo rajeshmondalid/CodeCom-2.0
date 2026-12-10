@@ -2,6 +2,18 @@
 
 const EXAM_TAB_LIMIT = 2;
 
+// Return one lifetime summary per team without mixing archived counts into enforcement.
+function examMonitorTotalsQuery(): string
+{
+    return 'SELECT team_id, SUM(tab_incidents) AS tab_incidents,
+            SUM(screenshot_signals) AS screenshot_signals, SUM(terminated_at IS NOT NULL) AS cancelled
+        FROM (
+            SELECT team_id, tab_incidents, screenshot_signals, terminated_at FROM exam_monitor
+            UNION ALL
+            SELECT team_id, tab_incidents, screenshot_signals, terminated_at FROM exam_monitor_history
+        ) monitor_records GROUP BY team_id';
+}
+
 function examMonitorState(PDO $pdo, int $exam, int $team): array
 {
     $statement = $pdo->prepare('SELECT * FROM exam_monitor WHERE exam_id = ? AND team_id = ?');

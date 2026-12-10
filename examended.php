@@ -93,21 +93,19 @@ $_SESSION['end'] = true; // Mark exam as ended in session
     </style>
     <link rel="stylesheet" href="assets/css/theme.css">
 </head>
-<body>
+<body class="exam-closed">
 
     <div class="container">
-        <div class="icon-circle">
-            <i data-lucide="timer-off" size="40"></i>
-        </div>
-        
-        <h1>The Exam Has Ended</h1>
-        <p>Your session time has expired or you have submitted your final answers. Thank you for participating.</p>
+        <h1>Exam ended</h1>
+        <p>You can review your recent submissions from the dashboard.</p>
 
         <a href="index.php" class="btn-home">
             <i data-lucide="layout-dashboard" size="18"></i>
             Return to Dashboard
         </a>
     </div>
+
+    <?php require __DIR__ . '/app/Site/help_reply_notification.php'; ?>
 
     <script>
         lucide.createIcons();
