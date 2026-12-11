@@ -13,7 +13,8 @@ if (!isset($catalog[$feature]) || !in_array($action, ['edit', 'delete'], true) |
 $volunteer = requireVolunteer($pdo, $feature);
 if (!in_array($action, $volunteer['grants'][$feature], true)) {
     http_response_code(403);
-    exit('You do not have permission to perform this action.');
+    require __DIR__ . '/partials/access-denied.php';
+    exit;
 }
 if ($feature === 'teams' && $action === 'edit') {
     $volunteerTeamEditor = true;
@@ -125,7 +126,7 @@ require __DIR__ . '/partials/header.php';
     <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
     <?php if ($action === 'delete'): ?>
         <p>Permanently delete record #<?= $id ?>?</p>
-        <button type="submit">Delete record</button>
+        <button type="submit" class="workspace-danger">Delete record</button>
     <?php else: ?>
         <label><?= htmlspecialchars($label) ?>
             <?php if (is_array($rule)): ?>

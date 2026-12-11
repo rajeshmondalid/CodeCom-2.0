@@ -61,7 +61,8 @@ function requireVolunteer(PDO $pdo, ?string $feature = null): array
     $volunteer['permission_list'] = array_keys($volunteer['grants']);
     if ($feature !== null && !in_array($feature, $volunteer['permission_list'], true)) {
         http_response_code(403);
-        exit('You do not have access to this feature. Ask an administrator to update your role.');
+        require dirname(__DIR__, 2) . '/Volunteer/partials/access-denied.php';
+        exit;
     }
     return $volunteer;
 }

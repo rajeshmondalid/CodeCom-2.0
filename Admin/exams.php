@@ -65,7 +65,7 @@ $exams = $stmt->fetchAll(PDO::FETCH_ASSOC);
             justify-content: space-between;
             align-items: center;
         }
-        .header h1 { margin: 0; color: #fff; font-size: 1.8rem; }
+        .header h1 { margin: 0; color: var(--theme-text); font-size: 1.8rem; }
 
         .add-btn {
             background: var(--primary);
@@ -79,7 +79,7 @@ $exams = $stmt->fetchAll(PDO::FETCH_ASSOC);
             gap: 8px;
             transition: 0.2s;
         }
-        .add-btn:hover { background: #2ea043; }
+        .add-btn:hover { background: var(--theme-button-hover); }
 
         /* Search */
         .search-container {
@@ -92,7 +92,7 @@ $exams = $stmt->fetchAll(PDO::FETCH_ASSOC);
             background: var(--card-bg);
             border: 1px solid var(--border);
             padding: 12px 12px 12px 40px;
-            color: white;
+            color: var(--theme-text);
             border-radius: 8px;
             font-size: 1rem;
         }
@@ -134,12 +134,12 @@ $exams = $stmt->fetchAll(PDO::FETCH_ASSOC);
             margin-bottom: 15px;
         }
 
-        .exam-title { font-size: 1.1rem; font-weight: 700; color: #fff; margin: 0; }
+        .exam-title { font-size: 1.1rem; font-weight: 700; color: var(--theme-text); margin: 0; }
         
         .id-badge {
             font-family: monospace;
             font-size: 0.8rem;
-            background: rgba(88, 166, 255, 0.1);
+            background: rgb(70 135 62 / 0.1);
             color: var(--accent);
             padding: 2px 6px;
             border-radius: 4px;
@@ -153,8 +153,8 @@ $exams = $stmt->fetchAll(PDO::FETCH_ASSOC);
             text-transform: uppercase;
             display: inline-block;
         }
-        .active { background: rgba(35, 134, 54, 0.2); color: #3fb950; border: 1px solid rgba(35, 134, 54, 0.4); }
-        .inactive { background: rgba(139, 148, 158, 0.2); color: #8b949e; border: 1px solid rgba(139, 148, 158, 0.4); }
+        .active { background: rgba(35, 134, 54, 0.2); color: #22632c; border: 1px solid rgba(35, 134, 54, 0.4); }
+        .inactive { background: rgba(139, 148, 158, 0.2); color: var(--theme-muted); border: 1px solid rgba(139, 148, 158, 0.4); }
 
         .info-row {
             display: flex;
@@ -185,8 +185,8 @@ $exams = $stmt->fetchAll(PDO::FETCH_ASSOC);
             border-radius: 6px;
             transition: 0.2s;
         }
-        .edit-link { color: var(--text); background: #21262d; border: 1px solid var(--border); }
-        .edit-link:hover { background: #30363d; border-color: var(--text-muted); }
+        .edit-link { color: var(--text); background: var(--theme-raised); border: 1px solid var(--border); }
+        .edit-link:hover { background: var(--theme-line); border-color: var(--text-muted); }
         
         .delete-btn {
             background: transparent;
@@ -207,9 +207,9 @@ $exams = $stmt->fetchAll(PDO::FETCH_ASSOC);
             margin: 0 auto 20px auto;
             padding: 10px 15px;
             border-radius: 6px;
-            background: rgba(88, 166, 255, 0.1);
+            background: rgb(70 135 62 / 0.1);
             color: var(--accent);
-            border: 1px solid rgba(88, 166, 255, 0.3);
+            border: 1px solid rgb(70 135 62 / 0.3);
         }
     </style>
     <link rel="stylesheet" href="../assets/css/theme.css">
@@ -256,7 +256,7 @@ $exams = $stmt->fetchAll(PDO::FETCH_ASSOC);
             </div>
             <div class="info-row">
                 <i data-lucide="award" width="16"></i> 
-                Total Marks: <strong style="color:#fff"><?= htmlspecialchars($exam['total_marks']) ?></strong>
+                Total Marks: <strong style="color:var(--theme-text)"><?= htmlspecialchars($exam['total_marks']) ?></strong>
             </div>
 
             <div class="actions">

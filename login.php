@@ -55,52 +55,6 @@ $siteSettings = readSiteSettings($pdo);
 $siteName = htmlspecialchars($siteSettings['site_name']);
 $registeredEmail = $_SESSION['registered_team_email'] ?? '';
 unset($_SESSION['registered_team_email']);
-?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <link rel="icon" type="image/png" href="images/logo.png">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Team sign-in // <?= $siteName ?></title>
-    <link rel="stylesheet" href="assets/css/theme.css">
-</head>
-<body class="participant-login">
-    <main class="signin-layout">
-        <header class="signin-brand">
-            <img class="codecom-logo" src="images/logo.png" alt="" width="144" height="48">
-            <div>
-                <p class="signin-site"><?= $siteName ?></p>
-                <?php if ($siteSettings['site_subtitle'] !== ''): ?>
-                    <p><?= htmlspecialchars($siteSettings['site_subtitle']) ?></p>
-                <?php endif; ?>
-            </div>
-        </header>
-        <section class="signin-form-panel" aria-labelledby="signin-title">
-            <h1 id="signin-title">Team sign-in</h1>
-            <p>Use the email address registered by your team leader.</p>
-            <?php if (is_string($_GET['error'] ?? null)): ?>
-                <p class="signin-error" role="alert"><?= htmlspecialchars($_GET['error']) ?></p>
-            <?php endif; ?>
-            <form method="post">
-                <label for="leader-email">Leader email</label>
-                <input required id="leader-email" name="email" type="email" autocomplete="username"
-                       value="<?= htmlspecialchars($registeredEmail) ?>">
-                <label for="leader-password">Password</label>
-                <input required id="leader-password" name="password" type="password" autocomplete="current-password">
-                <button class="site-button" type="submit">Sign in</button>
-            </form>
-            <?php if ($siteSettings['registration_open']): ?>
-                <p class="signup-link"><a href="register.php">Register a team</a></p>
-            <?php endif; ?>
-            <?php if ($siteSettings['volunteer_registration_open']): ?>
-                <p class="signup-link"><a href="volunteer-register.php">Register as a volunteer</a></p>
-            <?php endif; ?>
-        </section>
-        <footer class="signin-footer">
-            <?php require __DIR__ . '/app/Site/support_links.php'; ?>
-            <a href="about.php">About CodeCom</a>
-        </footer>
-    </main>
-</body>
-</html>
+$isStaff = false;
+$assetPrefix = '';
+require __DIR__ . '/app/Site/signin.php';

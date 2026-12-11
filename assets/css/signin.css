@@ -1,0 +1,85 @@
+.access-page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    min-height: 100svh;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--theme-page);
+}
+.access-page *, .access-page *::before { box-sizing: border-box; }
+.access-mast, .access-footer, .access-layout {
+    width: min(calc(100% - 3rem), 72rem);
+    margin-inline: auto;
+}
+.access-mast, .access-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-block: 1rem;
+}
+.access-mast { border-bottom: 1px solid var(--theme-line); }
+.access-mast img, .maker img { display: block; object-fit: contain; }
+.access-page a { text-underline-offset: .22em; }
+.access-mast a, .access-footer a {
+    color: var(--theme-muted);
+    font-size: .86rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+.access-mast a:hover, .access-footer a:hover { color: var(--theme-link); text-decoration: underline; }
+.access-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: clamp(2rem, 7vw, 7rem);
+    padding-block: clamp(1.5rem, 6vh, 4rem);
+    margin-block: auto;
+}
+.event-cover {
+    position: relative;
+    isolation: isolate;
+    min-height: clamp(30rem, 62vh, 40rem);
+    overflow: hidden;
+    border-radius: 1.25rem;
+    background: #102719;
+    color: white;
+}
+.event-art { position: absolute; inset: auto 0 0; width: 100%; height: 76%; object-fit: cover; object-position: 62% bottom; }
+.event-cover::before {
+    content: ""; position: absolute; z-index: 1; inset: 0;
+    background: linear-gradient(to bottom, #102719 12%, rgb(16 39 25 / 92%) 27%, transparent 56%);
+}
+.event-title { position: relative; z-index: 2; padding: clamp(1.6rem, 4vw, 3.4rem); }
+.event-label { display: flex; align-items: center; gap: .65rem; color: #d2edca; font: 650 .76rem/1.4 ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; }
+.event-label::before { content: ""; width: 1.6rem; height: .18rem; background: var(--brand-leaf); }
+.event-title h2 { margin: .65rem 0 0; font-size: clamp(2.6rem, 5vw, 4.9rem); line-height: 1.04; letter-spacing: -.065em; overflow-wrap: anywhere; }
+.access-form { align-self: center; width: min(100%, 25rem); margin-inline: auto; }
+.access-roles { display: flex; gap: .25rem; background: #e8eee7; border: 1px solid var(--theme-line); border-radius: .75rem; padding: .25rem; }
+.access-roles a { flex: 1; padding: .6rem; text-align: center; color: var(--theme-muted); border-radius: .5rem; text-decoration: none; font-size: .88rem; font-weight: 650; }
+.access-roles a[aria-current] { background: white; color: var(--theme-link); box-shadow: 0 1px 4px #152f1a20; }
+.access-form h1 { margin: 1.85rem 0 .45rem; font-size: clamp(2rem, 4vw, 2.85rem); line-height: 1.08; letter-spacing: -.055em; }
+.access-intro { color: var(--theme-muted); margin: 0 0 1.6rem; line-height: 1.55; }
+.access-form form { display: grid; }
+.access-form label { margin-bottom: .4rem; font-size: .875rem; font-weight: 650; }
+.access-form input { width: 100%; margin-bottom: 1rem; min-height: 48px; border: 1px solid #a6b6a8; border-radius: .55rem; background: white; color: var(--theme-text); padding-inline: .85rem; font: inherit; }
+.access-form button { min-height: 48px; justify-content: space-between; padding-inline: 1rem; margin-top: .3rem; }
+.access-register, .access-footer > div { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; }
+.access-register { margin-top: 1.35rem; font-size: .86rem; font-weight: 600; }
+.access-error { border-inline-start: 3px solid var(--theme-error); background: #fff0ef; color: var(--theme-error); padding: .75rem; }
+.access-footer { border-top: 1px solid var(--theme-line); }
+.maker { display: inline-flex; align-items: center; gap: .5rem; }
+@media (max-width: 680px) {
+    .access-mast, .access-footer, .access-layout { width: min(calc(100% - 2rem), 30rem); }
+    .access-mast img { width: 112px; height: auto; }
+    .access-layout { grid-template-columns: minmax(0,1fr); gap: 1.5rem; padding-block: 1.25rem 2rem; }
+    .event-cover { min-height: 8rem; }
+    .event-art { inset: 0 0 0 auto; width: 60%; height: 100%; }
+    .event-cover::before { background: linear-gradient(90deg,#102719 30%,transparent 77%); }
+    .event-title { padding: 1.3rem; max-width: 75%; }
+    .event-title h2 { font-size: 2.2rem; }
+    .access-form { width: 100%; }
+    .access-form h1 { margin-top: 1.25rem; }
+}

@@ -123,13 +123,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         /* Header */
         .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .header h1 { margin: 0; font-size: 1.8rem; color: #fff; }
+        .header h1 { margin: 0; font-size: 1.8rem; color: var(--theme-text); }
         .back-link { color: var(--accent); text-decoration: none; display: flex; align-items: center; gap: 8px; font-weight: 600; }
 
         /* Alerts */
         .alert { padding: 15px; border-radius: 8px; margin-bottom: 20px; font-weight: 500; }
-        .success { background: rgba(35, 134, 54, 0.2); color: #3fb950; border: 1px solid rgba(35, 134, 54, 0.4); }
-        .error { background: rgba(248, 81, 73, 0.2); color: #f85149; border: 1px solid rgba(248, 81, 73, 0.4); }
+        .success { background: rgba(35, 134, 54, 0.2); color: #22632c; border: 1px solid rgba(35, 134, 54, 0.4); }
+        .error { background: rgba(248, 81, 73, 0.2); color: var(--theme-error); border: 1px solid rgba(248, 81, 73, 0.4); }
 
         /* Tabs */
         .tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
@@ -144,7 +144,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             border-bottom: 2px solid transparent;
             transition: 0.2s;
         }
-        .tab-btn:hover { color: #fff; }
+        .tab-btn:hover { color: var(--theme-text); }
         .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
 
         /* Forms */
@@ -159,7 +159,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             margin-bottom: 20px;
         }
 
-        .card-title { font-size: 1.1rem; font-weight: 700; color: #fff; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+        .card-title { font-size: 1.1rem; font-weight: 700; color: var(--theme-text); margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
         
         /* Grid Layout for Inputs */
         .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; }
@@ -171,7 +171,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             width: 100%;
             background: var(--input-bg);
             border: 1px solid var(--border);
-            color: #fff;
+            color: var(--theme-text);
             padding: 10px;
             border-radius: 6px;
             font-size: 0.95rem;
@@ -187,7 +187,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             cursor: pointer;
             transition: 0.2s;
         }
-        .upload-area:hover { border-color: var(--accent); background: rgba(88, 166, 255, 0.05); }
+        .upload-area:hover { border-color: var(--accent); background: rgb(70 135 62 / 0.05); }
         .file-input { display: none; }
 
         .submit-btn {
@@ -202,7 +202,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             width: 100%;
             margin-top: 10px;
         }
-        .submit-btn:hover { background: #2ea043; }
+        .submit-btn:hover { background: var(--theme-button-hover); }
 
         @media (max-width: 768px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
     </style>
@@ -324,7 +324,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 <label class="upload-area">
                     <input type="file" name="csv_file" class="file-input" accept=".csv" required onchange="document.getElementById('fileName').innerText = this.files[0].name">
                     <i data-lucide="file-spreadsheet" width="48" color="#58a6ff"></i>
-                    <h3 style="margin:10px 0; color:#fff;">Click to Upload CSV</h3>
+                    <h3 style="margin:10px 0; color:var(--theme-text);">Click to Upload CSV</h3>
                     <div id="fileName" style="color:var(--text-muted);">No file selected</div>
                 </label>
                 <button type="submit" class="submit-btn">Import Teams</button>

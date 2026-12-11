@@ -168,7 +168,7 @@ function registrationField(string $key, array $fields, array $values, string $er
 }
 ?>
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" class="registration-page">
+<html lang="en" data-theme="light" class="registration-page">
 <head>
     <link rel="icon" type="image/png" href="images/logo.png">
     <meta charset="UTF-8">

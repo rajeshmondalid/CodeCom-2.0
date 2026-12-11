@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" class="shared-admin">
+<html lang="en" data-theme="light" class="shared-admin">
 <head>
     <link rel="icon" type="image/png" href="../images/logo.png">
   <meta charset="UTF-8">

@@ -59,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $question = $stmt->fetch(PDO::FETCH_ASSOC);
 
     } catch (PDOException $e) {
-        $message = "Error: " . $e->getMessage();
+        $message = 'The question could not be saved. Please try again.';
         $msg_type = "error";
     }
 }
@@ -99,13 +99,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         /* Header */
         .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
-        .header h1 { margin: 0; font-size: 1.8rem; color: #fff; }
+        .header h1 { margin: 0; font-size: 1.8rem; color: var(--theme-text); }
         .back-link { color: var(--accent); text-decoration: none; display: flex; align-items: center; gap: 8px; font-weight: 600; }
 
         /* Alerts */
         .alert { padding: 15px; border-radius: 8px; margin-bottom: 20px; font-weight: 500; }
-        .success { background: rgba(35, 134, 54, 0.2); color: #3fb950; border: 1px solid rgba(35, 134, 54, 0.4); }
-        .error { background: rgba(248, 81, 73, 0.2); color: #f85149; border: 1px solid rgba(248, 81, 73, 0.4); }
+        .success { background: rgba(35, 134, 54, 0.2); color: #22632c; border: 1px solid rgba(35, 134, 54, 0.4); }
+        .error { background: rgba(248, 81, 73, 0.2); color: var(--theme-error); border: 1px solid rgba(248, 81, 73, 0.4); }
 
         /* Cards & Forms */
         .card {
@@ -116,7 +116,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             margin-bottom: 24px;
         }
 
-        .section-title { font-size: 1.1rem; font-weight: 700; color: #fff; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .section-title { font-size: 1.1rem; font-weight: 700; color: var(--theme-text); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
 
         .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
         .full { grid-column: 1 / -1; }
@@ -127,7 +127,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             width: 100%;
             background: var(--input-bg);
             border: 1px solid var(--border);
-            color: #fff;
+            color: var(--theme-text);
             padding: 10px;
             border-radius: 6px;
             font-family: 'Inter', sans-serif; /* Default font */
@@ -166,17 +166,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             justify-content: center;
             gap: 10px;
         }
-        .submit-btn:hover { background: #2ea043; }
+        .submit-btn:hover { background: var(--theme-button-hover); }
     </style>
     <link rel="stylesheet" href="../assets/css/theme.css">
 </head>
-<body>
+<body class="question-editor">
     <?php require __DIR__ . '/partials/sidebar.php'; ?>
 
 <div class="container">
     <div class="header">
         <h1>Edit Question #<?= htmlspecialchars($question['id']) ?></h1>
-        <a href="questions.php" class="back-link"><i data-lucide="arrow-left"></i> Back to List</a>
+        <a href="questions.php" class="back-link"><i data-lucide="arrow-left"></i> Question bank</a>
     </div>
 
     <?php if ($message): ?>
@@ -186,15 +186,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <form method="POST">
         
         <div class="card">
-            <div class="section-title"><i data-lucide="file-text"></i> Basic Details</div>
+            <h2 class="section-title"><i data-lucide="file-text"></i> Basic Details</h2>
             <div class="grid">
                 <div class="full">
-                    <label>Title</label>
-                    <input type="text" name="title" value="<?= htmlspecialchars($question['title'] ?? '') ?>" required>
+                    <label for="field-title">Title</label>
+                    <input type="text" id="field-title" name="title" value="<?= htmlspecialchars($question['title'] ?? '') ?>" required>
                 </div>
                 <div class="full">
-                    <label>Assigned Exam</label>
-                    <select name="exam_id" required>
+                    <label for="field-exam_id">Assigned Exam</label>
+                    <select id="field-exam_id" name="exam_id" required>
                         <?php foreach($exams as $ex): ?>
                             <option value="<?= $ex['id'] ?>" <?= ($ex['id'] == $question['exam_id']) ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($ex['title']) ?> (ID: <?= $ex['id'] ?>)
@@ -203,59 +203,59 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </select>
                 </div>
                 <div class="full">
-                    <label>Description</label>
-                    <textarea name="description" rows="5" required><?= htmlspecialchars($question['description'] ?? '') ?></textarea>
+                    <label for="field-description">Description</label>
+                    <textarea id="field-description" name="description" rows="5" required><?= htmlspecialchars($question['description'] ?? '') ?></textarea>
                 </div>
             </div>
         </div>
 
         <div class="card">
-            <div class="section-title"><i data-lucide="eye"></i> Visible Example</div>
+            <h2 class="section-title"><i data-lucide="eye"></i> Visible Example</h2>
             <div class="grid">
                 <div>
-                    <label>Example Input</label>
-                    <textarea name="ex_in"><?= htmlspecialchars($question['ex_in'] ?? '') ?></textarea>
+                    <label for="field-ex_in">Example Input</label>
+                    <textarea id="field-ex_in" name="ex_in"><?= htmlspecialchars($question['ex_in'] ?? '') ?></textarea>
                 </div>
                 <div>
-                    <label>Example Output</label>
-                    <textarea name="ex_out"><?= htmlspecialchars($question['ex_out'] ?? '') ?></textarea>
+                    <label for="field-ex_out">Example Output</label>
+                    <textarea id="field-ex_out" name="ex_out"><?= htmlspecialchars($question['ex_out'] ?? '') ?></textarea>
                 </div>
             </div>
         </div>
 
         <div class="card">
-            <div class="section-title"><i data-lucide="lock"></i> Hidden Test Cases</div>
+            <h2 class="section-title"><i data-lucide="lock"></i> Hidden Test Cases</h2>
             <div class="grid">
                 <div class="tc-box">
                     <span class="tc-header">Test Case 1</span>
-                    <label>Input</label>
-                    <textarea name="tc1"><?= htmlspecialchars($question['tc1'] ?? '') ?></textarea>
-                    <label style="margin-top:10px;">Output</label>
-                    <textarea name="tc_out1"><?= htmlspecialchars($question['tc_out1'] ?? '') ?></textarea>
+                    <label for="field-tc1">Input</label>
+                    <textarea id="field-tc1" name="tc1"><?= htmlspecialchars($question['tc1'] ?? '') ?></textarea>
+                    <label style="margin-top:10px;" for="field-tc_out1">Output</label>
+                    <textarea id="field-tc_out1" name="tc_out1"><?= htmlspecialchars($question['tc_out1'] ?? '') ?></textarea>
                 </div>
 
                 <div class="tc-box">
                     <span class="tc-header">Test Case 2</span>
-                    <label>Input</label>
-                    <textarea name="tc2"><?= htmlspecialchars($question['tc2'] ?? '') ?></textarea>
-                    <label style="margin-top:10px;">Output</label>
-                    <textarea name="tc_out2"><?= htmlspecialchars($question['tc_out2'] ?? '') ?></textarea>
+                    <label for="field-tc2">Input</label>
+                    <textarea id="field-tc2" name="tc2"><?= htmlspecialchars($question['tc2'] ?? '') ?></textarea>
+                    <label style="margin-top:10px;" for="field-tc_out2">Output</label>
+                    <textarea id="field-tc_out2" name="tc_out2"><?= htmlspecialchars($question['tc_out2'] ?? '') ?></textarea>
                 </div>
 
                 <div class="tc-box">
                     <span class="tc-header">Test Case 3</span>
-                    <label>Input</label>
-                    <textarea name="tc3"><?= htmlspecialchars($question['tc3'] ?? '') ?></textarea>
-                    <label style="margin-top:10px;">Output</label>
-                    <textarea name="tc_out3"><?= htmlspecialchars($question['tc_out3'] ?? '') ?></textarea>
+                    <label for="field-tc3">Input</label>
+                    <textarea id="field-tc3" name="tc3"><?= htmlspecialchars($question['tc3'] ?? '') ?></textarea>
+                    <label style="margin-top:10px;" for="field-tc_out3">Output</label>
+                    <textarea id="field-tc_out3" name="tc_out3"><?= htmlspecialchars($question['tc_out3'] ?? '') ?></textarea>
                 </div>
 
                 <div class="tc-box">
                     <span class="tc-header">Test Case 4</span>
-                    <label>Input</label>
-                    <textarea name="tc4"><?= htmlspecialchars($question['tc4'] ?? '') ?></textarea>
-                    <label style="margin-top:10px;">Output</label>
-                    <textarea name="tc_out4"><?= htmlspecialchars($question['tc_out4'] ?? '') ?></textarea>
+                    <label for="field-tc4">Input</label>
+                    <textarea id="field-tc4" name="tc4"><?= htmlspecialchars($question['tc4'] ?? '') ?></textarea>
+                    <label style="margin-top:10px;" for="field-tc_out4">Output</label>
+                    <textarea id="field-tc_out4" name="tc_out4"><?= htmlspecialchars($question['tc_out4'] ?? '') ?></textarea>
                 </div>
             </div>
         </div>

@@ -59,8 +59,9 @@ $edit_id = isset($_GET['edit']) ? intval($_GET['edit']) : 0;
 <body>
     <?php require __DIR__ . '/partials/sidebar.php'; ?>
     <h1>Teams</h1>
-    <a href="add_team.php" style="text-decoration: none; padding: 10px; background: #007BFF; color: white; border-radius: 5px;">Add New Team</a>
+    <a href="add_team.php" class="site-button">Add New Team</a>
     <br><br>
+    <div class="portal-table-wrap">
     <table>
         <thead>
             <tr>
@@ -133,6 +134,7 @@ $edit_id = isset($_GET['edit']) ? intval($_GET['edit']) : 0;
             <?php endif; ?>
         </tbody>
     </table>
+    </div>
 </body>
 </html>
 

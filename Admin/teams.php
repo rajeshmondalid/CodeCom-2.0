@@ -56,10 +56,6 @@ $teamCount = count($teams);
 <body class="teams-page">
     <?php require __DIR__ . '/partials/sidebar.php'; ?>
 <main class="teams-directory">
-    <nav class="teams-navigation" aria-label="Admin navigation">
-        <a href="index.php">&larr; Admin dashboard</a>
-        <a href="exam_activity.php">Activities &amp; attempts &rarr;</a>
-    </nav>
     <header class="teams-heading">
         <div>
             <h1>Registered teams</h1>

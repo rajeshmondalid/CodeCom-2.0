@@ -76,7 +76,7 @@ $notices = $stmt->fetchAll(PDO::FETCH_ASSOC);
         .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 30px; }
         .form-group { margin-bottom: 15px; }
         label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; }
-        input, select, textarea { width: 100%; background: var(--bg-input); border: 1px solid var(--border); color: #fff; padding: 10px; border-radius: 6px; }
+        input, select, textarea { width: 100%; background: var(--bg-input); border: 1px solid var(--border); color: var(--theme-text); padding: 10px; border-radius: 6px; }
         
         .btn { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
         
@@ -129,7 +129,7 @@ $notices = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <textarea name="message" placeholder="Details..." required style="min-height:80px; resize:vertical;"></textarea>
                 </div>
 
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+                <div class="notice-fields">
                     <div class="form-group">
                         <label>Button Label (Optional)</label>
                         <input type="text" name="link_text" placeholder="e.g. Check Leaderboard">
@@ -140,7 +140,7 @@ $notices = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     </div>
                 </div>
 
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+                <div class="notice-fields">
                     <div class="form-group">
                         <label>Type</label>
                         <select name="type">
@@ -160,7 +160,7 @@ $notices = $stmt->fetchAll(PDO::FETCH_ASSOC);
             </form>
         </div>
 
-        <div class="card" style="padding:0; overflow:hidden;">
+        <div class="card" style="padding:0; overflow-x:auto;">
             <table>
                 <thead>
                     <tr>
@@ -174,7 +174,7 @@ $notices = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <?php foreach($notices as $row): ?>
                     <tr>
                         <td>
-                            <div style="font-weight:600; color:#fff;"><?= htmlspecialchars($row['title']) ?></div>
+                            <div style="font-weight:600; color:var(--theme-text);"><?= htmlspecialchars($row['title']) ?></div>
                             <div style="font-size:0.85rem; color:var(--text-muted);"><?= htmlspecialchars(substr($row['message'], 0, 40)) ?>...</div>
                         </td>
                         <td>
@@ -203,7 +203,7 @@ $notices = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             <form method="POST" onsubmit="return confirm('Delete this?');">
                                 <input type="hidden" name="action" value="delete">
                                 <input type="hidden" name="id" value="<?= $row['id'] ?>">
-                                <button type="submit" class="btn-icon"><i data-lucide="trash-2" size="16"></i></button>
+                                <button type="submit" class="btn-icon" aria-label="Delete notice"><i data-lucide="trash-2" size="16"></i></button>
                             </form>
                         </td>
                     </tr>

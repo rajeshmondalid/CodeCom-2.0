@@ -96,7 +96,7 @@ $submissions = $stmt->fetchAll(PDO::FETCH_ASSOC);
             align-items: center;
         }
 
-        .team-title h1 { margin: 0; color: #fff; font-size: 1.5rem; }
+        .team-title h1 { margin: 0; color: var(--theme-text); font-size: 1.5rem; }
         .team-leader { 
             color: var(--text-muted); 
             display: flex; 
@@ -124,7 +124,7 @@ $submissions = $stmt->fetchAll(PDO::FETCH_ASSOC);
             align-items: center;
         }
 
-        .q-label { font-weight: 600; color: #fff; display: flex; align-items: center; gap: 8px; }
+        .q-label { font-weight: 600; color: var(--theme-text); display: flex; align-items: center; gap: 8px; }
         
         .status-badge {
             padding: 4px 12px;
@@ -133,8 +133,8 @@ $submissions = $stmt->fetchAll(PDO::FETCH_ASSOC);
             font-weight: 700;
             text-transform: uppercase;
         }
-        .status-pass { background: rgba(35, 134, 54, 0.2); color: #3fb950; border: 1px solid rgba(35, 134, 54, 0.4); }
-        .status-fail { background: rgba(218, 54, 51, 0.2); color: #f85149; border: 1px solid rgba(218, 54, 51, 0.4); }
+        .status-pass { background: rgba(35, 134, 54, 0.2); color: #22632c; border: 1px solid rgba(35, 134, 54, 0.4); }
+        .status-fail { background: rgba(218, 54, 51, 0.2); color: var(--theme-error); border: 1px solid rgba(218, 54, 51, 0.4); }
 
         /* --- Code Block Styling --- */
         .code-wrapper {
@@ -156,7 +156,7 @@ $submissions = $stmt->fetchAll(PDO::FETCH_ASSOC);
             position: absolute;
             top: 10px;
             right: 10px;
-            background: #21262d;
+            background: var(--theme-raised);
             border: 1px solid var(--border);
             color: var(--text-muted);
             padding: 6px;
@@ -164,7 +164,7 @@ $submissions = $stmt->fetchAll(PDO::FETCH_ASSOC);
             cursor: pointer;
             transition: 0.2s;
         }
-        .copy-btn:hover { background: #30363d; color: #fff; }
+        .copy-btn:hover { background: var(--theme-line); color: var(--theme-text); }
 
         .empty-state {
             text-align: center;
@@ -196,7 +196,7 @@ $submissions = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 </div>
             </div>
             <div style="text-align: right; color: var(--text-muted); font-size: 0.9rem;">
-                Total Submissions: <strong style="color: #fff;"><?= count($submissions) ?></strong>
+                Total Submissions: <strong style="color: var(--theme-text);"><?= count($submissions) ?></strong>
             </div>
         </div>
     </div>

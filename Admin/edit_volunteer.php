@@ -105,12 +105,20 @@ require __DIR__ . '/partials/common.php';
     <?php if ($error): ?><p class="volunteers-message volunteers-error" role="alert"><?= htmlspecialchars($error) ?></p><?php endif; ?>
     <form method="post" class="volunteer-admin-card">
         <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
+        <fieldset><legend>Volunteer profile</legend>
         <div class="volunteer-access-basics">
-            <?php foreach ($fields as $key => [$label, $limit, $type]): ?>
+            <?php foreach (array_diff_key($fields, ['role_name' => true]) as $key => [$label, $limit, $type]): ?>
                 <label><?= htmlspecialchars($label) ?>
                     <input name="<?= $key ?>" type="<?= $type ?>" maxlength="<?= $limit ?>" value="<?= htmlspecialchars($volunteer[$key]) ?>" required>
                 </label>
             <?php endforeach; ?>
+        </div>
+        </fieldset>
+        <fieldset><legend>Portal access</legend>
+        <div class="volunteer-access-basics">
+            <label>Role name
+                <input name="role_name" maxlength="<?= $fields['role_name'][1] ?>" value="<?= htmlspecialchars($volunteer['role_name']) ?>" required>
+            </label>
             <label>Portal status
                 <select name="portal_status">
                     <?php foreach ($statuses as $status): ?>
@@ -123,6 +131,7 @@ require __DIR__ . '/partials/common.php';
                 <small id="password-note">Leave blank to keep the current password.</small>
             </label>
         </div>
+        </fieldset>
         <h2>Feature permissions</h2>
         <p>Edit and Delete also grant View.</p>
         <div class="portal-table-wrap">

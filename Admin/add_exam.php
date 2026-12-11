@@ -83,7 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             align-items: center;
             margin-bottom: 20px;
         }
-        .header h1 { margin: 0; font-size: 1.5rem; color: #fff; }
+        .header h1 { margin: 0; font-size: 1.5rem; color: var(--theme-text); }
         
         .back-link {
             color: var(--text-muted);
@@ -132,7 +132,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             width: 100%;
             background: var(--input-bg);
             border: 1px solid var(--border);
-            color: #fff;
+            color: var(--theme-text);
             padding: 12px;
             border-radius: 6px;
             font-size: 0.95rem;
@@ -165,7 +165,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             position: relative;
             width: 40px;
             height: 22px;
-            background: #30363d;
+            background: var(--theme-line);
             border-radius: 20px;
             transition: 0.3s;
         }
@@ -202,7 +202,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             gap: 8px;
             transition: background 0.2s;
         }
-        .submit-btn:hover { background: #2ea043; }
+        .submit-btn:hover { background: var(--theme-button-hover); }
 
         @media (max-width: 500px) { .row { grid-template-columns: 1fr; } }
     </style>

@@ -1,6 +1,6 @@
 <?php $navigationFeatures = volunteerFeatureCatalog(); ?>
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" class="shared-admin volunteer-portal">
+<html lang="en" data-theme="light" class="shared-admin volunteer-portal">
 <head>
     <link rel="icon" type="image/png" href="../images/logo.png">
     <meta charset="UTF-8">
@@ -11,23 +11,17 @@
     <?php require dirname(__DIR__, 2) . '/Admin/partials/sidebar-style.php'; ?>
 </head>
 <body>
-<aside class="admin-sidebar" aria-label="Volunteer navigation">
-    <a class="admin-sidebar-brand" href="index.php">
-        <img class="codecom-logo" src="../images/logo.png" alt="CodeCom" width="168" height="56">
-        <span class="admin-sidebar-brand-copy"><small>VOLUNTEER PORTAL</small></span>
-    </a>
-    <p class="admin-sidebar-label">Workspace</p>
-    <nav aria-label="Volunteer features">
-        <a href="index.php" <?= basename($_SERVER['SCRIPT_NAME']) === 'index.php' ? 'aria-current="page"' : '' ?>>Dashboard</a>
-        <?php foreach ($volunteer['permission_list'] as $navigationFeature): ?>
-            <a href="feature.php?name=<?= urlencode($navigationFeature) ?>" <?= ($feature ?? null) === $navigationFeature ? 'aria-current="page"' : '' ?>>
-                <?= htmlspecialchars($navigationFeatures[$navigationFeature][0]) ?>
-            </a>
-        <?php endforeach; ?>
-    </nav>
-    <div class="admin-sidebar-footer">
-        <a href="../index.php">Participant portal</a>
-        <a href="../Admin/logout.php">Sign out</a>
-    </div>
-</aside>
+<?php
+$workspaceRole = $volunteer['role_name'] ?: 'Volunteer';
+$workspaceCurrent = $feature ?? 'overview';
+$workspaceGroups = ['Volunteer workspace' => [['Overview', 'index.php', ['overview']]]];
+foreach ($volunteer['permission_list'] as $navigationFeature) {
+    $workspaceGroups['Assigned features'][] = [
+        $navigationFeatures[$navigationFeature][0],
+        'feature.php?name=' . urlencode($navigationFeature),
+        [$navigationFeature],
+    ];
+}
+require dirname(__DIR__, 2) . '/app/Site/workspace_navigation.php';
+?>
 <main class="volunteer-main">

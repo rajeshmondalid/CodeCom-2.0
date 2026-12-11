@@ -38,40 +38,40 @@ $teams = $stmt->fetchAll(PDO::FETCH_ASSOC);
         body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; padding: 30px; margin: 0; }
         .container { max-width: 1200px; margin: 0 auto; }
         
-        h1 { margin-bottom: 20px; color: #fff; display: flex; align-items: center; gap: 10px; }
+        h1 { margin-bottom: 20px; color: var(--theme-text); display: flex; align-items: center; gap: 10px; }
         
         /* Table Styling */
         .table-wrapper { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
         table { width: 100%; border-collapse: collapse; min-width: 800px; }
         th, td { padding: 14px 20px; text-align: left; border-bottom: 1px solid var(--border); }
-        th { background: #010409; color: #8b949e; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; }
-        tr:hover { background: #21262d; }
+        th { background: var(--theme-raised); color: var(--theme-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        tr:hover { background: var(--theme-raised); }
         
         /* Badges */
         .badge { padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
-        .attended { background: rgba(35, 134, 54, 0.2); color: #3fb950; border: 1px solid rgba(35, 134, 54, 0.4); }
-        .absent { background: rgba(248, 81, 73, 0.2); color: #f85149; border: 1px solid rgba(248, 81, 73, 0.4); }
+        .attended { background: rgba(35, 134, 54, 0.2); color: #22632c; border: 1px solid rgba(35, 134, 54, 0.4); }
+        .absent { background: rgba(248, 81, 73, 0.2); color: var(--theme-error); border: 1px solid rgba(248, 81, 73, 0.4); }
 
         /* Action Buttons */
         .cert-btn {
             text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
             padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600;
-            background: #1f6feb; color: white; margin-right: 6px; margin-bottom: 6px; transition: 0.2s;
+            background: var(--theme-button); color: white; margin-right: 6px; margin-bottom: 6px; transition: 0.2s;
         }
-        .cert-btn:hover { background: #388bfd; }
-        .cert-btn.disabled { opacity: 0.5; pointer-events: none; background: #30363d; color: #8b949e; }
+        .cert-btn:hover { background: var(--theme-button-hover); }
+        .cert-btn.disabled { opacity: 0.5; pointer-events: none; background: var(--theme-line); color: var(--theme-muted); }
         
         /* Header Buttons */
-        .btn-back { color: #58a6ff; text-decoration: none; display: flex; align-items: center; gap: 6px; font-weight: 600; }
+        .btn-back { color: var(--theme-link); text-decoration: none; display: flex; align-items: center; gap: 6px; font-weight: 600; }
         .btn-back:hover { text-decoration: underline; }
 
         .btn-bulk {
-            background: #238636; color: white; text-decoration: none; 
+            background: var(--theme-button); color: white; text-decoration: none;
             padding: 10px 20px; border-radius: 6px; font-weight: 700; font-size: 0.9rem;
             display: flex; align-items: center; gap: 8px; border: 1px solid rgba(255,255,255,0.1);
             transition: all 0.2s;
         }
-        .btn-bulk:hover { background: #2ea043; transform: translateY(-2px); }
+        .btn-bulk:hover { background: var(--theme-button-hover); transform: translateY(-2px); }
     </style>
     <link rel="stylesheet" href="../assets/css/theme.css">
 </head>
@@ -79,16 +79,16 @@ $teams = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <?php require __DIR__ . '/partials/sidebar.php'; ?>
 
 <div class="container">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px;">
-        <h1><i data-lucide="award"></i> Certificate Management</h1>
+    <header class="header">
+        <h1>Certificates</h1>
         
-        <div style="display:flex; gap:15px; align-items:center;">
+        <div style="display:flex; flex-wrap:wrap; gap:15px; align-items:center;">
             <a href="print_bulk.php" target="_blank" class="btn-bulk">
-                <i data-lucide="printer" size="18"></i> PRINT ALL CERTIFICATES
+                <i data-lucide="printer" size="18"></i> Print certificates
             </a>
             <a href="index.php" class="btn-back"><i data-lucide="arrow-left" size="16"></i> Back to Dashboard</a>
         </div>
-    </div>
+    </header>
 
     <div class="table-wrapper">
         <table>
@@ -104,8 +104,8 @@ $teams = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <?php foreach($teams as $team): ?>
                 <?php $attended = $team['attempt_count'] > 0; ?>
                 <tr>
-                    <td style="font-family:'monospace'; color:#8b949e;">#<?= $team['id'] ?></td>
-                    <td><strong style="color:#fff;"><?= htmlspecialchars($team['team_name']) ?></strong></td>
+                    <td style="font-family:'monospace'; color:var(--theme-muted);">#<?= $team['id'] ?></td>
+                    <td><strong style="color:var(--theme-text);"><?= htmlspecialchars($team['team_name']) ?></strong></td>
                     <td>
                         <?php if($attended): ?>
                             <span class="badge attended">ATTENDED</span>

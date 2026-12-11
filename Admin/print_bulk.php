@@ -56,8 +56,8 @@ if ($total_teams === 0) {
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Great+Vibes&family=Montserrat:wght@400;500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
 
     <style>
-        :root { --primary-blue: #1e3a8a; --primary-orange: #f59e0b; --text-dark: #1f2937; --text-grey: #4b5563; }
-        body { margin: 0; padding: 0; background: #525659; font-family: 'Montserrat', sans-serif; }
+        :root { --certificate-forest: #1b5e20; --certificate-leaf: #6cc05e; --text-dark: #1f2937; --text-grey: #4b5563; }
+        body { margin: 0; padding: 0; background: #e8eee6; font-family: 'Montserrat', sans-serif; }
 
         /* A4 Page */
         .page-container {
@@ -68,13 +68,13 @@ if ($total_teams === 0) {
 
         /* Certificate Styles */
         .corner-shape { position: absolute; z-index: 0; }
-        .tl-1 { top: 0; left: 0; width: 150px; height: 150px; background: var(--primary-orange); clip-path: polygon(0 0, 100% 0, 0 100%); }
-        .tl-2 { top: 0; left: 20px; width: 200px; height: 200px; background: var(--primary-blue); clip-path: polygon(0 0, 100% 0, 0 60%); z-index: -1; }
-        .tr-1 { top: 0; right: 0; width: 180px; height: 180px; background: var(--primary-orange); clip-path: polygon(100% 0, 0 0, 100% 100%); }
-        .tr-2 { top: 0; right: 0; width: 120px; height: 120px; background: #111827; clip-path: polygon(100% 0, 50% 0, 100% 50%); }
-        .bl-1 { bottom: 0; left: 0; width: 150px; height: 150px; background: #111827; clip-path: polygon(0 100%, 100% 100%, 0 0%); }
-        .bl-2 { bottom: 0; left: 0; width: 100px; height: 100px; background: var(--primary-orange); clip-path: polygon(0 100%, 50% 100%, 0 50%); z-index: 1; }
-        .br-1 { bottom: 0; right: 0; width: 200px; height: 200px; background: var(--primary-orange); clip-path: polygon(100% 100%, 0 100%, 100% 0); }
+        .tl-1 { top: 0; left: 0; width: 150px; height: 150px; background: var(--certificate-leaf); clip-path: polygon(0 0, 100% 0, 0 100%); }
+        .tl-2 { top: 0; left: 20px; width: 200px; height: 200px; background: var(--certificate-forest); clip-path: polygon(0 0, 100% 0, 0 60%); z-index: -1; }
+        .tr-1 { top: 0; right: 0; width: 180px; height: 180px; background: var(--certificate-leaf); clip-path: polygon(100% 0, 0 0, 100% 100%); }
+        .tr-2 { top: 0; right: 0; width: 120px; height: 120px; background: #172d1c; clip-path: polygon(100% 0, 50% 0, 100% 50%); }
+        .bl-1 { bottom: 0; left: 0; width: 150px; height: 150px; background: #172d1c; clip-path: polygon(0 100%, 100% 100%, 0 0%); }
+        .bl-2 { bottom: 0; left: 0; width: 100px; height: 100px; background: var(--certificate-leaf); clip-path: polygon(0 100%, 50% 100%, 0 50%); z-index: 1; }
+        .br-1 { bottom: 0; right: 0; width: 200px; height: 200px; background: var(--certificate-leaf); clip-path: polygon(100% 100%, 0 100%, 100% 0); }
         .br-2 { bottom: 0; right: 0; width: 250px; height: 100px; background: #ddd; clip-path: polygon(100% 100%, 80% 100%, 100% 80%); z-index: -1; }
 
         .content-layer { position: relative; z-index: 10; border: 2px solid #ccc; height: 100%; padding: 20px 50px; display: flex; flex-direction: column; align-items: center; text-align: center; }
@@ -85,7 +85,7 @@ if ($total_teams === 0) {
 
         .title-main { font-size: 3.5rem; font-weight: 700; color: #1f2937; letter-spacing: 2px; margin: 0; text-transform: uppercase; line-height: 1; }
         .title-sub { font-size: 1.2rem; letter-spacing: 4px; color: #4b5563; font-weight: 400; margin-top: 5px; text-transform: uppercase; }
-        .presented-text { margin-top: 25px; font-size: 0.9rem; font-weight: 700; color: var(--primary-blue); text-transform: uppercase; letter-spacing: 1px; }
+        .presented-text { margin-top: 25px; font-size: 0.9rem; font-weight: 700; color: var(--certificate-forest); text-transform: uppercase; letter-spacing: 1px; }
 
         .student-name { font-family: 'Great Vibes', cursive; font-size: 4rem; color: #000; margin: 10px 0 15px 0; line-height: 1; padding: 0 20px; border-bottom: 2px solid #9ca3af; display: inline-block; min-width: 400px; }
         .body-text { font-family: 'Open Sans', sans-serif; font-size: 1.1rem; color: #374151; line-height: 1.6; margin: 0 auto; max-width: 90%; }
@@ -94,9 +94,9 @@ if ($total_teams === 0) {
         .footer { margin-top: auto; width: 100%; display: flex; justify-content: space-between; align-items: flex-end; padding-top: 10px; }
         .signature-block { text-align: center; width: 300px; }
         .sig-placeholder { font-family: 'Great Vibes', cursive; font-size: 2rem; color: #1f2937; margin-bottom: 5px; }
-        .sig-name { font-weight: 800; font-size: 0.9rem; color: var(--primary-blue); text-transform: uppercase; border-top: 1px solid #ccc; padding-top: 5px; display: block; }
+        .sig-name { font-weight: 800; font-size: 0.9rem; color: var(--certificate-forest); text-transform: uppercase; border-top: 1px solid #ccc; padding-top: 5px; display: block; }
         .sig-title { font-size: 0.75rem; color: var(--text-grey); display: block; }
-        .wreath-container { font-size: 3rem; color: var(--primary-orange); }
+        .wreath-container { font-size: 3rem; color: var(--certificate-leaf); }
 
         /* --- CONTROLS --- */
         .controls-bar {
@@ -105,8 +105,8 @@ if ($total_teams === 0) {
             justify-content: space-between; padding: 0 40px; box-shadow: 0 2px 10px rgba(0,0,0,0.3);
         }
         .btn { padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; text-decoration: none; border: none; font-size: 0.9rem; }
-        .btn-green { background: #238636; color: white; } .btn-green:hover { background: #2ea043; }
-        .btn-blue { background: #1f6feb; color: white; } .btn-blue:hover { background: #388bfd; }
+        .btn-green { background: #2e7d32; color: white; } .btn-green:hover { background: #1b5e20; }
+        .btn-blue { background: #2e7d32; color: white; } .btn-blue:hover { background: #1b5e20; }
         .btn-disabled { background: #30363d; color: #8b949e; pointer-events: none; }
         
         .status { color: white; font-size: 1.1rem; }

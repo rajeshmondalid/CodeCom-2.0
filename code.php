@@ -140,7 +140,7 @@ try {
     }
     .toast {
         background: var(--bg-panel); border: 1px solid var(--border);
-        color: #fff; padding: 15px 20px; border-radius: 8px;
+        color: var(--text-main); padding: 15px 20px; border-radius: 8px;
         margin-bottom: 10px; min-width: 250px;
         box-shadow: 0 4px 12px rgba(0,0,0,0.3);
         display: flex; align-items: center; gap: 10px;
@@ -172,17 +172,17 @@ try {
         padding-bottom: 15px; border-bottom: 1px solid var(--border); margin-bottom: 5px;
     }
     .team-name {
-        font-weight: 700; color: #f0f6fc; font-size: 1.1rem; margin: 0 0 5px 0;
+        font-weight: 700; color: var(--text-main); font-size: 1.1rem; margin: 0 0 5px 0;
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .team-id-badge {
-        display: inline-flex; align-items: center; background: rgba(88, 166, 255, 0.1);
-        color: var(--accent); border: 1px solid rgba(88, 166, 255, 0.2);
+        display: inline-flex; align-items: center; background: var(--theme-raised);
+        color: var(--accent); border: 1px solid var(--border);
         padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; font-weight: 500; font-family: 'JetBrains Mono', monospace;
     }
 
     #timer-wrapper {
-      background: #1f2937; border: 1px solid var(--border);
+      background: var(--theme-raised); border: 1px solid var(--border);
       padding: 15px; border-radius: 8px; text-align: center;
     }
     
@@ -206,7 +206,7 @@ try {
     .left-panel h1 { margin-top: 0; font-size: 1.8rem; color: var(--text-main); text-wrap: balance; }
     .left-panel p { line-height: 1.6; color: var(--text-muted); margin-bottom: 1.5rem; white-space: pre-wrap; }
     .left-panel code {
-      background: rgba(110, 118, 129, 0.4); padding: 4px 8px; border-radius: 4px;
+      background: var(--theme-panel); padding: 4px 8px; border-radius: 4px;
       font-family: 'JetBrains Mono', monospace; color: var(--accent); display: block;
       margin-top: 8px; border: 1px solid var(--border); white-space: pre-wrap;
     }
@@ -221,12 +221,12 @@ try {
     #fullscreen-gate[hidden] { display: none; }
     #fullscreen-gate section { max-width: 440px; text-align: center; }
     #output-tab {
-      height: 35%; background: #010409; border-top: 1px solid var(--border);
+      height: 35%; background: #121a14; border-top: 1px solid var(--border);
       padding: 15px; overflow-y: auto; font-family: 'JetBrains Mono', monospace; font-size: 13px;
     }
-    #output-text { color: var(--text-main); white-space: pre-wrap; }
-    #error-text { color: var(--danger); font-weight: 600; white-space: pre-wrap; }
-    #success-text { color: var(--theme-link); font-weight: 600; white-space: pre-wrap; }
+    #output-text { color: #f0f6ef; white-space: pre-wrap; }
+    #error-text { color: #ffbcb4; font-weight: 600; white-space: pre-wrap; }
+    #success-text { color: #9edf93; font-weight: 600; white-space: pre-wrap; }
     #loading-svg { margin: 20px auto; display: block; }
 
     /* CONTROLS */
@@ -291,7 +291,7 @@ try {
     #fullscreen-gate section { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 16px; padding: 32px; }
     #fullscreen-gate h1 { margin: 0 0 12px; text-wrap: balance; }
     #fullscreen-status { line-height: 1.5; text-wrap: pretty; }
-    #enter-fullscreen { padding: 10px 16px; border: 0; border-radius: 6px; background: var(--accent); color: #0d1117; font-weight: 700; cursor: pointer; }
+    #enter-fullscreen { padding: 10px 16px; border: 0; border-radius: 6px; background: var(--primary); color: white; font-weight: 700; cursor: pointer; }
     #enter-fullscreen:disabled { opacity: .6; cursor: wait; }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 

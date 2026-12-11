@@ -38,7 +38,7 @@ include __DIR__ . '/partials/common.php';
         <label for="question">Question ID:</label>
         <input type="number" name="question" required>
         <br>
-        <input type="submit" value="Delete">
+        <input type="submit" class="workspace-danger" value="Delete">
     </form>
     <br>
     <a href="exams.php">Back to Exams</a>

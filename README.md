@@ -66,3 +66,6 @@ testing the hosted judge.
 Administrators and volunteers use the same entry point: `Admin/login.php`. The administrator account is sent to the admin dashboard; an approved volunteer is sent to `Volunteer/index.php` and receives a separate, restricted session.
 
 Before using volunteer access, apply migrations `008_volunteer_registrations.sql` and `009_volunteer_portal_access.sql` in order. In **Admin > Volunteer applications**, set an account to **Active**, choose a role name, select its feature permissions, and save. Volunteers sign in with the email and password submitted on the volunteer registration form.
+### Administrator sign-in configuration
+
+Set `CODECOM_ADMIN_EMAIL` and `CODECOM_ADMIN_PASSWORD_HASH` in the environment of the PHP web process. Generate the hash using PHP's `password_hash` with `PASSWORD_DEFAULT` and a unique administrator password. Reload the PHP service after configuring it, then verify staff sign-in before opening registration. Administrator sign-in is disabled when either setting is missing. Approved volunteers continue to use their registered accounts.

@@ -14,7 +14,7 @@ try {
     $examStmt = $pdo->query("SELECT id, title FROM exams ORDER BY id DESC");
     $exams = $examStmt->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
-    $error_message = "Error fetching exams: " . $e->getMessage();
+    $error_message = 'Exams could not be loaded. Please refresh the page.';
 }
 
 // 2. Handle Form Submission
@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $success_message = "Question added successfully to Exam #$exam_id";
         }
     } catch(PDOException $e) {
-        $error_message = "Database Error: " . $e->getMessage();
+        $error_message = 'The question could not be saved. Please try again.';
     }
 }
 ?>
@@ -110,8 +110,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         /* Messages */
         .alert { padding: 15px; border-radius: 6px; margin-bottom: 20px; font-weight: 500; }
-        .error { background: rgba(218, 54, 51, 0.15); color: #f85149; border: 1px solid rgba(218, 54, 51, 0.4); }
-        .success { background: rgba(35, 134, 54, 0.15); color: #3fb950; border: 1px solid rgba(35, 134, 54, 0.4); }
+        .error { background: rgba(218, 54, 51, 0.15); color: var(--theme-error); border: 1px solid rgba(218, 54, 51, 0.4); }
+        .success { background: rgba(35, 134, 54, 0.15); color: #22632c; border: 1px solid rgba(35, 134, 54, 0.4); }
 
         /* Form Layout */
         .card {
@@ -125,7 +125,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .section-title {
             font-size: 1.1rem;
             font-weight: 700;
-            color: #fff;
+            color: var(--theme-text);
             margin-bottom: 20px;
             padding-bottom: 10px;
             border-bottom: 1px solid var(--border);
@@ -146,7 +146,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             display: block;
             margin-bottom: 8px;
             font-size: 0.9rem;
-            color: #8b949e;
+            color: var(--theme-muted);
             font-weight: 500;
         }
 
@@ -154,7 +154,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             width: 100%;
             background: var(--input-bg);
             border: 1px solid var(--border);
-            color: #fff;
+            color: var(--theme-text);
             padding: 10px;
             border-radius: 6px;
             font-family: 'Inter', sans-serif;
@@ -199,18 +199,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             width: 100%;
             transition: background 0.2s;
         }
-        .submit-btn:hover { background: #2ea043; }
+        .submit-btn:hover { background: var(--theme-button-hover); }
     </style>
     <link rel="stylesheet" href="../assets/css/theme.css">
 </head>
-<body>
+<body class="question-editor">
     <?php require __DIR__ . '/partials/sidebar.php'; ?>
 
 <div class="container">
     <div class="header">
-        <h1>Create New Challenge</h1>
+        <h1>Create question</h1>
         <a href="questions.php" class="back-btn">
-            <i data-lucide="arrow-left"></i> Back to List
+            <i data-lucide="arrow-left"></i> Question bank
         </a>
     </div>
 
@@ -224,17 +224,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <form method="POST">
         
         <div class="card">
-            <div class="section-title"><i data-lucide="file-text"></i> Basic Details</div>
+            <h2 class="section-title"><i data-lucide="file-text"></i> Basic Details</h2>
             
             <div class="form-grid">
                 <div class="full-width">
-                    <label>Problem Title</label>
-                    <input type="text" name="title" placeholder="e.g. Sum of Array" required>
+                    <label for="field-title">Problem Title</label>
+                    <input type="text" id="field-title" name="title" placeholder="e.g. Sum of Array" required>
                 </div>
                 
                 <div class="full-width">
-                    <label>Select Exam</label>
-                    <select name="exam_id" required>
+                    <label for="field-exam_id">Select Exam</label>
+                    <select id="field-exam_id" name="exam_id" required>
                         <option value="">-- Choose an Exam --</option>
                         <?php foreach($exams as $ex): ?>
                             <option value="<?= $ex['id'] ?>"><?= htmlspecialchars($ex['title']) ?> (ID: <?= $ex['id'] ?>)</option>
@@ -243,63 +243,63 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
 
                 <div class="full-width">
-                    <label>Description</label>
-                    <textarea name="description" rows="5" placeholder="Write a program to..." required></textarea>
+                    <label for="field-description">Description</label>
+                    <textarea id="field-description" name="description" rows="5" placeholder="Write a program to..." required></textarea>
                 </div>
             </div>
         </div>
 
         <div class="card">
-            <div class="section-title"><i data-lucide="eye"></i> Visible Example</div>
+            <h2 class="section-title"><i data-lucide="eye"></i> Visible Example</h2>
             <p style="font-size: 0.85rem; color: #666; margin-bottom: 15px;">This example will be shown to the user in the problem description.</p>
             
             <div class="form-grid">
                 <div>
-                    <label>Example Input</label>
-                    <textarea name="ex_in" placeholder="1 2 3" required></textarea>
+                    <label for="field-ex_in">Example Input</label>
+                    <textarea id="field-ex_in" name="ex_in" placeholder="1 2 3" required></textarea>
                 </div>
                 <div>
-                    <label>Example Output</label>
-                    <textarea name="ex_out" placeholder="6" required></textarea>
+                    <label for="field-ex_out">Example Output</label>
+                    <textarea id="field-ex_out" name="ex_out" placeholder="6" required></textarea>
                 </div>
             </div>
         </div>
 
         <div class="card">
-            <div class="section-title"><i data-lucide="lock"></i> Hidden Test Cases</div>
+            <h2 class="section-title"><i data-lucide="lock"></i> Hidden Test Cases</h2>
             <p style="font-size: 0.85rem; color: #666; margin-bottom: 15px;">These are used to validate the user's code. Users will not see these.</p>
 
             <div class="form-grid">
                 <div class="tc-group">
                     <span class="tc-label">Test Case #1</span>
-                    <label>Input</label>
-                    <textarea name="tc1" rows="2" required></textarea>
-                    <label style="margin-top:10px">Output</label>
-                    <textarea name="tc_out1" rows="2" required></textarea>
+                    <label for="field-tc1">Input</label>
+                    <textarea id="field-tc1" name="tc1" rows="2" required></textarea>
+                    <label style="margin-top:10px" for="field-tc_out1">Output</label>
+                    <textarea id="field-tc_out1" name="tc_out1" rows="2" required></textarea>
                 </div>
 
                 <div class="tc-group">
                     <span class="tc-label">Test Case #2</span>
-                    <label>Input</label>
-                    <textarea name="tc2" rows="2" required></textarea>
-                    <label style="margin-top:10px">Output</label>
-                    <textarea name="tc_out2" rows="2" required></textarea>
+                    <label for="field-tc2">Input</label>
+                    <textarea id="field-tc2" name="tc2" rows="2" required></textarea>
+                    <label style="margin-top:10px" for="field-tc_out2">Output</label>
+                    <textarea id="field-tc_out2" name="tc_out2" rows="2" required></textarea>
                 </div>
 
                 <div class="tc-group">
                     <span class="tc-label">Test Case #3</span>
-                    <label>Input</label>
-                    <textarea name="tc3" rows="2" required></textarea>
-                    <label style="margin-top:10px">Output</label>
-                    <textarea name="tc_out3" rows="2" required></textarea>
+                    <label for="field-tc3">Input</label>
+                    <textarea id="field-tc3" name="tc3" rows="2" required></textarea>
+                    <label style="margin-top:10px" for="field-tc_out3">Output</label>
+                    <textarea id="field-tc_out3" name="tc_out3" rows="2" required></textarea>
                 </div>
 
                 <div class="tc-group">
                     <span class="tc-label">Test Case #4</span>
-                    <label>Input</label>
-                    <textarea name="tc4" rows="2" required></textarea>
-                    <label style="margin-top:10px">Output</label>
-                    <textarea name="tc_out4" rows="2" required></textarea>
+                    <label for="field-tc4">Input</label>
+                    <textarea id="field-tc4" name="tc4" rows="2" required></textarea>
+                    <label style="margin-top:10px" for="field-tc_out4">Output</label>
+                    <textarea id="field-tc_out4" name="tc_out4" rows="2" required></textarea>
                 </div>
             </div>
         </div>

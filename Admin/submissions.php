@@ -15,7 +15,8 @@ try {
     ");
     $submissions = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
-    die("Database Error: " . $e->getMessage());
+    http_response_code(503);
+    exit('Submission records are temporarily unavailable.');
 }
 
 // 2. Aggregate Stats
@@ -53,7 +54,7 @@ foreach ($submissions as $submission) {
         body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; margin: 0; padding: 40px; }
         
         .header { max-width: 1000px; margin: 0 auto 30px auto; display: flex; justify-content: space-between; align-items: center; }
-        .header h1 { margin: 0; color: #fff; font-size: 1.8rem; }
+        .header h1 { margin: 0; color: var(--theme-text); font-size: 1.8rem; }
         
         /* BACK BUTTON STYLE */
         .back-btn {
@@ -65,8 +66,8 @@ foreach ($submissions as $submission) {
 
         /* EXPORT DROPDOWN STYLES */
         .export-dropdown { position: relative; display: inline-block; }
-        .export-btn { background: var(--card-bg); border: 1px solid var(--border); color: white; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: 0.2s; }
-        .export-btn:hover { border-color: var(--text-muted); background: #21262d; }
+        .export-btn { background: var(--card-bg); border: 1px solid var(--border); color: var(--theme-text); padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: 0.2s; }
+        .export-btn:hover { border-color: var(--text-muted); background: var(--theme-raised); }
         .dropdown-content { display: none; position: absolute; right: 0; top: 110%; background: var(--card-bg); min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); border: 1px solid var(--border); border-radius: 8px; z-index: 100; overflow: hidden; }
         .dropdown-content a { color: var(--text); padding: 12px 16px; text-decoration: none; display: flex; align-items: center; gap: 10px; font-size: 0.9rem; transition: background 0.2s; }
         .dropdown-content a:hover { background: var(--primary); color: white; }
@@ -74,29 +75,29 @@ foreach ($submissions as $submission) {
 
         /* Grid Styles */
         .search-container { position: relative; max-width: 1000px; margin: 0 auto 20px auto; }
-        .search-input { width: 100%; background: var(--card-bg); border: 1px solid var(--border); padding: 12px 12px 12px 40px; color: white; border-radius: 8px; font-size: 1rem; }
+        .search-input { width: 100%; background: var(--card-bg); border: 1px solid var(--border); padding: 12px 12px 12px 40px; color: var(--theme-text); border-radius: 8px; font-size: 1rem; }
         .search-input:focus { outline: 1px solid var(--accent); }
         .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; max-width: 1000px; margin: 0 auto; }
         .team-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 15px; }
         .card-header { display: flex; justify-content: space-between; align-items: flex-start; }
-        .team-name { font-weight: 700; color: #fff; font-size: 1.1rem; margin: 0; }
+        .team-name { font-weight: 700; color: var(--theme-text); font-size: 1.1rem; margin: 0; }
         .team-leader { color: var(--text-muted); font-size: 0.85rem; display: flex; align-items: center; gap: 6px; margin-top: 4px; }
         .stat-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; margin-bottom: 5px; }
-        .progress-track { height: 6px; background: #30363d; border-radius: 3px; overflow: hidden; width: 100%; }
+        .progress-track { height: 6px; background: var(--theme-line); border-radius: 3px; overflow: hidden; width: 100%; }
         .progress-fill { height: 100%; background: var(--primary); border-radius: 3px; }
         .score-badge { background: var(--success-bg); color: var(--success-fg); padding: 4px 10px; border-radius: 12px; font-weight: 600; font-size: 0.85rem; }
-        .manual-score-box { background: rgba(88, 166, 255, 0.05); border: 1px solid var(--border); padding: 10px; border-radius: 6px; display: flex; align-items: center; gap: 8px; }
-        .score-input { width: 60px; background: #0d1117; border: 1px solid var(--border); color: white; padding: 5px; border-radius: 4px; text-align: center; font-weight: 600; }
+        .manual-score-box { background: rgb(70 135 62 / 0.05); border: 1px solid var(--border); padding: 10px; border-radius: 6px; display: flex; align-items: center; gap: 8px; }
+        .score-input { width: 60px; background: var(--theme-panel); border: 1px solid var(--border); color: var(--theme-text); padding: 5px; border-radius: 4px; text-align: center; font-weight: 600; }
         .save-score-btn { background: var(--accent); color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-weight: 600; }
         .action-row { display: flex; gap: 10px; margin-top: auto; }
         .btn { padding: 10px; border-radius: 6px; text-align: center; text-decoration: none; font-weight: 600; font-size: 0.9rem; border: 1px solid var(--border); display: flex; justify-content: center; align-items: center; gap: 6px; cursor: pointer; }
-        .view-btn { background: #1f2937; color: var(--text); flex: 2; }
+        .view-btn { background: var(--theme-raised); color: var(--text); flex: 2; }
         .delete-btn { background: rgba(218, 54, 51, 0.1); color: #da3633; flex: 1; border-color: transparent; }
     </style>
     <link rel="stylesheet" href="../assets/css/theme.css">
 </head>
-<body>
+<body class="submission-review">
     <?php require __DIR__ . '/partials/sidebar.php'; ?>
 
     <?php if ($attemptResetMessage !== ''): ?>
@@ -109,9 +110,9 @@ foreach ($submissions as $submission) {
             </a>
             
             <div>
-                <h1>Team Performance</h1>
+                <h1>Submissions</h1>
                 <div style="font-size:0.9rem; color:var(--text-muted)">
-                    Total Active Teams: <?= count($teamStats) ?>
+                    Teams listed: <?= count($teamStats) ?>
                 </div>
             </div>
         </div>
@@ -134,9 +135,10 @@ foreach ($submissions as $submission) {
 
     <div class="search-container">
         <i data-lucide="search" width="18" class="search-icon"></i>
-        <input type="text" id="searchInput" class="search-input" placeholder="Search by team name or leader..." onkeyup="filterTeams()">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search by team name or leader..." aria-label="Search submissions by team or leader" oninput="filterTeams()">
     </div>
 
+    <?php if (!$teamStats): ?><p class="portal-empty">No teams to review yet.</p><?php endif; ?>
     <div class="grid" id="teamGrid">
         <?php foreach ($teamStats as $tid => $team): 
             $percentage = ($team['total'] > 0) ? ($team['correct'] / $team['total']) * 100 : 0;
@@ -156,7 +158,7 @@ foreach ($submissions as $submission) {
 
             <div>
                 <div class="stat-row">
-                    <span style="font-size:0.8rem; color:var(--text-muted)">Auto Graded</span>
+                    <span style="font-size:0.8rem; color:var(--text-muted)">Acceptance rate</span>
                     <span style="font-size:0.8rem; font-weight:700"><?= round($percentage) ?>%</span>
                 </div>
                 <div class="progress-track">
@@ -166,14 +168,14 @@ foreach ($submissions as $submission) {
 
             <div class="manual-score-box">
                 <span style="font-size:0.8rem; color:var(--text-muted); flex:1;">Bonus Score:</span>
-                <input type="number" id="score-<?= $tid ?>" class="score-input" value="<?= htmlspecialchars($team['manual_score']) ?>" min="0" max="100">
+                <input type="number" id="score-<?= $tid ?>" class="score-input" aria-label="Bonus score for <?= htmlspecialchars($team['team_name']) ?>" value="<?= htmlspecialchars($team['manual_score']) ?>" min="0" max="100">
                 <button class="save-score-btn" onclick="updateScore(<?= $tid ?>)">Save</button>
             </div>
 
             <div class="action-row">
                 <form action="viewsubmission.php" method="get" style="flex:2; margin:0;">
                     <input type="hidden" name="team_id" value="<?= $tid ?>">
-                    <button type="submit" class="btn view-btn" style="width:100%">View Code</button>
+                    <button type="submit" class="btn view-btn" style="width:100%">Review code</button>
                 </form>
                 <form action="delete_attempt.php" method="post" onsubmit="return confirm('Reset all attempts for this team? Browser activity and submissions will be kept.');">
                     <input type="hidden" name="team_id" value="<?= (int) $tid ?>">

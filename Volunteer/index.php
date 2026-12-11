@@ -21,9 +21,11 @@ foreach (array_intersect_key($statTables, $volunteer['grants']) as $feature => $
 unset($feature);
 require __DIR__ . '/partials/header.php';
 ?>
-<header class="portal-heading">
-    <h1>Volunteer dashboard</h1>
-    <p><?= htmlspecialchars($volunteer['full_name']) ?> · <?= htmlspecialchars($volunteer['role_name']) ?></p>
+<header class="workspace-hero">
+    <div>
+        <p><?= htmlspecialchars($volunteer['full_name']) ?> · <?= htmlspecialchars($volunteer['role_name']) ?></p>
+        <h1>Volunteer workspace</h1>
+    </div>
 </header>
 
 <?php if (!$volunteer['permission_list']): ?>
@@ -33,21 +35,22 @@ require __DIR__ . '/partials/header.php';
     </article>
 <?php else: ?>
     <?php if ($stats): ?>
-        <section class="volunteer-stat-grid" aria-label="Workspace totals">
+        <section class="workspace-stats" aria-label="Workspace totals">
             <?php foreach ($stats as $feature => $total): ?>
                 <a href="feature.php?name=<?= urlencode($feature) ?>">
-                    <strong><?= number_format($total) ?></strong>
                     <span><?= htmlspecialchars($catalog[$feature][0]) ?></span>
+                    <strong><?= number_format($total) ?></strong>
                 </a>
             <?php endforeach; ?>
         </section>
     <?php endif; ?>
-    <h2 id="volunteer-quick-links">Quick links</h2>
+    <h2 id="volunteer-quick-links" class="workspace-section-title">Assigned features</h2>
     <section class="portal-feature-grid" aria-labelledby="volunteer-quick-links">
         <?php foreach ($volunteer['permission_list'] as $feature): ?>
             <a href="feature.php?name=<?= urlencode($feature) ?>" class="portal-feature-card">
                 <strong><?= htmlspecialchars($catalog[$feature][0]) ?></strong>
                 <span><?= htmlspecialchars($catalog[$feature][1]) ?></span>
+                <span class="access-level"><?= implode(' · ', array_map('ucfirst', array_intersect(['view', 'edit', 'delete'], $volunteer['grants'][$feature]))) ?></span>
             </a>
         <?php endforeach; ?>
     </section>

@@ -77,13 +77,13 @@ if(!$cert) {
 
     <style>
         :root {
-            --primary-blue: #1e3a8a;
-            --primary-orange: #f59e0b;
+            --certificate-forest: #1b5e20;
+            --certificate-leaf: #6cc05e;
             --text-dark: #1f2937;
             --text-grey: #4b5563;
         }
         
-        body { margin: 0; padding: 0; background: #525659; font-family: 'Montserrat', sans-serif; }
+        body { margin: 0; padding: 0; background: #e8eee6; font-family: 'Montserrat', sans-serif; }
 
         /* A4 Landscape Page Wrapper */
         .page-container {
@@ -98,16 +98,16 @@ if(!$cert) {
 
         /* --- DECORATIVE SHAPES (CORNERS) --- */
         .corner-shape { position: absolute; z-index: 0; }
-        .tl-1 { top: 0; left: 0; width: 150px; height: 150px; background: var(--primary-orange); clip-path: polygon(0 0, 100% 0, 0 100%); }
-        .tl-2 { top: 0; left: 20px; width: 200px; height: 200px; background: var(--primary-blue); clip-path: polygon(0 0, 100% 0, 0 60%); z-index: -1; }
+        .tl-1 { top: 0; left: 0; width: 150px; height: 150px; background: var(--certificate-leaf); clip-path: polygon(0 0, 100% 0, 0 100%); }
+        .tl-2 { top: 0; left: 20px; width: 200px; height: 200px; background: var(--certificate-forest); clip-path: polygon(0 0, 100% 0, 0 60%); z-index: -1; }
         
-        .tr-1 { top: 0; right: 0; width: 180px; height: 180px; background: var(--primary-orange); clip-path: polygon(100% 0, 0 0, 100% 100%); }
-        .tr-2 { top: 0; right: 0; width: 120px; height: 120px; background: #111827; clip-path: polygon(100% 0, 50% 0, 100% 50%); }
+        .tr-1 { top: 0; right: 0; width: 180px; height: 180px; background: var(--certificate-leaf); clip-path: polygon(100% 0, 0 0, 100% 100%); }
+        .tr-2 { top: 0; right: 0; width: 120px; height: 120px; background: #172d1c; clip-path: polygon(100% 0, 50% 0, 100% 50%); }
         
-        .bl-1 { bottom: 0; left: 0; width: 150px; height: 150px; background: #111827; clip-path: polygon(0 100%, 100% 100%, 0 0%); }
-        .bl-2 { bottom: 0; left: 0; width: 100px; height: 100px; background: var(--primary-orange); clip-path: polygon(0 100%, 50% 100%, 0 50%); z-index: 1; }
+        .bl-1 { bottom: 0; left: 0; width: 150px; height: 150px; background: #172d1c; clip-path: polygon(0 100%, 100% 100%, 0 0%); }
+        .bl-2 { bottom: 0; left: 0; width: 100px; height: 100px; background: var(--certificate-leaf); clip-path: polygon(0 100%, 50% 100%, 0 50%); z-index: 1; }
         
-        .br-1 { bottom: 0; right: 0; width: 200px; height: 200px; background: var(--primary-orange); clip-path: polygon(100% 100%, 0 100%, 100% 0); }
+        .br-1 { bottom: 0; right: 0; width: 200px; height: 200px; background: var(--certificate-leaf); clip-path: polygon(100% 100%, 0 100%, 100% 0); }
         .br-2 { bottom: 0; right: 0; width: 250px; height: 100px; background: #ddd; clip-path: polygon(100% 100%, 80% 100%, 100% 80%); z-index: -1; }
 
         /* --- CONTENT LAYER --- */
@@ -128,7 +128,7 @@ if(!$cert) {
         /* --- TITLES --- */
         .title-main { font-size: 3.5rem; font-weight: 700; color: #1f2937; letter-spacing: 2px; margin: 0; text-transform: uppercase; line-height: 1; font-family: 'Cinzel', serif; }
         .title-sub { font-size: 1.2rem; letter-spacing: 4px; color: #4b5563; font-weight: 400; margin-top: 5px; text-transform: uppercase; }
-        .presented-text { margin-top: 25px; font-size: 0.9rem; font-weight: 700; color: var(--primary-blue); text-transform: uppercase; letter-spacing: 1px; }
+        .presented-text { margin-top: 25px; font-size: 0.9rem; font-weight: 700; color: var(--certificate-forest); text-transform: uppercase; letter-spacing: 1px; }
 
         /* --- STUDENT NAME --- */
         .student-name { 
@@ -153,15 +153,15 @@ if(!$cert) {
         .sig-placeholder { font-family: 'Great Vibes', cursive; font-size: 2rem; color: #1f2937; margin-bottom: 5px; opacity: 0.5; }
         .sig-img { max-height: 60px; width: auto; display: block; margin-bottom: 5px; }
         
-        .sig-name { font-weight: 800; font-size: 0.9rem; color: var(--primary-blue); text-transform: uppercase; border-top: 1px solid #ccc; padding-top: 5px; display: block; width: 100%; }
+        .sig-name { font-weight: 800; font-size: 0.9rem; color: var(--certificate-forest); text-transform: uppercase; border-top: 1px solid #ccc; padding-top: 5px; display: block; width: 100%; }
         .sig-title { font-size: 0.75rem; color: var(--text-grey); display: block; width: 100%; }
         
-        .wreath-container { font-size: 3rem; color: var(--primary-orange); display: flex; align-items: center; justify-content: center; width: 100px;}
+        .wreath-container { font-size: 3rem; color: var(--certificate-leaf); display: flex; align-items: center; justify-content: center; width: 100px;}
 
         /* --- PRINT BUTTON --- */
         .no-print { position: fixed; top: 20px; right: 20px; z-index: 9999; }
-        .print-btn { background: #238636; color: white; border: none; padding: 15px 30px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.3); transition: 0.2s; }
-        .print-btn:hover { background: #2ea043; transform: translateY(-2px); }
+        .print-btn { background: #2e7d32; color: white; border: none; padding: 15px 30px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.3); transition: 0.2s; }
+        .print-btn:hover { background: #1b5e20; transform: translateY(-2px); }
 
         /* --- PRINT MEDIA QUERY (Crucial for Colors) --- */
         @media print {

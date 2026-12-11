@@ -132,7 +132,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $siteName = htmlspecialchars($settings['site_name']);
 ?>
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" class="registration-page volunteer-registration-page">
+<html lang="en" data-theme="light" class="registration-page volunteer-registration-page">
 <head>
     <link rel="icon" type="image/png" href="images/logo.png">
     <meta charset="UTF-8">
@@ -143,7 +143,7 @@ $siteName = htmlspecialchars($settings['site_name']);
 <body>
 <main>
     <nav aria-label="Participant navigation">
-        <a href="login.php">Team sign-in</a>
+        <a href="Admin/login.php">Staff sign-in</a>
         <a href="register.php">Team registration</a>
     </nav>
     <header>
@@ -157,6 +157,7 @@ $siteName = htmlspecialchars($settings['site_name']);
         <section class="form-section" role="status">
             <h2>Response saved</h2>
             <p>Your response has been saved. If you are selected for volunteering, Rajesh will contact you.</p>
+            <a href="Admin/login.php">Sign in once approved</a>
         </section>
     <?php elseif (!$registrationOpen): ?>
         <section class="form-section">

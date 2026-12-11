@@ -55,7 +55,7 @@ $questions = $stmt->fetchAll(PDO::FETCH_ASSOC);
             margin-right: auto;
         }
 
-        .header h1 { margin: 0; font-size: 1.8rem; color: #fff; }
+        .header h1 { margin: 0; font-size: 1.8rem; color: var(--theme-text); }
 
         .add-btn {
             background: var(--primary);
@@ -69,7 +69,7 @@ $questions = $stmt->fetchAll(PDO::FETCH_ASSOC);
             gap: 8px;
             transition: 0.2s;
         }
-        .add-btn:hover { background: #2ea043; }
+        .add-btn:hover { background: var(--theme-button-hover); }
 
         .search-bar {
             width: 100%;
@@ -81,7 +81,7 @@ $questions = $stmt->fetchAll(PDO::FETCH_ASSOC);
             padding: 12px;
             background: var(--card-bg);
             border: 1px solid var(--border);
-            color: white;
+            color: var(--theme-text);
             border-radius: 8px;
             font-size: 1rem;
         }
@@ -114,12 +114,12 @@ $questions = $stmt->fetchAll(PDO::FETCH_ASSOC);
         .q-title {
             font-size: 1.1rem;
             font-weight: 700;
-            color: #fff;
+            color: var(--theme-text);
             margin: 0;
         }
 
         .badge {
-            background: rgba(88, 166, 255, 0.15);
+            background: rgb(70 135 62 / 0.15);
             color: var(--accent);
             padding: 4px 8px;
             border-radius: 12px;
@@ -157,8 +157,8 @@ $questions = $stmt->fetchAll(PDO::FETCH_ASSOC);
             gap: 6px;
         }
 
-        .btn-edit { background: #1f2937; color: var(--text); border: 1px solid var(--border); }
-        .btn-edit:hover { background: #30363d; }
+        .btn-edit { background: var(--theme-raised); color: var(--text); border: 1px solid var(--border); }
+        .btn-edit:hover { background: var(--theme-line); }
 
         .btn-delete { background: rgba(218, 54, 51, 0.1); color: var(--danger); border: 1px solid transparent; }
         .btn-delete:hover { background: rgba(218, 54, 51, 0.2); }
@@ -190,7 +190,7 @@ $questions = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <h3 class="q-title"><?= htmlspecialchars($q['title']) ?></h3>
                     <div style="margin-top:5px; display:flex; gap:10px; align-items:center">
                         <span class="badge">ID: <?= $q['id'] ?></span>
-                        <span style="font-size:0.8rem; color:#8b949e">
+                        <span style="font-size:0.8rem; color:var(--theme-muted)">
                             Exam: <?= htmlspecialchars($q['exam_title'] ?? 'N/A') ?>
                         </span>
                     </div>
@@ -213,7 +213,7 @@ $questions = $stmt->fetchAll(PDO::FETCH_ASSOC);
         <?php endforeach; ?>
         
         <?php if(empty($questions)): ?>
-            <div style="text-align:center; padding:40px; color:#8b949e;">No questions found. Add one to get started.</div>
+            <div style="text-align:center; padding:40px; color:var(--theme-muted);">No questions found. Add one to get started.</div>
         <?php endif; ?>
     </div>
 
