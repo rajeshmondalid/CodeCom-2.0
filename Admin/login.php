@@ -21,17 +21,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    $adminEmail = getenv('CODECOM_ADMIN_EMAIL');
-    $adminHash = getenv('CODECOM_ADMIN_PASSWORD_HASH');
-    if ($adminEmail && $adminHash && strcasecmp($email, $adminEmail) === 0 && password_verify($password, $adminHash)) {
-        session_regenerate_id(true);
-        $_SESSION['admin_email'] = $adminEmail;
-        header('Location: index.php');
-        exit;
-    }
-
     try {
         require_once __DIR__ . '/config.php';
+        $adminStatement = $pdo->prepare('SELECT id, email, password_hash FROM admin_users WHERE email = ? LIMIT 1');
+        $adminStatement->execute([strtolower($email)]);
+        $admin = $adminStatement->fetch(PDO::FETCH_ASSOC);
+        if ($admin && password_verify($password, $admin['password_hash'])) {
+            $pdo->prepare('UPDATE admin_users SET last_login_at = NOW() WHERE id = ?')
+                ->execute([(int) $admin['id']]);
+            session_regenerate_id(true);
+            $_SESSION['admin_id'] = (int) $admin['id'];
+            $_SESSION['admin_email'] = $admin['email'];
+            header('Location: index.php');
+            exit;
+        }
+
         $statement = $pdo->prepare('SELECT id, password_hash, portal_status FROM volunteer_registrations WHERE email = ? LIMIT 1');
         $statement->execute([strtolower($email)]);
         $volunteer = $statement->fetch(PDO::FETCH_ASSOC);
@@ -52,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
     } catch (PDOException $exception) {
-        error_log('Volunteer sign-in failed (SQLSTATE ' . $exception->getCode() . ').');
+        error_log('Staff sign-in failed (SQLSTATE ' . $exception->getCode() . ').');
     }
 
     header('Location: login.php?error=' . urlencode('Invalid email or password'));
