@@ -1,11 +1,13 @@
 <?php
-session_start();
-if (!isset($_SESSION['admin_email'])) {
-  header('Location: login.php');
+$volunteerExamEditor = isset($volunteer, $feature) && $feature === 'exams';
+if (!$volunteerExamEditor) {
+    require dirname(__DIR__) . '/app/Admin/require_admin.php';
 }
-include 'config.php';
+require __DIR__ . '/../app/Admin/form_token.php';
+require_once __DIR__ . '/config.php';
+$back = $volunteerExamEditor ? 'feature.php?name=exams' : 'exams.php';
 
-$id = $_GET['id'] ?? null;
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $exam = null;
 
 if ($id) {
@@ -14,11 +16,21 @@ if ($id) {
     $exam = $stmt->fetch();
 }
 
+if ($volunteerExamEditor && !$exam) {
+    http_response_code(404);
+    exit('Exam not found.');
+}
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $title = $_POST['title'];
-    $date = $_POST['date'];
+    $title = is_string($_POST['title'] ?? null) ? trim($_POST['title']) : '';
+    $date = $_POST['date'] ?? null;
     $available = isset($_POST['available']) ? 1 : 0;
-    $total_marks = $_POST['total_marks'];
+    $total_marks = filter_input(INPUT_POST, 'total_marks', FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+    $validDate = is_string($date) && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $date, $dateParts)
+        && checkdate((int) $dateParts[2], (int) $dateParts[3], (int) $dateParts[1]);
+    if ($title === '' || !$validDate || $total_marks === false || $total_marks === null) {
+        http_response_code(422);
+        exit('Enter a title, a valid date, and nonnegative total marks.');
+    }
 
     if ($exam) {
         $stmt = $pdo->prepare("UPDATE exams SET title = ?, date = ?, available = ?, total_marks = ? WHERE id = ?");
@@ -28,16 +40,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->execute([$title, $date, $available, $total_marks]);
     }
 
-    header("Location: exams.php");
+    header('Location: ' . $back, true, 303);
     exit;
 }
 $title = $exam ? 'Edit Exam' : 'Add Exam';
 include __DIR__ . '/partials/common.php';
 ?>
 <body>
-    <?php require __DIR__ . '/partials/sidebar.php'; ?>
+    <?php if ($volunteerExamEditor): ?>
+        <?php require dirname(__DIR__) . '/Volunteer/partials/navigation.php'; ?>
+    <?php else: ?>
+        <?php require __DIR__ . '/partials/sidebar.php'; ?>
+    <?php endif; ?>
     <h1><?= $exam ? 'Edit Exam' : 'Add Exam' ?></h1>
     <form method="POST">
+        <input type="hidden" name="admin_token" value="<?= $_SESSION['admin_form_token'] ?>">
         <label for="title">Title:</label>
         <input type="text" id="title" name="title" value="<?= htmlspecialchars($exam['title'] ?? '') ?>" required>
         <br>
@@ -53,6 +70,6 @@ include __DIR__ . '/partials/common.php';
         <input type="submit" value="<?= $exam ? 'Update' : 'Add' ?>">
     </form>
     <br>
-    <a href="exams.php">Back to Exams</a>
+    <a href="<?= htmlspecialchars($back) ?>">Back to Exams</a>
 </body>
 </html>

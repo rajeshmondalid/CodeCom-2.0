@@ -12,16 +12,19 @@ if (isset($_SESSION['email']) || isset($_SESSION['team_id'])) {
 }
 
 // 2. Handle Login Logic
+require __DIR__ . '/app/Site/signin_token.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
     $password = is_string($_POST['password'] ?? null) ? trim($_POST['password']) : '';
 
-    if (empty($email) || empty($password)) {
+    if ($email === '' || $password === '' || str_contains($password, "\0")) {
         header('Location: login.php?error=' . urlencode('Please fill in all fields'));
         exit;
     }
     
     // Fetch Team Leader
+    require __DIR__ . '/app/Site/rate_limit.php';
+    limitSignIn($pdo, $email, 'team');
     $stmt = $pdo->prepare("SELECT * FROM teams WHERE ld_em = ?");
     $stmt->execute([$email]);
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -32,6 +35,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ? hash_equals($storedPassword, $password)
         : (strlen($password) <= 72 && password_verify($password, $storedPassword));
     if ($user && $matches) {
+        if (password_get_info($storedPassword)['algoName'] === 'unknown' && strlen($password) <= 72 && !str_contains($password, "\0")) {
+            $upgrade = $pdo->prepare('UPDATE teams SET psd = ? WHERE id = ? AND BINARY psd = ?');
+            $upgrade->execute([password_hash($password, PASSWORD_DEFAULT), $user['id'], $storedPassword]);
+        }
         session_regenerate_id(true);
         $_SESSION['email'] = $user['ld_em'];
         $_SESSION['team_id'] = $user['id'];

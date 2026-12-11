@@ -5,12 +5,33 @@ function volunteerFeatureCatalog(): array
     return [
         'teams' => ['Teams', 'View registered teams and their leaders.'],
         'exams' => ['Exams', 'View the exam schedule and availability.'],
-        'questions' => ['Questions', 'View questions grouped by exam.'],
+        'questions' => ['Question bank', 'View question titles and their exams.'],
         'submissions' => ['Submissions', 'Monitor recent code submissions.'],
         'results' => ['Results', 'View team scores and results.'],
         'queries' => ['Help desk', 'View participant support requests.'],
         'activities' => ['Exam activity', 'View recent exam monitoring activity.'],
+        'notices' => ['Notices', 'Read and manage participant announcements.'],
     ];
+}
+
+function volunteerFeatureGroups(): array
+{
+    return [
+        'Competition' => ['teams', 'exams', 'questions', 'submissions', 'results'],
+        'Event operations' => ['activities', 'queries', 'notices'],
+    ];
+}
+
+function volunteerFeatureActions(string $feature): array
+{
+    $actions = ['view', 'edit', 'delete'];
+    if ($feature === 'queries') {
+        $actions[] = 'reply';
+    }
+    if ($feature === 'notices') {
+        $actions[] = 'create';
+    }
+    return $actions;
 }
 
 function volunteerGrants(mixed $selected): array
@@ -22,7 +43,7 @@ function volunteerGrants(mixed $selected): array
     foreach (volunteerFeatureCatalog() as $feature => $details) {
         $actions = $selected[$feature] ?? [];
         $actions = is_array($actions) ? $actions : [];
-        foreach (['edit', 'delete'] as $action) {
+        foreach (array_diff(volunteerFeatureActions($feature), ['view']) as $action) {
             if (in_array($action, $actions, true)) {
                 $grants[$feature][] = $action;
             }

@@ -2,20 +2,7 @@
 session_start();
 include 'config.php';
 
-// --- 1. SECURITY CHECK ---
-// Checks for any valid admin session variable
-$is_logged_in = false;
-if (isset($_SESSION['admin_email']) || isset($_SESSION['username']) || isset($_SESSION['login']) || isset($_SESSION['id'])) {
-    $is_logged_in = true;
-}
-
-if (!$is_logged_in) {
-    die("<div style='text-align:center; padding:50px; font-family:sans-serif;'>
-            <h2>Access Denied</h2>
-            <p>You are not logged in as an Administrator.</p>
-            <p><a href='login.php'>Click here to Login</a></p>
-         </div>");
-}
+require dirname(__DIR__) . '/app/Admin/require_admin.php';
 
 // --- 2. FETCH TEAMS & ATTENDANCE ---
 // We use a subquery to count submissions. If count > 0, they attended.
@@ -73,7 +60,7 @@ $teams = $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
         .btn-bulk:hover { background: var(--theme-button-hover); transform: translateY(-2px); }
     </style>
-    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=<?= substr(hash_file('sha256', dirname(__DIR__, 1) . '/assets/css/theme.css'), 0, 12) ?>">
 </head>
 <body>
     <?php require __DIR__ . '/partials/sidebar.php'; ?>

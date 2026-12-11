@@ -1,5 +1,8 @@
 <?php
-require dirname(__DIR__) . '/app/Admin/require_admin.php';
+$volunteerView = isset($volunteer, $feature);
+if (!$volunteerView) {
+    require dirname(__DIR__) . '/app/Admin/require_admin.php';
+}
 require_once __DIR__ . '/config.php';
 header('Cache-Control: no-store');
 
@@ -7,6 +10,9 @@ $csrf = $_SESSION['help_queries_csrf'] ??= bin2hex(random_bytes(32));
 $feedback = $_SESSION['help_queries_feedback'] ?? null;
 unset($_SESSION['help_queries_feedback']);
 
+$canEditQueries = !$volunteerView || in_array('edit', $volunteer['grants'][$feature], true);
+$canReplyQueries = !$volunteerView || in_array('reply', $volunteer['grants'][$feature], true);
+$queriesBack = $volunteerView ? 'feature.php?name=queries' : 'queries.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $token = $_POST['csrf'] ?? null;
     if (!is_string($token) || !hash_equals($csrf, $token)) {
@@ -16,6 +22,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $queryId = filter_var($_POST['query_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     $action = $_POST['action'] ?? null;
+    if (($action === 'status' && !$canEditQueries) || ($action === 'reply' && !$canReplyQueries)) {
+        http_response_code(403);
+        exit('You do not have permission for this action.');
+    }
     if (!$queryId || !is_string($action)) {
         http_response_code(400);
         exit('Invalid help query update.');
@@ -46,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'error' => true,
             ];
         }
-        header('Location: queries.php', true, 303);
+        header('Location: ' . $queriesBack, true, 303);
         exit;
     }
 
@@ -73,7 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         error_log('Help query status update failed (SQLSTATE ' . $error->getCode() . ').');
         $_SESSION['help_queries_feedback'] = ['message' => 'The query status could not be updated.', 'error' => true];
     }
-    header('Location: queries.php', true, 303);
+    header('Location: ' . $queriesBack, true, 303);
     exit;
 }
 
@@ -99,7 +109,11 @@ $title = 'Help desk queries | CodeCom';
 require __DIR__ . '/partials/common.php';
 ?>
 <body class="queries-page">
-    <?php require __DIR__ . '/partials/sidebar.php'; ?>
+    <?php if ($volunteerView): ?>
+        <?php require dirname(__DIR__) . '/Volunteer/partials/navigation.php'; ?>
+    <?php else: ?>
+        <?php require __DIR__ . '/partials/sidebar.php'; ?>
+    <?php endif; ?>
 <main class="queries-content">
     <header class="queries-heading">
         <div>
@@ -107,6 +121,7 @@ require __DIR__ . '/partials/common.php';
             <p>Review and reply to participant support requests.</p>
         </div>
         <form method="get" class="queries-filter">
+            <?php if ($volunteerView): ?><input type="hidden" name="name" value="queries"><?php endif; ?>
             <label for="query-status">Status</label>
             <select id="query-status" name="status">
                 <option value="all" <?= $statusFilter === 'all' ? 'selected' : '' ?>>All</option>
@@ -124,7 +139,7 @@ require __DIR__ . '/partials/common.php';
     <?php if ($unavailable): ?>
         <p class="queries-feedback" role="alert">Help desk records are unavailable. Confirm that database migrations 006 and 007 have been applied.</p>
     <?php elseif (!$queries): ?>
-        <p class="queries-empty">No <?= $statusFilter === 'all' ? '' : htmlspecialchars($statusFilter) . ' ' ?>queries found.<?php if ($statusFilter !== 'all'): ?> <a href="queries.php">View all queries</a><?php endif; ?></p>
+        <p class="queries-empty">No <?= $statusFilter === 'all' ? '' : htmlspecialchars($statusFilter) . ' ' ?>queries found.<?php if ($statusFilter !== 'all'): ?> <a href="<?= $volunteerView ? '?name=queries' : 'queries.php' ?>">View all queries</a><?php endif; ?></p>
     <?php else: ?>
         <p class="queries-count">Showing <?= count($queries) ?><?= count($queries) === 200 ? ' (latest 200)' : '' ?> quer<?= count($queries) === 1 ? 'y' : 'ies' ?>.</p>
         <div class="queries-list">
@@ -155,7 +170,7 @@ require __DIR__ . '/partials/common.php';
                             <?php endif; ?>
                         </section>
                     <?php endif; ?>
-                    <form method="post" class="query-reply-form">
+                    <?php if ($canReplyQueries): ?><form method="post" class="query-reply-form">
                         <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
                         <input type="hidden" name="query_id" value="<?= (int) $query['id'] ?>">
                         <input type="hidden" name="action" value="reply">
@@ -163,8 +178,8 @@ require __DIR__ . '/partials/common.php';
                         <textarea id="query-reply-<?= (int) $query['id'] ?>" name="admin_reply" rows="3"
                             maxlength="3000" required><?= htmlspecialchars($query['admin_reply'] ?? '') ?></textarea>
                         <button type="submit"><?= $query['admin_reply'] ? 'Update reply' : 'Send reply' ?></button>
-                    </form>
-                    <form method="post" class="query-status-form">
+                    </form><?php endif; ?>
+                    <?php if ($canEditQueries): ?><form method="post" class="query-status-form">
                         <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
                         <input type="hidden" name="query_id" value="<?= (int) $query['id'] ?>">
                         <input type="hidden" name="action" value="status">
@@ -174,7 +189,10 @@ require __DIR__ . '/partials/common.php';
                             <option value="resolved" <?= $query['status'] === 'resolved' ? 'selected' : '' ?>>Resolved</option>
                         </select>
                         <button type="submit">Save status</button>
-                    </form>
+                    </form><?php endif; ?>
+                <?php if ($volunteerView): ?>
+                    <div class="portal-record-actions"><?php $recordId = (int) $query['id']; $visibleRecordActions = ['delete']; require dirname(__DIR__) . '/Volunteer/partials/record-actions.php'; ?></div>
+                <?php endif; ?>
                 </article>
             <?php endforeach; ?>
         </div>

@@ -43,7 +43,7 @@ try {
     $team_performance = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 } catch (PDOException $e) {
-    die("Database Error: " . $e->getMessage());
+    die('The database operation could not be completed.');
 }
 ?>
 <!DOCTYPE html>
@@ -53,7 +53,7 @@ try {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Competition overview · <?= $siteName ?></title>
     <link rel="icon" href="../images/logo.png">
-    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=<?= substr(hash_file('sha256', dirname(__DIR__, 1) . '/assets/css/theme.css'), 0, 12) ?>">
 </head>
 <body>
     <?php require __DIR__ . '/partials/sidebar.php'; ?>

@@ -1,0 +1,63 @@
+body { margin: 0; background: #e6ebe6; font-family: Arial, sans-serif; }
+.page-container {
+    --ink: #10192c;
+    --leaf: #6cc05e;
+    box-sizing: border-box;
+    width: 297mm;
+    height: 210mm;
+    position: relative;
+    overflow: hidden;
+    margin: 32px auto;
+    padding: 42px 80px 32px;
+    color: var(--ink);
+    background: white;
+    box-shadow: 0 8px 32px #16231c26;
+}
+.corner-shape { position: absolute; pointer-events: none; }
+.tl-1 { inset: 0 auto auto 0; width: 27%; height: 18px; background: var(--leaf); border-bottom-right-radius: 22px; }
+.bl-1 { inset: auto auto 0 0; width: 28px; height: 54%; background: var(--leaf); border-top-right-radius: 28px; }
+.tr-1 { inset: 0 0 auto auto; width: 25%; height: 90px; background: var(--ink); border-radius: 0 0 0 52px; transform: skewY(-10deg); transform-origin: left top; }
+.br-1 { inset: 0 0 0 auto; width: 34px; background: var(--ink); border-bottom-left-radius: 20px; }
+.content-layer { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.header-logos { display: flex; align-items: center; justify-content: center; gap: 24px; height: 68px; }
+.logo-placeholder:not(:has(img)) { display: none; }
+.logo-placeholder img { display: block; max-width: 170px; max-height: 64px; object-fit: contain; }
+.title-main { margin: 14px 0 0; font-size: 50px; line-height: 1.08; letter-spacing: -.035em; }
+.title-sub { margin-top: 10px; color: #388235; font-weight: 700; font-size: 18px; letter-spacing: .16em; text-transform: uppercase; }
+.presented-text { margin-top: auto; padding-top: 18px; font-size: 16px; color: #44546a; }
+.student-name { box-sizing: border-box; min-width: 62%; max-width: 100%; overflow-wrap: anywhere; margin: 14px 0 16px; padding: 0 20px 4px; border-bottom: 2px solid var(--leaf); font: 58px/1.15 'Great Vibes', 'Segoe Script', cursive; }
+.body-text { margin: 0; max-width: 92%; font-size: 18px; line-height: 1.6; }
+.appreciation { margin-top: 12px; color: #44546a; font-size: 16px; }
+.footer { margin-top: auto; padding-top: 22px; width: 100%; display: flex; align-items: flex-end; justify-content: space-around; gap: 24px; }
+.signature-block { flex: 1; max-width: 245px; min-width: 0; }
+.sig-img { max-width: 100%; max-height: 54px; object-fit: contain; }
+.sig-placeholder { font: 28px/1.2 'Great Vibes', 'Segoe Script', cursive; }
+.sig-name, .sig-title { display: block; }
+.sig-name { margin-top: 5px; border-top: 1px solid #697485; padding-top: 7px; font-weight: 700; }
+.sig-title { margin-top: 3px; font-size: 13px; color: #44546a; }
+.wreath-container { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: var(--leaf); border: 3px solid white; outline: 2px solid var(--leaf); font-size: 34px; }
+@media screen {
+    .page-container { width: min(297mm, 100%); }
+}
+@media screen and (max-width: 850px) {
+    .page-container { height: auto; min-height: 28rem; padding: 2rem clamp(1.6rem, 7vw, 4rem); }
+    .header-logos { width: 100%; height: auto; gap: .6rem; }
+    .logo-placeholder { min-width: 0; }
+    .logo-placeholder img { max-width: 100%; max-height: 3.25rem; }
+    .title-main { font-size: clamp(1.7rem, 6vw, 3rem); }
+    .title-sub { font-size: clamp(.75rem, 2.5vw, 1.1rem); }
+    .student-name { font-size: clamp(2rem, 8vw, 3.6rem); }
+    .body-text { font-size: clamp(.85rem, 2.5vw, 1.1rem); }
+    .footer { flex-wrap: wrap; gap: 1rem; }
+    .signature-block { flex-basis: 7rem; }
+    .wreath-container { width: 3rem; height: 3rem; font-size: 1.4rem; }
+    .tr-1 { height: 24px; }
+    .br-1, .bl-1 { width: 10px; }
+}
+@media print {
+    @page { size: A4 landscape; margin: 0; }
+    body { background: white; }
+    .page-container { margin: 0; box-shadow: none; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .page-container ~ .page-container { break-before: page; }
+    .no-print { display: none !important; }
+}

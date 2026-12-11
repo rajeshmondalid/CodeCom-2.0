@@ -1073,6 +1073,12 @@ html.shared-admin { font-size: 100%; }
 
 @media (max-width: 650px) {
     .registration-page .field-grid { grid-template-columns: 1fr; }
+    .rankings-team > summary { gap: .4rem; }
+    .rankings-podium li { grid-template-columns: auto minmax(0, 1fr); }
+    .rankings-podium strong { grid-column: 2; }
+    .rankings-nav { flex-wrap: wrap; }
+    .help-identity > div { grid-template-columns: minmax(0, 1fr); gap: .1rem; }
+    .permission-grid { grid-template-columns: minmax(0, 1fr); }
     .registration-page .registration-actions button { width: 100%; }
 }
 

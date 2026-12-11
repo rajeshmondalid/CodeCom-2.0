@@ -9,7 +9,7 @@
     
     <script src="https://unpkg.com/lucide@latest"></script>
 
-    <link rel="stylesheet" href="assets/css/theme.css">
+    <link rel="stylesheet" href="assets/css/theme.css?v=<?= substr(hash_file('sha256', __DIR__ . '/assets/css/theme.css'), 0, 12) ?>">
 </head>
 <body class="participant-about">
 

@@ -13,6 +13,7 @@ function respond(int $status, array $data): void
 require __DIR__ . '/app/Exam/access.php';
 require __DIR__ . '/app/Exam/monitor.php';
 require __DIR__ . '/app/Exam/judge.php';
+require __DIR__ . '/app/Site/rate_limit.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     respond(405, ['message' => 'Use POST.']);
@@ -86,6 +87,11 @@ try {
     }
     if (!$cases) {
         respond(503, ['message' => 'No hidden tests are configured for this question.']);
+    }
+    $wait = reserveRequest($pdo, 'judge-team:' . (int) $team, 5, 60);
+    if ($wait) {
+        header('Retry-After: ' . $wait);
+        respond(429, ['message' => "Your team has used its five executions for this minute. Try again in $wait seconds."]);
     }
     set_time_limit(105);
     $verdict = judgeSubmission($language, $code, $cases);

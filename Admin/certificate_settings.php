@@ -1,5 +1,6 @@
 <?php
 session_start();
+require __DIR__ . '/../app/Admin/form_token.php';
 if (!isset($_SESSION['admin_email'])) {
     header('Location: login.php');
     exit;
@@ -31,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         $msg = "Certificate settings updated successfully!";
     } catch (PDOException $e) {
-        $msg = "Error: " . $e->getMessage();
+        $msg = 'The database operation could not be completed.';
     }
 }
 
@@ -73,7 +74,7 @@ $cert = $pdo->query("SELECT * FROM certificate_config WHERE id = 1")->fetch(PDO:
         .btn:hover { background: var(--theme-button-hover); }
         .alert { background: rgba(16, 185, 129, 0.15); color: #22632c; padding: 15px; border-radius: 6px; margin-bottom: 20px; border: 1px solid rgba(16, 185, 129, 0.4); }
     </style>
-    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=<?= substr(hash_file('sha256', dirname(__DIR__, 1) . '/assets/css/theme.css'), 0, 12) ?>">
 </head>
 <body>
     <?php require __DIR__ . '/partials/sidebar.php'; ?>
@@ -89,6 +90,7 @@ $cert = $pdo->query("SELECT * FROM certificate_config WHERE id = 1")->fetch(PDO:
     <?php endif; ?>
 
     <form method="POST">
+        <input type="hidden" name="admin_token" value="<?= $_SESSION['admin_form_token'] ?>">
         
         <div class="card">
             <h2><i data-lucide="type" style="vertical-align:middle;"></i> Main Content</h2>

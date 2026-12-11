@@ -1,6 +1,9 @@
 <?php
-require dirname(__DIR__) . '/app/Admin/require_admin.php';
-require "config.php";
+$volunteerView = isset($volunteer, $feature);
+if (!$volunteerView) {
+    require dirname(__DIR__) . '/app/Admin/require_admin.php';
+}
+require_once __DIR__ . '/config.php';
 
 $title = 'Exam results';
 require __DIR__ . '/partials/common.php';
@@ -10,8 +13,15 @@ require __DIR__ . '/partials/common.php';
         .results-content { width: min(100%, 76rem); margin: 0 auto; }
         .results-table-wrap { overflow-x: auto; }
     </style>
-    <?php require __DIR__ . '/partials/sidebar.php'; ?>
-    <main class="results-content">
+    <?php if ($volunteerView): ?>
+        <?php require dirname(__DIR__) . '/Volunteer/partials/navigation.php'; ?>
+    <?php else: ?>
+        <?php require __DIR__ . '/partials/sidebar.php'; ?>
+    <?php endif; ?>
+
+    <?php if ($volunteerView && array_intersect(['edit', 'delete'], $volunteer['grants'][$feature])): ?>
+        <p><a class="site-button" href="?name=<?= urlencode($feature) ?>&amp;records=1">Manage individual records</a></p>
+    <?php endif; ?>    <main class="results-content">
         <h1>Exam results</h1>
         <div class="results-table-wrap">
 <?php
@@ -67,8 +77,10 @@ try {
         }
 
         // Output each exam's data in table rows
+        $examTitle = htmlspecialchars($exam['title']);
+        $teamName = htmlspecialchars($teamName);
         echo "<tr>
-                <td>{$exam['title']}</td>
+                <td>$examTitle</td>
                 <td>$teamName</td>
                 <td>$totalMarks</td>
                 <td>$userMarks</td>
@@ -78,7 +90,7 @@ try {
     echo "</table>";
 
 } catch (PDOException $e) {
-    echo "Error: " . $e->getMessage();
+    echo "Results are temporarily unavailable.";
 }
 
 // Close the connection

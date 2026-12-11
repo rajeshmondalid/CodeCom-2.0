@@ -1,3 +1,13 @@
-<FilesMatch "(?i)\.(sql|log)$|^error_log$|^compose\.judge\.yaml$|^code\.zip$">
+Options -Indexes
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule "(^|/)(\.git|\.env(?:\.[^/]*)?|\.user\.ini|database|tools|app)(/|$)" - [F,NC]
+</IfModule>
+<FilesMatch "(?i)\.(sql|log|bak|zip)$|^error_log$|^config(?:\.local|\.example)?\.php$|^compose\.judge\.yaml$">
     Require all denied
 </FilesMatch>

@@ -9,8 +9,8 @@ $eventName = $isStaff ? 'CodeCom' : $siteName;
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $heading ?> · <?= $eventName ?></title>
     <link rel="icon" href="<?= $assetPrefix ?>images/logo.png">
-    <link rel="stylesheet" href="<?= $assetPrefix ?>assets/css/theme.css">
-    <link rel="stylesheet" href="<?= $assetPrefix ?>assets/css/signin.css">
+    <link rel="stylesheet" href="<?= $assetPrefix ?>assets/css/theme.css?v=<?= substr(hash_file('sha256', dirname(__DIR__, 2) . '/assets/css/theme.css'), 0, 12) ?>">
+    <link rel="stylesheet" href="<?= $assetPrefix ?>assets/css/signin.css?v=<?= substr(hash_file('sha256', dirname(__DIR__, 2) . '/assets/css/signin.css'), 0, 12) ?>">
 </head>
 <body class="access-page">
     <header class="access-mast">
@@ -36,6 +36,7 @@ $eventName = $isStaff ? 'CodeCom' : $siteName;
                 <p class="access-error" role="alert"><?= htmlspecialchars($_GET['error']) ?></p>
             <?php endif; ?>
             <form method="post">
+                <input type="hidden" name="signin_token" value="<?= $_SESSION['signin_token'] ?>">
                 <label for="signin-email"><?= $isStaff ? 'Email address' : 'Team leader email' ?></label>
                 <input id="signin-email" name="email" type="email" value="<?= htmlspecialchars($registeredEmail ?? '') ?>" autocomplete="username" required>
                 <label for="signin-password">Password</label>

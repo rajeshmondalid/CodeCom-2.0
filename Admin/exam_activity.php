@@ -1,5 +1,8 @@
 <?php
-require dirname(__DIR__) . '/app/Admin/require_admin.php';
+$volunteerView = isset($volunteer, $feature);
+if (!$volunteerView) {
+    require dirname(__DIR__) . '/app/Admin/require_admin.php';
+}
 require_once __DIR__ . '/config.php';
 require dirname(__DIR__) . '/app/Exam/monitor.php';
 header('Cache-Control: no-store');
@@ -73,11 +76,18 @@ $title = 'Team Activities &amp; Attempts | CodeCom';
 require __DIR__ . '/partials/common.php';
 ?>
 <body class="activity-page">
-    <?php require __DIR__ . '/partials/sidebar.php'; ?>
-<main class="container activity-admin">
+    <?php if ($volunteerView): ?>
+        <?php require dirname(__DIR__) . '/Volunteer/partials/navigation.php'; ?>
+    <?php else: ?>
+        <?php require __DIR__ . '/partials/sidebar.php'; ?>
+    <?php endif; ?>
+
+    <?php if ($volunteerView && array_intersect(['edit', 'delete'], $volunteer['grants'][$feature])): ?>
+        <p><a class="site-button" href="?name=<?= urlencode($feature) ?>&amp;records=1">Manage individual records</a></p>
+    <?php endif; ?><main class="container activity-admin">
     <nav class="activity-nav" aria-label="Admin navigation">
-        <a href="index.php">&larr; Admin dashboard</a>
-        <a href="submissions.php">Submissions &rarr;</a>
+        <a href="index.php">&larr; Dashboard</a>
+        <?php if (!$volunteerView || in_array('submissions', $volunteer['permission_list'], true)): ?><a href="<?= $volunteerView ? '?name=submissions' : 'submissions.php' ?>">Submissions &rarr;</a><?php endif; ?>
     </nav>
     <header class="activity-heading">
         <div>
@@ -90,6 +100,7 @@ require __DIR__ . '/partials/common.php';
     </header>
     <?php if ($message !== ''): ?><p class="activity-feedback" role="status"><?= htmlspecialchars($message) ?></p><?php endif; ?>
     <form method="get" class="activity-filters" aria-label="Filter exam records">
+        <?php if ($volunteerView): ?><input type="hidden" name="name" value="activities"><?php endif; ?>
         <label for="team">Team
             <select id="team" name="team">
                 <option value="">All teams</option>
@@ -112,7 +123,7 @@ require __DIR__ . '/partials/common.php';
         </label>
         <div class="activity-filter-actions">
             <button type="submit">Apply filters</button>
-            <?php if ($teamId || $examId): ?><a href="exam_activity.php">Clear</a><?php endif; ?>
+            <?php if ($teamId || $examId): ?><a href="<?= $volunteerView ? '?name=activities' : 'exam_activity.php' ?>">Clear</a><?php endif; ?>
         </div>
     </form>
 
@@ -164,15 +175,15 @@ require __DIR__ . '/partials/common.php';
                                 </td>
                                 <td>
                                     <div class="activity-actions">
-                                        <a href="?<?= htmlspecialchars($viewQuery) ?>#activity">View activity &rarr;</a>
+                                        <a href="?<?= htmlspecialchars(($volunteerView ? 'name=activities&' : '') . $viewQuery) ?>#activity">View activity &rarr;</a>
                                         <?php if (!$attempt['reset_at']): ?>
-                                        <form action="delete_attempt.php" method="post" onsubmit="return confirm('Give this team one fresh timed attempt? Browser activity and submissions will be kept.');">
+                                        <?php if (!$volunteerView): ?><form action="delete_attempt.php" method="post" onsubmit="return confirm('Give this team one fresh timed attempt? Browser activity and submissions will be kept.');">
                                             <input type="hidden" name="team_id" value="<?= (int) $attempt['team_id'] ?>">
                                             <input type="hidden" name="exam_id" value="<?= (int) $attempt['exam_id'] ?>">
                                             <input type="hidden" name="attempt_id" value="<?= (int) $attempt['id'] ?>">
                                             <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
                                             <button type="submit" class="secondary outline">Reset attempt</button>
-                                        </form>
+                                        </form><?php endif; ?>
                                         <?php endif; ?>
                                     </div>
                                 </td>

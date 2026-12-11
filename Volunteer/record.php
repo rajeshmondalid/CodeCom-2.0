@@ -6,7 +6,7 @@ $catalog = volunteerFeatureCatalog();
 $feature = filter_input(INPUT_GET, 'name');
 $action = filter_input(INPUT_GET, 'action');
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-if (!isset($catalog[$feature]) || !in_array($action, ['edit', 'delete'], true) || !$id) {
+if (!isset($catalog[$feature]) || $feature === 'notices' || !in_array($action, ['edit', 'delete'], true) || !$id) {
     http_response_code(404);
     exit('Record not found.');
 }
@@ -19,6 +19,10 @@ if (!in_array($action, $volunteer['grants'][$feature], true)) {
 if ($feature === 'teams' && $action === 'edit') {
     $volunteerTeamEditor = true;
     require dirname(__DIR__) . '/Admin/edit_team.php';
+    exit;
+}
+if ($feature === 'exams' && $action === 'edit') {
+    require dirname(__DIR__) . '/Admin/edit_exam.php';
     exit;
 }
 
@@ -39,6 +43,9 @@ $definitions = [
 ];
 [$table, $column, $label, $rule] = $definitions[$feature];
 $back = 'feature.php?name=' . urlencode($feature);
+if (in_array($feature, ['submissions', 'results', 'activities'], true)) {
+    $back .= '&records=1';
+}
 $_SESSION['volunteer_record_csrf'] ??= bin2hex(random_bytes(32));
 $csrf = $_SESSION['volunteer_record_csrf'];
 $isPost = $_SERVER['REQUEST_METHOD'] === 'POST';

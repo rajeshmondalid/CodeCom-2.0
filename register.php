@@ -174,7 +174,7 @@ function registrationField(string $key, array $fields, array $values, string $er
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Team registration // <?= $siteName ?></title>
-    <link rel="stylesheet" href="assets/css/theme.css">
+    <link rel="stylesheet" href="assets/css/theme.css?v=<?= substr(hash_file('sha256', __DIR__ . '/assets/css/theme.css'), 0, 12) ?>">
 </head>
 <body>
 <main>

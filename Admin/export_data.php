@@ -54,8 +54,8 @@ if (isset($_GET['format']) && $_GET['format'] == 'csv') {
         
         fputcsv($output, [
             $tid,
-            $team['team_name'],
-            $team['leader_name'],
+            preg_replace('/^(?=[\s]*[=+@-]|[\t\r\n])/', "'", $team['team_name']),
+            preg_replace('/^(?=[\s]*[=+@-]|[\t\r\n])/', "'", $team['leader_name']),
             $team['solved_count'],
             $team['total_attempts'],
             $percentage,

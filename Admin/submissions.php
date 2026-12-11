@@ -1,6 +1,10 @@
 <?php
-require dirname(__DIR__) . '/app/Admin/require_admin.php';
-require 'config.php';
+$volunteerView = isset($volunteer, $feature);
+if (!$volunteerView) {
+    require dirname(__DIR__) . '/app/Admin/require_admin.php';
+}
+if (!$volunteerView) { require __DIR__ . '/../app/Admin/form_token.php'; }
+require_once __DIR__ . '/config.php';
 $_SESSION['attempt_reset_csrf'] ??= bin2hex(random_bytes(32));
 $attemptResetMessage = $_SESSION['attempt_reset_message'] ?? '';
 unset($_SESSION['attempt_reset_message']);
@@ -95,11 +99,18 @@ foreach ($submissions as $submission) {
         .view-btn { background: var(--theme-raised); color: var(--text); flex: 2; }
         .delete-btn { background: rgba(218, 54, 51, 0.1); color: #da3633; flex: 1; border-color: transparent; }
     </style>
-    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=<?= substr(hash_file('sha256', dirname(__DIR__, 1) . '/assets/css/theme.css'), 0, 12) ?>">
 </head>
 <body class="submission-review">
-    <?php require __DIR__ . '/partials/sidebar.php'; ?>
+    <?php if ($volunteerView): ?>
+        <?php require dirname(__DIR__) . '/Volunteer/partials/navigation.php'; ?>
+    <?php else: ?>
+        <?php require __DIR__ . '/partials/sidebar.php'; ?>
+    <?php endif; ?>
 
+    <?php if ($volunteerView && array_intersect(['edit', 'delete'], $volunteer['grants'][$feature])): ?>
+        <p><a class="site-button" href="?name=<?= urlencode($feature) ?>&amp;records=1">Manage individual records</a></p>
+    <?php endif; ?>
     <?php if ($attemptResetMessage !== ''): ?>
         <p role="status"><?= htmlspecialchars($attemptResetMessage) ?></p>
     <?php endif; ?>
@@ -117,7 +128,7 @@ foreach ($submissions as $submission) {
             </div>
         </div>
         
-        <div class="export-dropdown">
+        <?php if (!$volunteerView): ?><div class="export-dropdown">
             <button class="export-btn">
                 <i data-lucide="download" width="18"></i> Export Data
                 <i data-lucide="chevron-down" width="16" style="margin-left:5px;"></i>
@@ -130,7 +141,7 @@ foreach ($submissions as $submission) {
                     <i data-lucide="printer" width="16"></i> Save as PDF
                 </a>
             </div>
-        </div>
+        </div><?php endif; ?>
     </div>
 
     <div class="search-container">
@@ -168,11 +179,15 @@ foreach ($submissions as $submission) {
 
             <div class="manual-score-box">
                 <span style="font-size:0.8rem; color:var(--text-muted); flex:1;">Bonus Score:</span>
+                <?php if ($volunteerView): ?>
+                    <strong><?= htmlspecialchars((string) $team['manual_score']) ?></strong>
+                <?php else: ?>
                 <input type="number" id="score-<?= $tid ?>" class="score-input" aria-label="Bonus score for <?= htmlspecialchars($team['team_name']) ?>" value="<?= htmlspecialchars($team['manual_score']) ?>" min="0" max="100">
                 <button class="save-score-btn" onclick="updateScore(<?= $tid ?>)">Save</button>
+                <?php endif; ?>
             </div>
 
-            <div class="action-row">
+            <?php if (!$volunteerView): ?><div class="action-row">
                 <form action="viewsubmission.php" method="get" style="flex:2; margin:0;">
                     <input type="hidden" name="team_id" value="<?= $tid ?>">
                     <button type="submit" class="btn view-btn" style="width:100%">Review code</button>
@@ -184,7 +199,7 @@ foreach ($submissions as $submission) {
                         <i data-lucide="rotate-ccw" width="16" aria-hidden="true"></i>
                     </button>
                 </form>
-            </div>
+            </div><?php endif; ?>
         </div>
         <?php endforeach; ?>
     </div>
@@ -223,6 +238,7 @@ foreach ($submissions as $submission) {
             formData.append('team_id', teamId);
             formData.append('manual_score', score);
 
+            formData.append('admin_token', <?= json_encode($_SESSION['admin_form_token'] ?? '') ?>);
             fetch('update_score.php', { method: 'POST', body: formData })
             .then(res => res.text())
             .then(data => {

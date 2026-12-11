@@ -1,14 +1,16 @@
 <?php
 session_start();
+require __DIR__ . '/../app/Admin/form_token.php';
 if (!isset($_SESSION['admin_email'])) {
   header('Location: login.php');
+    exit;
 }
 include 'config.php';
 
 // Handle deletion of an exam
-if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['exam_id'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['exam_id'])) {
     // Sanitize input
-    $exam_id = filter_input(INPUT_GET, 'exam_id', FILTER_VALIDATE_INT);
+    $exam_id = filter_input(INPUT_POST, 'exam_id', FILTER_VALIDATE_INT);
 
     if ($exam_id) {
         // Delete the exam from the database
@@ -34,7 +36,8 @@ include __DIR__ . '/partials/common.php';
         <p style="color: red;"><?php echo htmlspecialchars($error_message); ?></p>
     <?php endif; ?>
     
-    <form method="GET">
+    <form method="POST">
+        <input type="hidden" name="admin_token" value="<?= $_SESSION['admin_form_token'] ?>">
         <label for="exam_id">Exam ID:</label>
         <input type="number" name="exam_id" required>
         <br>

@@ -172,6 +172,10 @@
     .dashboard-hero-art { min-height: clamp(9.65rem, 44vw, 13rem); }
 }
 @media (max-width: 440px) {
+    .dashboard-brand { min-width: 0; }
+    .dashboard-brand .codecom-logo { max-width: 40%; }
+    .dashboard-submissions :is(th, td) { padding-inline: .55rem; }
+    .dashboard-submissions td:last-child { white-space: normal; }
     .dashboard-nav-links { gap: .25rem .6rem; }
     .dashboard-overview > div { padding-inline: .55rem; }
 }

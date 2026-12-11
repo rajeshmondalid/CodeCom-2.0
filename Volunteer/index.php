@@ -50,7 +50,7 @@ require __DIR__ . '/partials/header.php';
             <a href="feature.php?name=<?= urlencode($feature) ?>" class="portal-feature-card">
                 <strong><?= htmlspecialchars($catalog[$feature][0]) ?></strong>
                 <span><?= htmlspecialchars($catalog[$feature][1]) ?></span>
-                <span class="access-level"><?= implode(' · ', array_map('ucfirst', array_intersect(['view', 'edit', 'delete'], $volunteer['grants'][$feature]))) ?></span>
+                <span class="access-level"><?= implode(' · ', array_map('ucfirst', array_intersect(volunteerFeatureActions($feature), $volunteer['grants'][$feature]))) ?></span>
             </a>
         <?php endforeach; ?>
     </section>

@@ -68,4 +68,8 @@ Administrators and volunteers use the same entry point: `Admin/login.php`. The a
 Before using volunteer access, apply migrations `008_volunteer_registrations.sql` and `009_volunteer_portal_access.sql` in order. In **Admin > Volunteer applications**, set an account to **Active**, choose a role name, select its feature permissions, and save. Volunteers sign in with the email and password submitted on the volunteer registration form.
 ### Administrator sign-in
 
+Before deploying, apply `database/migrations/011_rate_limits.sql`. Team Run and Submit share five requests per rolling 60 seconds. Team and staff login each allow ten attempts per email per five minutes, with a shared ceiling of sixty per source IP per five minutes. Limits use MySQL and return HTTP 429 with Retry-After.
+
+Provide database and judge credentials through an untracked `Admin/config.local.php` (see `Admin/config.example.php`) or the PHP environment: `CODECOM_DB_HOST`, `CODECOM_DB_NAME`, `CODECOM_DB_USER`, `CODECOM_DB_PASSWORD`, and `ONLINECOMPILER_API_KEY`. Rotate any previously committed credentials. Enable HTTPS and secure session cookies on the production PHP host.
+
 Apply `010_admin_users.sql` to create the administrator accounts table. From the project root on a trusted machine with `Admin/config.php` connected to the target database, run `php tools/create_admin.php`. The CLI-only command prompts for the email and a new password, confirms the password, and stores only its PHP password hash. Choose a new password of 12 to 72 bytes; do not reuse a password shared in chat. Administrators sign in with this account, while approved volunteers continue to use their registered accounts.

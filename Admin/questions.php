@@ -1,10 +1,13 @@
 <?php
-session_start();
-if (!isset($_SESSION['admin_email'])) {
-    header('Location: login.php');
-    exit;
+$volunteerView = isset($volunteer, $feature);
+if (!$volunteerView) {
+    session_start();
+    if (!isset($_SESSION['admin_email'])) {
+        header('Location: login.php');
+        exit;
+    }
 }
-include 'config.php';
+require_once __DIR__ . '/config.php';
 
 // Fetch questions joined with Exam Title for better context
 $stmt = $pdo->query("
@@ -163,19 +166,23 @@ $questions = $stmt->fetchAll(PDO::FETCH_ASSOC);
         .btn-delete { background: rgba(218, 54, 51, 0.1); color: var(--danger); border: 1px solid transparent; }
         .btn-delete:hover { background: rgba(218, 54, 51, 0.2); }
     </style>
-    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=<?= substr(hash_file('sha256', dirname(__DIR__, 1) . '/assets/css/theme.css'), 0, 12) ?>">
 </head>
 <body>
-    <?php require __DIR__ . '/partials/sidebar.php'; ?>
+    <?php if ($volunteerView): ?>
+        <?php require dirname(__DIR__) . '/Volunteer/partials/navigation.php'; ?>
+    <?php else: ?>
+        <?php require __DIR__ . '/partials/sidebar.php'; ?>
+    <?php endif; ?>
 
     <div class="header">
         <a href="index.php" class="back-btn" title="Back to Dashboard">
                 <i data-lucide="arrow-left" width="20"></i>
             </a>
         <h1>Question Bank</h1>
-        <a href="add_question.php" class="add-btn">
+        <?php if (!$volunteerView): ?><a href="add_question.php" class="add-btn">
             <i data-lucide="plus-circle"></i> Add Question
-        </a>
+        </a><?php endif; ?>
     </div>
 
     <div class="search-bar">
@@ -202,12 +209,14 @@ $questions = $stmt->fetchAll(PDO::FETCH_ASSOC);
             </div>
 
             <div class="card-actions">
-                <a href="edit_question.php?id=<?= $q['id'] ?>" class="action-btn btn-edit">
+                <?php if ($volunteerView): ?>
+                    <?php $recordId = (int) $q['id']; require dirname(__DIR__) . '/Volunteer/partials/record-actions.php'; ?>
+                <?php else: ?><a href="edit_question.php?id=<?= $q['id'] ?>" class="action-btn btn-edit">
                     <i data-lucide="edit-2" size="14"></i> Edit
                 </a>
                 <a href="delete_questions.php?type=question&id=<?= $q['id'] ?>" class="action-btn btn-delete" onclick="return confirm('Are you sure?');">
                     <i data-lucide="trash" size="14"></i> Delete
-                </a>
+                </a><?php endif; ?>
             </div>
         </div>
         <?php endforeach; ?>

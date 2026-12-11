@@ -1,5 +1,6 @@
 <?php
 session_start();
+require __DIR__ . '/../app/Admin/form_token.php';
 if (!isset($_SESSION['admin_email'])) {
     header('Location: login.php');
     exit;
@@ -201,7 +202,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         .submit-btn:hover { background: var(--theme-button-hover); }
     </style>
-    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=<?= substr(hash_file('sha256', dirname(__DIR__, 1) . '/assets/css/theme.css'), 0, 12) ?>">
 </head>
 <body class="question-editor">
     <?php require __DIR__ . '/partials/sidebar.php'; ?>
@@ -222,6 +223,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php endif; ?>
 
     <form method="POST">
+        <input type="hidden" name="admin_token" value="<?= $_SESSION['admin_form_token'] ?>">
         
         <div class="card">
             <h2 class="section-title"><i data-lucide="file-text"></i> Basic Details</h2>

@@ -1,5 +1,6 @@
 <?php
 session_start();
+require __DIR__ . '/../app/Admin/form_token.php';
 if (!isset($_SESSION['admin_email'])) {
     header('Location: login.php');
     exit;
@@ -26,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header("Location: exams.php?msg=created");
             exit;
         } catch (PDOException $e) {
-            $message = "Database Error: " . $e->getMessage();
+            $message = 'The database operation could not be completed.';
             $msg_type = "error";
         }
     } else {
@@ -206,7 +207,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         @media (max-width: 500px) { .row { grid-template-columns: 1fr; } }
     </style>
-    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=<?= substr(hash_file('sha256', dirname(__DIR__, 1) . '/assets/css/theme.css'), 0, 12) ?>">
 </head>
 <body>
     <?php require __DIR__ . '/partials/sidebar.php'; ?>
@@ -229,6 +230,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <div class="card">
             <form method="POST">
+                <input type="hidden" name="admin_token" value="<?= $_SESSION['admin_form_token'] ?>">
                 
                 <div class="form-group">
                     <label>Exam Title</label>

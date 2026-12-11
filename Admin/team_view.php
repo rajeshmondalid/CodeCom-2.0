@@ -1,12 +1,13 @@
 
 <?php
 require dirname(__DIR__) . '/app/Admin/require_admin.php';
+require __DIR__ . '/../app/Admin/form_token.php';
 require 'config.php';
 
 // Handle delete
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_team'])) {
     $team_id = intval($_POST['team_id']);
-    $conn->query("DELETE FROM teams WHERE id = $team_id");
+    $pdo->prepare('DELETE FROM teams WHERE id = ?')->execute([$team_id]);
 }
 
 // Handle edit
@@ -23,15 +24,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_team'])) {
     $m3_name = $_POST['m3_name'];
     $m3_ph = $_POST['m3_ph'];
 
-    $stmt = $conn->prepare("UPDATE teams SET team_name=?, ld_name=?, ld_ph=?, ld_em=?, m1_name=?, m1_ph=?, m2_name=?, m2_ph=?, m3_name=?, m3_ph=? WHERE id=?");
-    $stmt->bind_param("ssssssssssi", $team_name, $ld_name, $ld_ph, $ld_em, $m1_name, $m1_ph, $m2_name, $m2_ph, $m3_name, $m3_ph, $team_id);
-    $stmt->execute();
-    $stmt->close();
+    $stmt = $pdo->prepare("UPDATE teams SET team_name=?, ld_name=?, ld_ph=?, ld_em=?, m1_name=?, m1_ph=?, m2_name=?, m2_ph=?, m3_name=?, m3_ph=? WHERE id=?");
+    $stmt->execute([$team_name, $ld_name, $ld_ph, $ld_em, $m1_name, $m1_ph, $m2_name, $m2_ph, $m3_name, $m3_ph, $team_id]);
 }
 
 // Fetch teams data
 $sql = "SELECT * FROM teams";
-$result = $conn->query($sql);
+$teamRows = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
 
 // For editing
 $edit_id = isset($_GET['edit']) ? intval($_GET['edit']) : 0;
@@ -54,7 +53,7 @@ $edit_id = isset($_GET['edit']) ? intval($_GET['edit']) : 0;
         .save-btn { background: #28a745; color: #fff; }
         .cancel-btn { background: #6c757d; color: #fff; }
     </style>
-    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=<?= substr(hash_file('sha256', dirname(__DIR__, 1) . '/assets/css/theme.css'), 0, 12) ?>">
 </head>
 <body>
     <?php require __DIR__ . '/partials/sidebar.php'; ?>
@@ -80,12 +79,13 @@ $edit_id = isset($_GET['edit']) ? intval($_GET['edit']) : 0;
             </tr>
         </thead>
         <tbody>
-            <?php if ($result->num_rows > 0): ?>
-                <?php while ($row = $result->fetch_assoc()): ?>
+            <?php if ($teamRows): ?>
+                <?php foreach ($teamRows as $row): ?>
                     <?php if ($edit_id === intval($row['id'])): ?>
                         <!-- Edit Form Row -->
                         <tr>
                         <form method="POST" action="team_view.php">
+                            <input type="hidden" name="admin_token" value="<?= $_SESSION['admin_form_token'] ?>">
                             <td><?php echo $row['id']; ?><input type="hidden" name="team_id" value="<?php echo $row['id']; ?>"></td>
                             <td><input type="text" name="team_name" value="<?php echo htmlspecialchars($row['team_name']); ?>"></td>
                             <td><input type="text" name="ld_name" value="<?php echo htmlspecialchars($row['ld_name']); ?>"></td>
@@ -107,26 +107,27 @@ $edit_id = isset($_GET['edit']) ? intval($_GET['edit']) : 0;
                         <!-- Normal Row -->
                         <tr>
                             <td><?php echo $row['id']; ?></td>
-                            <td><?php echo $row['team_name']; ?></td>
-                            <td><?php echo $row['ld_name']; ?></td>
-                            <td><?php echo $row['ld_ph']; ?></td>
-                            <td><?php echo $row['ld_em']; ?></td>
-                            <td><?php echo $row['m1_name']; ?></td>
-                            <td><?php echo $row['m1_ph']; ?></td>
-                            <td><?php echo $row['m2_name']; ?></td>
-                            <td><?php echo $row['m2_ph']; ?></td>
-                            <td><?php echo $row['m3_name']; ?></td>
-                            <td><?php echo $row['m3_ph']; ?></td>
+                            <td><?php echo htmlspecialchars((string) $row['team_name']); ?></td>
+                            <td><?php echo htmlspecialchars((string) $row['ld_name']); ?></td>
+                            <td><?php echo htmlspecialchars((string) $row['ld_ph']); ?></td>
+                            <td><?php echo htmlspecialchars((string) $row['ld_em']); ?></td>
+                            <td><?php echo htmlspecialchars((string) $row['m1_name']); ?></td>
+                            <td><?php echo htmlspecialchars((string) $row['m1_ph']); ?></td>
+                            <td><?php echo htmlspecialchars((string) $row['m2_name']); ?></td>
+                            <td><?php echo htmlspecialchars((string) $row['m2_ph']); ?></td>
+                            <td><?php echo htmlspecialchars((string) $row['m3_name']); ?></td>
+                            <td><?php echo htmlspecialchars((string) $row['m3_ph']); ?></td>
                             <td>
                                 <a href="team_view.php?edit=<?php echo $row['id']; ?>" class="action-btn edit-btn">Edit</a>
                                 <form method="POST" action="team_view.php" style="display:inline;" onsubmit="return confirm('Delete this team?');">
+                                    <input type="hidden" name="admin_token" value="<?= $_SESSION['admin_form_token'] ?>">
                                     <input type="hidden" name="team_id" value="<?php echo $row['id']; ?>">
                                     <button type="submit" name="delete_team" class="action-btn delete-btn">Delete</button>
                                 </form>
                             </td>
                         </tr>
                     <?php endif; ?>
-                <?php endwhile; ?>
+                <?php endforeach; ?>
             <?php else: ?>
                 <tr>
                     <td colspan="12">No teams found</td>
@@ -137,5 +138,3 @@ $edit_id = isset($_GET['edit']) ? intval($_GET['edit']) : 0;
     </div>
 </body>
 </html>
-
-<?php $conn->close(); ?>

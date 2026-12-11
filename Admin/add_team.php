@@ -1,5 +1,6 @@
 <?php
 session_start();
+require __DIR__ . '/../app/Admin/form_token.php';
 if (!isset($_SESSION['admin_email'])) {
     header('Location: login.php');
     exit;
@@ -36,6 +37,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     // Pad row to ensure 16 columns (matches the query above)
                     // Expected CSV Order: 
                     // TeamName, Pass, ManualScore, LdName, LdPh, LdEm, LdDept, M1Name, M1Ph, M1Dept, M2Name, M2Ph, M2Dept, M3Name, M3Ph, M3Dept
+                    if (!is_string($row[1] ?? null) || $row[1] === '' || strlen($row[1]) > 72 || str_contains($row[1], "\0")) {
+                        throw new RuntimeException('Invalid password in CSV.');
+                    }
+                    $row[1] = password_hash($row[1], PASSWORD_DEFAULT);
                     $row = array_pad($row, 16, null);
                     $stmt->execute(array_slice($row, 0, 16));
                     $count++;
@@ -48,7 +53,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 
             } catch (Exception $e) {
                 $pdo->rollBack();
-                $message = "CSV Error: " . $e->getMessage();
+                $message = 'Import failed. Check the CSV fields and passwords.';
                 $msg_type = "error";
             }
         } else {
@@ -60,6 +65,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     // --- 2. SINGLE TEAM HANDLER ---
     elseif (isset($_POST['team_name'])) {
         try {
+            if (!is_string($_POST['psd'] ?? null) || $_POST['psd'] === '' || strlen($_POST['psd']) > 72 || str_contains($_POST['psd'], "\0")) {
+                throw new RuntimeException('Invalid team password.');
+            }
             $sql = "INSERT INTO teams (
                 team_name, psd, manual_score,
                 ld_name, ld_ph, ld_em, ld_dept,
@@ -71,7 +79,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $stmt = $pdo->prepare($sql);
             $stmt->execute([
                 $_POST['team_name'], 
-                $_POST['psd'], 
+                password_hash($_POST['psd'], PASSWORD_DEFAULT),
                 0, // Default manual score is 0
                 $_POST['ld_name'], $_POST['ld_ph'], $_POST['ld_em'], $_POST['ld_dept'],
                 $_POST['m1_name'], $_POST['m1_ph'], $_POST['m1_dept'],
@@ -81,8 +89,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             
             $message = "Team '" . htmlspecialchars($_POST['team_name']) . "' added successfully.";
             $msg_type = "success";
-        } catch (PDOException $e) {
-            $message = "Database Error: " . $e->getMessage();
+        } catch (Exception $e) {
+            $message = 'Team creation failed. Check the fields and password.';
             $msg_type = "error";
         }
     }
@@ -206,7 +214,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         @media (max-width: 768px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
     </style>
-    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=<?= substr(hash_file('sha256', dirname(__DIR__, 1) . '/assets/css/theme.css'), 0, 12) ?>">
 </head>
 <body>
     <?php require __DIR__ . '/partials/sidebar.php'; ?>
@@ -228,6 +236,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     <div id="single" class="form-section active">
         <form method="POST">
+            <input type="hidden" name="admin_token" value="<?= $_SESSION['admin_form_token'] ?>">
             
             <div class="card">
                 <div class="card-title"><i data-lucide="users"></i> Team Credentials</div>
@@ -238,7 +247,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     </div>
                     <div>
                         <label>Password</label>
-                        <input type="text" name="psd" required placeholder="Set a login password">
+                        <input type="password" name="psd" autocomplete="new-password" required placeholder="Set a login password">
                     </div>
                 </div>
             </div>
@@ -321,6 +330,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             </p>
 
             <form method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="admin_token" value="<?= $_SESSION['admin_form_token'] ?>">
                 <label class="upload-area">
                     <input type="file" name="csv_file" class="file-input" accept=".csv" required onchange="document.getElementById('fileName').innerText = this.files[0].name">
                     <i data-lucide="file-spreadsheet" width="48" color="#58a6ff"></i>

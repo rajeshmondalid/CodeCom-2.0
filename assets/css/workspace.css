@@ -38,7 +38,37 @@
 .workspace-group a[aria-current] { color: #1b5e20; font-weight: 700; background: #e2f1de; box-shadow: inset 3px 0 #39853a; }
 .workspace-footer { border-top: 1px solid #d6e2d8; padding: 9px 14px; }
 .workspace-footer a { font-size: 13px; }
-.workspace-menu { display: none; }
+.workspace-menu[hidden] { display: none; }
+.workspace-menu:not([hidden]) {
+    flex: none;
+    margin: 0;
+    width: auto;
+    min-height: 44px;
+    padding: .45rem .65rem;
+    font: 600 12px/1.4 system-ui;
+    border: 1px solid #b8ccba;
+    border-radius: 7px;
+    color: #1b5e20;
+    background: #f2f7f0;
+    cursor: pointer;
+}
+.workspace-brand { gap: .5rem; }
+.workspace-brand a { min-width: 0; }
+.workspace-brand img { max-width: 100%; }
+.admin-sidebar:has(.workspace-menu:not([hidden])[aria-expanded="false"]) .workspace-links { display: none; }
+@media screen and (min-width: 761px) {
+    body:has(> .admin-sidebar .workspace-menu:not([hidden])[aria-expanded="false"]) {
+        padding-inline: clamp(1rem, 3vw, 2.5rem);
+    }
+    .admin-sidebar:has(.workspace-menu:not([hidden])[aria-expanded="false"]) {
+        position: relative;
+        inset: auto;
+        width: 100%;
+        margin-bottom: 1rem;
+        border: 1px solid #d6e2d8;
+        border-radius: .65rem;
+    }
+}
 @media screen {
     body:has(> .admin-sidebar) {
         box-sizing: border-box;
@@ -111,6 +141,13 @@ body:has(> .admin-sidebar) :is(.teams-card, .exam-card, .volunteer-admin-card) {
 .shared-admin .workspace-danger { background: #a52724; color: white; border-color: #a52724; }
 .portal-record-actions a:last-child[href*="action=delete"] { color: var(--theme-error); }
 .portal-record-actions a { display: inline-block; padding: .3rem .4rem; }
+.portal-pagination { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: .85rem; margin-top: 1rem; font-size: .88rem; }
+.portal-pagination a { padding: .45rem .75rem; background: var(--theme-panel); border: 1px solid var(--theme-line); border-radius: .5rem; }
+.volunteer-main .portal-feature-card { position: relative; border-radius: .85rem; box-shadow: 0 3px 16px rgb(24 57 30 / 5%); }
+.volunteer-main .portal-feature-card strong { padding-inline-end: 1.4rem; }
+.volunteer-main .portal-feature-card::after { content: "→"; position: absolute; inset: 1.25rem 1.25rem auto auto; color: var(--theme-link); }
+.volunteer-main .portal-feature-card .access-level { border-top: 1px solid var(--theme-line); padding-top: .65rem; }
+.portal-record-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
 .workspace-hero {
     isolation: isolate;
     position: relative;
@@ -171,14 +208,29 @@ body:has(> .admin-sidebar) :is(.teams-card, .exam-card, .volunteer-admin-card) {
 .volunteer-admin-card fieldset { border: 0; margin: 0 0 1.5rem; padding: 0; min-width: 0; }
 .volunteer-admin-card legend { font-size: 1.1rem; font-weight: 700; margin-bottom: .75rem; }
 @media (max-width: 1000px) { .overview-columns { grid-template-columns: 1fr; } }
+@media screen {
+    body:has(> .admin-sidebar) :is(main, .container, .grid > *, .grid-2 > *, .grid-3 > *, .form-grid > *) { min-width: 0; }
+    body:has(> .admin-sidebar) :is(input, select, textarea, img) { max-width: 100%; }
+    body:has(> .admin-sidebar) :is(.table-wrapper, .results-table-wrap, .portal-table-wrap, pre) { max-width: 100%; overflow-x: auto; }
+    body:has(> .admin-sidebar) :is(.card-header, .action-row, .manual-score-box) { flex-wrap: wrap; }
+    body:has(> .admin-sidebar) :is(.team-name, .exam-title, .section-title, td) { overflow-wrap: anywhere; }
+}
 @media screen and (max-width: 760px) {
     body:has(> .admin-sidebar) { padding: 0 1rem 1.5rem; }
     .admin-sidebar { position: relative; inset: auto; width: auto; margin: 0 -1rem 1.3rem; border-right: 0; border-bottom: 1px solid #d6e2d8; }
     .workspace-brand { padding: 8px 16px; border-bottom: 0; }
     .workspace-brand img { height: 35px; width: 105px; }
-    .workspace-menu:not([hidden]) { display: block; margin: 0; width: auto; min-height: 40px; padding: .45rem .85rem; font: 600 14px/1.4 system-ui; border: 1px solid #b8ccba; border-radius: 7px; color: #1b5e20; background: #f2f7f0; cursor: pointer; }
-    .admin-sidebar:has(.workspace-menu:not([hidden])[aria-expanded="false"]) .workspace-links { display: none; }
     .workspace-links { border-top: 1px solid #d6e2d8; }
+    .admin-sidebar:has(.workspace-menu:not([hidden])) .workspace-links {
+        position: absolute;
+        inset: 100% auto auto 0;
+        width: min(19rem, 94vw);
+        max-height: calc(100dvh - 55px);
+        background: #fff;
+        border-right: 1px solid #d6e2d8;
+        box-shadow: 8px 12px 28px rgb(18 26 20 / 18%);
+    }
+    .admin-sidebar:has(.workspace-menu[aria-expanded="true"]:not([hidden])) { position: sticky; top: 0; }
     .workspace-group a { min-height: 44px; }
     .workspace-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
     .workspace-stats a { padding: .85rem; }

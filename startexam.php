@@ -45,7 +45,7 @@ if (isset($_GET['exam_id'])) {
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <title>Exam attempt closed</title>
-            <link rel="stylesheet" href="assets/css/theme.css">
+            <link rel="stylesheet" href="assets/css/theme.css?v=<?= substr(hash_file('sha256', __DIR__ . '/assets/css/theme.css'), 0, 12) ?>">
         </head>
         <body class="exam-cancelled">
             <main>
@@ -122,7 +122,7 @@ $siteName = htmlspecialchars(readSiteSettings($pdo)['site_name']);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Before you start // <?= $siteName ?></title>
-    <link rel="stylesheet" href="assets/css/theme.css">
+    <link rel="stylesheet" href="assets/css/theme.css?v=<?= substr(hash_file('sha256', __DIR__ . '/assets/css/theme.css'), 0, 12) ?>">
 </head>
 <body class="exam-start">
     <main class="exam-brief">

@@ -1,7 +1,9 @@
 <?php
 session_start();
+require __DIR__ . '/../app/Admin/form_token.php';
 if (!isset($_SESSION['admin_email'])) {
   header('Location: login.php');
+    exit;
 }
 include 'config.php';
 
@@ -20,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header(header: "Location: results.php");
         exit;
     } catch (PDOException $e) {
-        echo 'Error: ' . $e->getMessage();
+        echo 'The database operation could not be completed.';
     }
 }
 $title = "Add Result";
@@ -30,6 +32,7 @@ include __DIR__ . '/partials/common.php';
     <?php require __DIR__ . '/partials/sidebar.php'; ?>
     <h1>Add Result</h1>
     <form method="POST">
+        <input type="hidden" name="admin_token" value="<?= $_SESSION['admin_form_token'] ?>">
         <label for="team_id">Team ID:</label>
         <input type="number" id="team_id" name="team_id" required>
         <br>

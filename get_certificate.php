@@ -57,7 +57,7 @@ $members = [
         .back-btn { margin-top: 20px; color: #94a3b8; text-decoration: none; display: flex; align-items: center; gap: 8px; font-weight: 600; }
         .back-btn:hover { color: white; }
     </style>
-    <link rel="stylesheet" href="assets/css/theme.css">
+    <link rel="stylesheet" href="assets/css/theme.css?v=<?= substr(hash_file('sha256', __DIR__ . '/assets/css/theme.css'), 0, 12) ?>">
 </head>
 <body class="participant-certificates">
 

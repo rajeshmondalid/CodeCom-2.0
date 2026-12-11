@@ -133,17 +133,17 @@ require __DIR__ . '/partials/common.php';
         </div>
         </fieldset>
         <h2>Feature permissions</h2>
-        <p>Edit and Delete also grant View.</p>
+        <p>Check the pages and actions this volunteer needs. Any checked action also grants View. Clear all boxes in a row to remove the page and deny direct access. The account must be Active.</p>
         <div class="portal-table-wrap">
             <table class="volunteer-permissions">
-                <thead><tr><th scope="col">Feature</th><th scope="col">View</th><th scope="col">Edit</th><th scope="col">Delete</th></tr></thead>
+                <thead><tr><th scope="col">Feature</th><th scope="col">View</th><th scope="col">Edit</th><th scope="col">Delete</th><th scope="col">Create</th><th scope="col">Reply</th></tr></thead>
                 <tbody>
                 <?php foreach (volunteerFeatureCatalog() as $feature => [$label]): ?>
                     <tr><th scope="row"><?= htmlspecialchars($label) ?></th>
-                        <?php foreach (['view', 'edit', 'delete'] as $action): ?>
-                            <td><input type="checkbox" name="permissions[<?= $feature ?>][]" value="<?= $action ?>"
+                        <?php foreach (['view', 'edit', 'delete', 'create', 'reply'] as $action): ?>
+                            <td><?php if (in_array($action, volunteerFeatureActions($feature), true)): ?><input type="checkbox" name="permissions[<?= $feature ?>][]" value="<?= $action ?>"
                                 aria-label="<?= htmlspecialchars(ucfirst($action) . ' ' . $label) ?>"
-                                <?= in_array($action, $grants[$feature] ?? [], true) ? 'checked' : '' ?>></td>
+                                <?= in_array($action, $grants[$feature] ?? [], true) ? 'checked' : '' ?>><?php else: ?>&mdash;<?php endif; ?></td>
                         <?php endforeach; ?>
                     </tr>
                 <?php endforeach; ?>

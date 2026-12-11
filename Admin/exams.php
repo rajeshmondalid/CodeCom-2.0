@@ -1,14 +1,18 @@
 <?php
-session_start();
-if (!isset($_SESSION['admin_email'])) {
-    header('Location: login.php');
-    exit;
+$volunteerView = isset($volunteer, $feature);
+if (!$volunteerView) {
+    session_start();
+    require __DIR__ . '/../app/Admin/form_token.php';
+    if (!isset($_SESSION['admin_email'])) {
+        header('Location: login.php');
+        exit;
+    }
 }
-include 'config.php';
+require_once __DIR__ . '/config.php';
 
 // 1. Handle Delete Request
 $msg = "";
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
+if (!$volunteerView && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
     $delete_id = intval($_POST['delete_id']);
     try {
         // Delete related questions first (optional, depends on your FK constraints)
@@ -18,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
         $stmt->execute([$delete_id]);
         $msg = "Exam deleted successfully.";
     } catch (PDOException $e) {
-        $msg = "Error: " . $e->getMessage();
+        $msg = 'The database operation could not be completed.';
     }
 }
 
@@ -212,16 +216,20 @@ $exams = $stmt->fetchAll(PDO::FETCH_ASSOC);
             border: 1px solid rgb(70 135 62 / 0.3);
         }
     </style>
-    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=<?= substr(hash_file('sha256', dirname(__DIR__, 1) . '/assets/css/theme.css'), 0, 12) ?>">
 </head>
 <body>
-    <?php require __DIR__ . '/partials/sidebar.php'; ?>
+    <?php if ($volunteerView): ?>
+        <?php require dirname(__DIR__) . '/Volunteer/partials/navigation.php'; ?>
+    <?php else: ?>
+        <?php require __DIR__ . '/partials/sidebar.php'; ?>
+    <?php endif; ?>
 
     <div class="header">
         <h1>Exams</h1>
-        <a href="add_exam.php" class="add-btn">
+        <?php if (!$volunteerView): ?><a href="add_exam.php" class="add-btn">
             <i data-lucide="plus-circle"></i> Add New Exam
-        </a>
+        </a><?php endif; ?>
     </div>
 
     <?php if ($msg): ?>
@@ -260,16 +268,19 @@ $exams = $stmt->fetchAll(PDO::FETCH_ASSOC);
             </div>
 
             <div class="actions">
-                <a href="edit_exam.php?id=<?= $exam['id'] ?>" class="action-link edit-link">
+                <?php if ($volunteerView): ?>
+                    <?php $recordId = (int) $exam['id']; require dirname(__DIR__) . '/Volunteer/partials/record-actions.php'; ?>
+                <?php else: ?><a href="edit_exam.php?id=<?= $exam['id'] ?>" class="action-link edit-link">
                     <i data-lucide="edit-2" width="14"></i> Edit
                 </a>
                 
                 <form method="POST" onsubmit="return confirm('Are you sure you want to delete this exam?');" style="margin:0;">
+                    <input type="hidden" name="admin_token" value="<?= $_SESSION['admin_form_token'] ?>">
                     <input type="hidden" name="delete_id" value="<?= $exam['id'] ?>">
                     <button type="submit" class="delete-btn">
                         <i data-lucide="trash" width="14"></i> Delete
                     </button>
-                </form>
+                </form><?php endif; ?>
             </div>
         </div>
         <?php endforeach; ?>

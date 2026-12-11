@@ -26,4 +26,4 @@
         </div>
     </div>
 </aside>
-<script src="../assets/js/workspace-menu.js" defer></script>
+<script src="../assets/js/workspace-menu.js?v=<?= substr(hash_file('sha256', dirname(__DIR__, 2) . '/assets/js/workspace-menu.js'), 0, 12) ?>" defer></script>

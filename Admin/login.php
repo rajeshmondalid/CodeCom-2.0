@@ -12,6 +12,7 @@ if (isset($_SESSION['volunteer_id'])) {
 }
 
 // 2. Handle Login Logic
+require dirname(__DIR__) . '/app/Site/signin_token.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
     $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
@@ -23,6 +24,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     try {
         require_once __DIR__ . '/config.php';
+        require dirname(__DIR__) . '/app/Site/rate_limit.php';
+        limitSignIn($pdo, $email, 'staff');
         $adminStatement = $pdo->prepare('SELECT id, email, password_hash FROM admin_users WHERE email = ? LIMIT 1');
         $adminStatement->execute([strtolower($email)]);
         $admin = $adminStatement->fetch(PDO::FETCH_ASSOC);

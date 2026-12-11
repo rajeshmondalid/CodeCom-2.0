@@ -296,12 +296,23 @@ try {
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
     @media (max-width: 900px) {
-      .container { grid-template-columns: 1fr; grid-template-rows: auto minmax(120px, 30dvh) minmax(0, 1fr); }
-      .sidebar { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px; }
+      body { height: auto; min-height: 100dvh; overflow: auto; }
+      .container { width: 100%; height: auto; grid-template-columns: minmax(0, 1fr); }
+      .sidebar { min-width: 0; flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px; }
+      .sidebar > div:last-child { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+      .sidebar > div:last-child button { flex: 1 1 8rem; width: auto; margin-top: 0; }
       .team-card { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+      .left-panel { padding: 1rem; border-right: 0; }
+      .left-panel code { overflow-wrap: anywhere; }
+      #editor, #output-tab { flex: none; min-height: 19rem; height: 50dvh; }
+      .controls-bar, .editor-toolbar { padding-inline: .75rem; }
+      .workspace-actions button { min-height: 44px; }
+      #toast-container { inset-inline: .75rem; }
+      .toast { min-width: 0; overflow-wrap: anywhere; }
+      #fullscreen-gate { overflow: auto; }
     }
   </style>
-    <link rel="stylesheet" href="assets/css/theme.css">
+    <link rel="stylesheet" href="assets/css/theme.css?v=<?= substr(hash_file('sha256', __DIR__ . '/assets/css/theme.css'), 0, 12) ?>">
 </head>
 
 <body id="htmx-container">

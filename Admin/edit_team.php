@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $values = [];
         foreach ($limits as $field => $limit) {
-            $value = $_POST[$field] ?? null;
+            $value = $volunteerTeamEditor && $field === 'ld_em' ? $team['ld_em'] : ($_POST[$field] ?? null);
             if (!is_string($value) || !preg_match('/\A[^\p{Cc}]{0,' . $limit . '}\z/u', trim($value))) {
                 throw new InvalidArgumentException('Check the length and characters of the team details.');
             }
@@ -56,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             || !filter_var($values['ld_em'], FILTER_VALIDATE_EMAIL)) {
             throw new InvalidArgumentException('Enter a team name, leader name, valid email, and phone.');
         }
-        $password = $_POST['psd'] ?? '';
+        $password = $volunteerTeamEditor ? '' : ($_POST['psd'] ?? '');
         if (!is_string($password) || str_contains($password, "\0") || strlen(trim($password)) > 72
             || ($password !== '' && strlen(trim($password)) < 8)) {
             throw new InvalidArgumentException('Use a new password between 8 and 72 bytes, or leave it blank.');
@@ -79,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         $stmt = $pdo->prepare($sql);
         $stmt->execute([
-            $values['team_name'], $password !== '' ? trim($password) : null,
+            $values['team_name'], $password !== '' ? password_hash(trim($password), PASSWORD_DEFAULT) : null,
             $values['ld_name'], $values['ld_em'], $values['ld_ph'], $values['ld_dept'],
             $values['m1_name'], $values['m1_ph'], $values['m1_dept'],
             $values['m2_name'], $values['m2_ph'], $values['m2_dept'],
@@ -209,7 +209,7 @@ else:
         
         @media (max-width: 768px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
     </style>
-    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=<?= substr(hash_file('sha256', dirname(__DIR__, 1) . '/assets/css/theme.css'), 0, 12) ?>">
 </head>
 <body>
     <?php require __DIR__ . '/partials/sidebar.php'; ?>
@@ -229,16 +229,16 @@ else:
         <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
         
         <div class="card">
-            <div class="section-title"><i data-lucide="shield"></i> Credentials</div>
+            <div class="section-title"><i data-lucide="shield"></i> Team details</div>
             <div class="grid-2">
                 <div>
                     <label>Team Name</label>
                     <input type="text" name="team_name" value="<?= htmlspecialchars($team['team_name']) ?>" required>
                 </div>
-                <div>
+                <?php if (!$volunteerTeamEditor): ?><div>
                     <label>Password</label>
                     <input type="password" name="psd" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Leave blank to keep current password">
-                </div>
+                </div><?php endif; ?>
             </div>
         </div>
 
@@ -259,7 +259,7 @@ else:
                 </div>
                 <div class="full">
                     <label>Email (Login ID)</label>
-                    <input type="email" name="ld_em" value="<?= htmlspecialchars($team['ld_em']) ?>" required>
+                    <input type="email" name="ld_em" value="<?= htmlspecialchars($team['ld_em']) ?>" <?= $volunteerTeamEditor ? 'readonly' : 'required' ?>>
                 </div>
             </div>
         </div>
