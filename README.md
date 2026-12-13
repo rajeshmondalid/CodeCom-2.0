@@ -30,6 +30,11 @@ new directories together with the PHP entry points. Keep the Apache
 files. If you use a different web server, configure the equivalent
 restrictions there.
 
+Apache uses the root `.htaccess` to serve public, Admin, and Volunteer pages at
+extensionless URLs such as `/about`. Enable `mod_rewrite` and allow the
+project's `.htaccess` overrides. Existing `.php` links redirect to the clean
+URL, and existing POST endpoints continue to accept form and API requests.
+
 For an existing database that still needs website settings and public team
 registration, apply the numbered SQL files under `database/migrations/` in
 order. If you already applied the original `site_settings.sql` and

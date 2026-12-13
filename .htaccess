@@ -1,4 +1,4 @@
-Options -Indexes
+Options -Indexes -MultiViews
 <IfModule mod_headers.c>
     Header always set X-Content-Type-Options "nosniff"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
@@ -7,6 +7,20 @@ Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteRule "(^|/)(\.git|\.env(?:\.[^/]*)?|\.user\.ini|database|tools|app)(/|$)" - [F,NC]
+    RewriteRule "(^|/)config(?:\.local|\.example)?(?:\.php)?$" - [F,NC]
+
+    # Redirect browser requests for PHP pages to the public URL.
+    # THE_REQUEST keeps a rewritten clean URL from redirecting back to itself.
+    RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteCond %{THE_REQUEST} \s(/(?:[a-z0-9_-]+/)*[a-z0-9_-]+)\.php(?:[?\s]) [NC]
+    RewriteRule ^[a-z0-9_/-]+\.php$ %1 [R=308,END,NC]
+
+    # Keep real assets and directories on their original paths.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME}.php -f
+    RewriteRule ^([a-z0-9_/-]+)$ $1.php [END,NC]
 </IfModule>
 <FilesMatch "(?i)\.(sql|log|bak|zip)$|^error_log$|^config(?:\.local|\.example)?\.php$|^compose\.judge\.yaml$">
     Require all denied
