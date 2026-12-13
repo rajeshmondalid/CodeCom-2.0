@@ -205,10 +205,21 @@ a { color: var(--theme-link); }
 .participant-about .profile-img-container { width: 5rem; height: 5rem; background: var(--theme-raised); border-radius: .35rem; }
 .participant-about .profile-img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .participant-about .name { margin: .55rem 0 .12rem; font-size: 1rem; }
-.participant-about .role { color: var(--theme-muted); font-size: .85rem; }
-.participant-about .card-socials { margin-top: .45rem; }
-.participant-about .icon-btn { min-width: 44px; min-height: 44px; display: inline-grid; place-items: center; }
-.participant-about .icon-btn svg { width: 1rem; height: 1rem; }
+.participant-about .organizer-bio { margin: .25rem 0 0; color: var(--theme-muted); font-size: .9rem; overflow-wrap: anywhere; }
+.participant-about .card-socials { margin-top: .65rem; gap: .45rem; }
+.participant-about .icon-btn {
+    display: inline-grid;
+    min-width: 44px;
+    min-height: 44px;
+    place-items: center;
+    border: 1px solid var(--theme-line);
+    border-radius: .55rem;
+    background: var(--theme-raised);
+    color: var(--theme-link);
+}
+.participant-about .icon-btn:hover { border-color: var(--theme-link); }
+.participant-about .icon-btn svg { width: 1.15rem; height: 1.15rem; }
+.participant-about .about-footer { margin-top: 3rem; color: var(--theme-muted); font-size: .85rem; text-align: center; }
 .participant-certificates { background: var(--theme-page); color: var(--theme-text); }
 .participant-certificates .back-btn { color: var(--theme-link); }
 .participant-certificates .back-btn:hover { color: var(--theme-button-hover); text-decoration: underline; }
@@ -613,12 +624,86 @@ html.shared-admin { font-size: 100%; }
 .settings-admin .settings-card h2 { margin: 0 0 .7rem; font-size: 1.25rem; }
 .settings-admin .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem 1rem; }
 .settings-admin .settings-grid label { min-width: 0; }
-.settings-admin .settings-grid :is(input, select) {
+.settings-admin .settings-grid :is(input, select, textarea) {
     min-height: 44px;
     height: auto;
     margin: .25rem 0 .5rem;
     padding-block: .45rem;
     font-size: .9rem;
+}
+.settings-admin .about-full-field { grid-column: 1 / -1; }
+.settings-admin .about-organizer {
+    min-inline-size: 0;
+    margin: 0 0 1rem;
+    padding: .75rem;
+    border: 1px solid var(--theme-line);
+    border-radius: .6rem;
+}
+.settings-admin .about-organizer legend { padding-inline: .35rem; }
+.settings-admin .about-organizer [data-remove-organizer] { justify-self: start; align-self: center; }
+.settings-admin .about-photo-field { display: flex; align-items: center; gap: .75rem; }
+.settings-admin .about-photo-field > div { min-width: 0; }
+.settings-admin .about-photo-field img { flex: none; border-radius: .55rem; object-fit: cover; }
+.settings-admin .about-photo-dialog {
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    width: min(calc(100% - 2rem), 40rem);
+    min-width: 0;
+    min-height: 0;
+    height: fit-content;
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    border: 1px solid var(--theme-line);
+    border-radius: 1rem;
+    background: var(--theme-panel);
+    color: var(--theme-text);
+    box-shadow: 0 20px 65px rgb(9 20 13 / 25%);
+}
+.settings-admin .about-photo-dialog[open] { display: block; }
+.settings-admin .about-photo-dialog:not([open]) { display: none; }
+.settings-admin .about-photo-dialog::backdrop { background: rgb(9 20 13 / 62%); }
+.settings-admin .about-photo-header { padding: 1.15rem 1.25rem; border-bottom: 1px solid var(--theme-line); }
+.settings-admin .about-photo-header h2 { margin: 0 0 .3rem; font-size: 1.2rem; }
+.settings-admin .about-photo-header p { margin: 0; color: var(--theme-muted); font-size: .9rem; }
+.settings-admin .about-photo-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(.85rem, 3vw, 1.5rem);
+    padding: 1.25rem;
+}
+.settings-admin .about-photo-dialog canvas {
+    display: block;
+    width: min(100%, 17rem, 45dvh);
+    height: auto;
+    margin-inline: auto;
+    border: 1px solid var(--theme-line);
+    border-radius: .65rem;
+    background: var(--theme-raised);
+    cursor: grab;
+    touch-action: none;
+}
+.settings-admin .about-photo-dialog canvas:active { cursor: grabbing; }
+.settings-admin .about-photo-controls { display: grid; gap: .85rem; }
+.settings-admin .about-photo-controls label { display: block; margin: 0; font-size: .85rem; font-weight: 600; }
+.settings-admin .about-photo-controls input[type="range"] { display: block; width: 100%; margin: .25rem 0 0; }
+.settings-admin .about-photo-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding: .85rem 1.25rem;
+    border-top: 1px solid var(--theme-line);
+}
+.settings-admin .about-photo-actions .site-button { width: auto; margin: 0; }
+.settings-admin .about-photo-actions .about-photo-cancel { background: transparent; color: var(--theme-text); border-color: var(--theme-line); }
+.settings-admin .about-photo-actions .about-photo-cancel:hover { background: var(--theme-raised); }
+@media (max-width: 540px) {
+    .settings-admin .about-photo-workspace { grid-template-columns: minmax(0, 1fr); }
+    .settings-admin .about-photo-dialog canvas { width: min(100%, 14rem, 35dvh); }
 }
 .settings-admin .settings-toggle { display: flex; align-items: center; gap: .5rem; margin-block: .45rem; }
 .settings-admin .settings-toggle input { flex: none; margin: 0; }

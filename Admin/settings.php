@@ -117,7 +117,7 @@ require __DIR__ . '/partials/common.php';
         <?php if ($settings !== null): ?>
             <a href="#portal">Portal</a><a href="#registration">Registration</a><a href="#volunteers">Volunteers</a><a href="#leaderboard">Leaderboard</a>
         <?php endif; ?>
-        <a href="#compiler">Code judge</a><a href="#management">Management</a>
+        <a href="about_settings.php">About page</a><a href="#compiler">Code judge</a><a href="#management">Management</a>
     </nav>
     <?php if ($message !== ''): ?><p class="settings-feedback" role="status"><?= htmlspecialchars($message) ?></p><?php endif; ?>
     <?php if ($error !== ''): ?><p class="settings-feedback settings-error" role="alert"><?= htmlspecialchars($error) ?></p><?php endif; ?>

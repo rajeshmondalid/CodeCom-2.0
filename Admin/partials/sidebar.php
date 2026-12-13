@@ -20,6 +20,7 @@ $workspaceGroups = [
         ['Volunteer access', 'volunteers.php', ['volunteers.php', 'edit_volunteer.php']],
         ['Certificate settings', 'certificate_settings.php', ['certificate_settings.php']],
         ['Website settings', 'settings.php', ['settings.php']],
+        ['About page', 'about_settings.php', ['about_settings.php']],
     ],
 ];
 $workspaceCurrent = $currentAdminPage;

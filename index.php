@@ -100,8 +100,8 @@ $active_notice = $noticeStmt->fetch(PDO::FETCH_ASSOC);
 
 <nav class="dashboard-nav" aria-label="Participant navigation">
     <a class="dashboard-brand" href="index.php" aria-current="page">
-        <img class="codecom-logo" src="images/logo.png" alt="" width="144" height="48">
-        <span>
+        <img src="images/participant-logo.webp" alt="" width="494" height="170">
+        <span class="dashboard-brand-text">
             <strong><?= $siteName ?></strong>
             <?php if ($siteSettings['site_subtitle'] !== ''): ?>
                 <small><?= htmlspecialchars($siteSettings['site_subtitle']) ?></small>
@@ -115,10 +115,10 @@ $active_notice = $noticeStmt->fetch(PDO::FETCH_ASSOC);
 </nav>
 
 <main class="dashboard-content">
-    <header class="dashboard-hero">
+    <header class="dashboard-hero" aria-labelledby="dashboard-team-name">
         <div class="dashboard-heading">
             <p class="dashboard-hero-label">Team dashboard</p>
-            <h1><?= htmlspecialchars($teams['team_name']) ?></h1>
+            <h1 id="dashboard-team-name"><?= htmlspecialchars($teams['team_name']) ?></h1>
             <p class="dashboard-team-id">Team #SKF<?= str_pad((string) (int) $teams['id'], 3, '0', STR_PAD_LEFT) ?></p>
             <?php if ($exams || $siteSettings['leaderboard_enabled'] || $showCertificate): ?>
                 <nav class="dashboard-hero-actions" aria-label="Dashboard shortcuts">
@@ -128,8 +128,8 @@ $active_notice = $noticeStmt->fetch(PDO::FETCH_ASSOC);
                 </nav>
             <?php endif; ?>
         </div>
-        <div class="dashboard-hero-art">
-            <img src="images/dashboard-terminal.webp" alt="" width="1200" height="800" fetchpriority="high">
+        <div class="dashboard-hero-art" aria-hidden="true">
+            <img src="images/participant-hero.webp?v=<?= substr(hash_file('sha256', __DIR__ . '/images/participant-hero.webp'), 0, 12) ?>" alt="" width="1200" height="800" fetchpriority="high">
         </div>
     </header>
 
