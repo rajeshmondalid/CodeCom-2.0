@@ -57,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             throw new InvalidArgumentException('Enter a team name, leader name, valid email, and phone.');
         }
         $password = $volunteerTeamEditor ? '' : ($_POST['psd'] ?? '');
-        if (!is_string($password) || str_contains($password, "\0") || strlen(trim($password)) > 72
+        if (!is_string($password) || str_contains($password, "\0") || strlen($password) > 72
             || ($password !== '' && strlen(trim($password)) < 8)) {
             throw new InvalidArgumentException('Use a new password between 8 and 72 bytes, or leave it blank.');
         }
@@ -78,16 +78,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 WHERE id = ?";
         
         $stmt = $pdo->prepare($sql);
-        $stmt->execute([
-            $values['team_name'], $password !== '' ? password_hash(trim($password), PASSWORD_DEFAULT) : null,
-            $values['ld_name'], $values['ld_em'], $values['ld_ph'], $values['ld_dept'],
-            $values['m1_name'], $values['m1_ph'], $values['m1_dept'],
-            $values['m2_name'], $values['m2_ph'], $values['m2_dept'],
-            $values['m3_name'], $values['m3_ph'], $values['m3_dept'],
-            $id
-        ]);
+        $passwordHash = $password === '' ? null : password_hash($password, PASSWORD_DEFAULT);
+        $pdo->beginTransaction();
+        try {
+            $stmt->execute([
+                $values['team_name'], $passwordHash,
+                $values['ld_name'], $values['ld_em'], $values['ld_ph'], $values['ld_dept'],
+                $values['m1_name'], $values['m1_ph'], $values['m1_dept'],
+                $values['m2_name'], $values['m2_ph'], $values['m2_dept'],
+                $values['m3_name'], $values['m3_ph'], $values['m3_dept'],
+                $id
+            ]);
+            if ($passwordHash !== null) {
+                $check = $pdo->prepare('SELECT psd FROM teams WHERE id = ?');
+                $check->execute([$id]);
+                if ($check->fetchColumn() !== $passwordHash) {
+                    throw new InvalidArgumentException('The database could not store the new password intact. Check the team password migration.');
+                }
+            }
+            $pdo->commit();
+        } catch (Throwable $error) {
+            $pdo->rollBack();
+            throw $error;
+        }
 
-        $message = "Team updated successfully!";
+        $message = $password === '' ? 'Team updated successfully!' : 'Team updated and participant password reset.';
         $msg_type = "success";
         
         // Refresh data to show updated values immediately
@@ -98,7 +113,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $msg_type = "error";
     } catch (PDOException $e) {
         error_log('Team update failed: ' . $e->getCode());
-        $message = 'Could not save the team.';
+        $message = (int) ($e->errorInfo[1] ?? 0) === 1406 && str_contains($e->getMessage(), "'psd'")
+            ? 'The database password column is too short. Apply the team password migration and retry.'
+            : 'Could not save the team.';
         $msg_type = "error";
     }
 }

@@ -436,6 +436,7 @@ async function requestJudge(action) {
     alert("No code runtime is available. Refresh once the judge is ready.");
     return;
   }
+  const previewInput = action === "run" ? customInput.value : "";
   clearOutput();
   gotoOutputTab();
   setCompilerLoadingState(true);
@@ -448,7 +449,7 @@ async function requestJudge(action) {
         question_id: questionId,
         language: selectedLanguage,
         code: editor.getValue(),
-        stdin: action === "run" ? customInput.value : "",
+        stdin: previewInput,
       }),
     });
     const data = await response.json();
@@ -469,7 +470,9 @@ async function requestJudge(action) {
       };
       const messages = [feedback[data.verdict] ?? "Some hidden tests did not pass. Edit your code and try again."];
       if (action === "run") {
-        outputTextEl.textContent = data.output || (data.error ? "" : "Preview produced no output.");
+        if (typeof data.output === "string") {
+          outputTextEl.textContent = `Preview input:\n${previewInput || "(empty)"}\n\nPreview output:\n${data.output || "(empty)"}\n\nHidden-test result:`;
+        }
         if (data.error) messages.push(data.error);
         if (data.sample?.matches) {
           successTextEl.textContent = "The public sample passed. The hidden verdict is shown above.";

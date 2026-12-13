@@ -23,11 +23,24 @@ if (!$teams) {
 $team_id = $teams['id'];
 $showCertificate = false;
 if ($siteSettings['show_certificate_shortcut']) {
-    $attendance = $pdo->prepare('SELECT EXISTS(SELECT 1 FROM exam_attempts WHERE team_id = ?)
-        OR EXISTS(SELECT 1 FROM exam_monitor_history WHERE team_id = ?)
-        OR EXISTS(SELECT 1 FROM submissions WHERE team_id = ?)');
-    $attendance->execute([$team_id, $team_id, $team_id]);
+    $attendance = $pdo->prepare('SELECT EXISTS(SELECT 1 FROM submissions WHERE team_id = ?)');
+    $attendance->execute([$team_id]);
     $showCertificate = (bool) $attendance->fetchColumn();
+    foreach (['exam_attempts', 'exam_monitor_history'] as $table) {
+        if ($showCertificate) {
+            break;
+        }
+        try {
+            $attendance = $pdo->prepare("SELECT EXISTS(SELECT 1 FROM {$table} WHERE team_id = ?)");
+            $attendance->execute([$team_id]);
+            $showCertificate = (bool) $attendance->fetchColumn();
+        } catch (PDOException $error) {
+            // Older deployments may lack an attendance table.
+            if ((int) ($error->errorInfo[1] ?? 0) !== 1146) {
+                throw $error;
+            }
+        }
+    }
 }
 $rosterSize = 1;
 foreach (['m1_name', 'm2_name', 'm3_name'] as $memberName) {

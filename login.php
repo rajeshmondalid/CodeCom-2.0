@@ -15,7 +15,7 @@ if (isset($_SESSION['email']) || isset($_SESSION['team_id'])) {
 require __DIR__ . '/app/Site/signin_token.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
-    $password = is_string($_POST['password'] ?? null) ? trim($_POST['password']) : '';
+    $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
 
     if ($email === '' || $password === '' || str_contains($password, "\0")) {
         header('Location: login.php?error=' . urlencode('Please fill in all fields'));
@@ -31,11 +31,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     // Validate Password
     $storedPassword = $user['psd'] ?? '';
-    $matches = password_get_info($storedPassword)['algoName'] === 'unknown'
+    $legacyPassword = password_get_info($storedPassword)['algoName'] === 'unknown';
+    $matches = $legacyPassword
         ? hash_equals($storedPassword, $password)
         : (strlen($password) <= 72 && password_verify($password, $storedPassword));
+    // Older registration and reset forms stored passwords after trimming.
+    $trimmedPassword = trim($password);
+    if (!$matches && $trimmedPassword !== '' && $trimmedPassword !== $password) {
+        $password = $trimmedPassword;
+        $matches = $legacyPassword
+            ? hash_equals($storedPassword, $password)
+            : (strlen($password) <= 72 && password_verify($password, $storedPassword));
+    }
     if ($user && $matches) {
-        if (password_get_info($storedPassword)['algoName'] === 'unknown' && strlen($password) <= 72 && !str_contains($password, "\0")) {
+        if ($legacyPassword && strlen($password) <= 72) {
             $upgrade = $pdo->prepare('UPDATE teams SET psd = ? WHERE id = ? AND BINARY psd = ?');
             $upgrade->execute([password_hash($password, PASSWORD_DEFAULT), $user['id'], $storedPassword]);
         }
