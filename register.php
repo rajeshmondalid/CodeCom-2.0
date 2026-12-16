@@ -15,6 +15,7 @@ $_SESSION['registration_csrf'] ??= bin2hex(random_bytes(32));
 $csrf = $_SESSION['registration_csrf'];
 $error = '';
 $errorField = '';
+$requiredErrors = [];
 $fields = [
     'team_name' => ['Team name', 'text', 100],
     'ld_name' => ['Full name', 'text', 100],
@@ -22,10 +23,11 @@ $fields = [
     'ld_ph' => ['Phone number', 'tel', 10],
     'ld_dept' => ['Department', 'text', 50],
 ];
-for ($number = 1; $number <= 2; $number++) {
-    $fields["m{$number}_name"] = ['Full name', 'text', 100];
-    $fields["m{$number}_ph"] = ['Phone number', 'tel', 10];
-    $fields["m{$number}_dept"] = ['Department', 'text', 50];
+$teammates = ['m1' => false, 'm2' => false];
+foreach (array_keys($teammates) as $member) {
+    $fields[$member . '_name'] = ['Full name', 'text', 100];
+    $fields[$member . '_ph'] = ['Phone number', 'tel', 10];
+    $fields[$member . '_dept'] = ['Department', 'text', 50];
 }
 $values = array_fill_keys(array_keys($fields), '');
 
@@ -37,43 +39,58 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         http_response_code(403);
         $error = 'The form expired. Please try again.';
     } else {
+        foreach (array_keys($teammates) as $member) {
+            $teammates[$member] = ($_POST[$member . '_enabled'] ?? null) === '1';
+        }
         foreach ($fields as $key => [$label, $type, $length]) {
+            if (($teammates[substr($key, 0, 2)] ?? true) === false) {
+                continue;
+            }
             $values[$key] = is_string($_POST[$key] ?? null) ? trim($_POST[$key]) : '';
-            if ($error === '' && $values[$key] !== ''
-                && !preg_match('/\A[^\p{Cc}]{1,' . $length . '}\z/u', $values[$key])) {
+            if ($values[$key] === '') {
+                $requiredErrors[$key] = "{$label} is required.";
+            } elseif ($error === '' && !preg_match('/\A[^\p{Cc}]{1,' . $length . '}\z/u', $values[$key])) {
                 $error = 'Check the length and characters of each entry.';
                 $errorField = $key;
             }
         }
         $password = is_string($_POST['password'] ?? null) ? trim($_POST['password']) : '';
+        if ($password === '') {
+            $requiredErrors['password'] = 'Leader password is required.';
+        }
         if ($error === '') {
-            if (in_array('', array_slice($values, 0, 5), true)) {
-                $error = 'Enter the team name and all leader details.';
-                $errorField = array_search('', array_slice($values, 0, 5), true);
+            if ($requiredErrors) {
+                $errorField = array_key_first($requiredErrors);
+                $error = $requiredErrors[$errorField];
             } elseif (!filter_var($values['ld_em'], FILTER_VALIDATE_EMAIL)) {
                 $error = 'Enter a valid leader email address.';
                 $errorField = 'ld_em';
-            } elseif (!preg_match('/\A[0-9]{10}\z/', $values['ld_ph'])) {
-                $error = 'Enter the leader’s 10-digit phone number.';
-                $errorField = 'ld_ph';
             } elseif (strlen($password) < 8 || strlen($password) > 72 || strpos($password, "\0") !== false) {
                 $error = 'Choose a password between 8 and 72 bytes.';
                 $errorField = 'password';
             }
         }
-        if ($error === '' && array_intersect(['m3_name', 'm3_ph', 'm3_dept'], array_keys($_POST))) {
-            $error = 'Register exactly three participants: one leader and two teammates.';
-        }
-        for ($number = 1; $number <= 2 && $error === ''; $number++) {
-            $name = $values["m{$number}_name"];
-            $phone = $values["m{$number}_ph"];
-            $department = $values["m{$number}_dept"];
-            if ($name === '' || $department === '' || !preg_match('/\A[0-9]{10}\z/', $phone)) {
-                $error = "Enter all details and a 10-digit phone number for member {$number}.";
-                $errorField = "m{$number}_name";
+        $participantPhones = ['ld_ph' => $values['ld_ph']];
+        foreach ($teammates as $member => $enabled) {
+            if ($enabled) {
+                $participantPhones[$member . '_ph'] = $values[$member . '_ph'];
             }
         }
-
+        if ($error === '') {
+            $seenPhones = [];
+            foreach ($participantPhones as $field => $phone) {
+                if (!preg_match('/\A[0-9]{10}\z/', $phone)) {
+                    $error = 'Enter a 10-digit phone number.';
+                } elseif (isset($seenPhones[$phone])) {
+                    $error = 'Use a different phone number for each participant.';
+                }
+                if ($error !== '') {
+                    $errorField = $field;
+                    break;
+                }
+                $seenPhones[$phone] = true;
+            }
+        }
         if ($error === '') {
             try {
                 // Serialize public registrations so simultaneous submissions cannot pass the same duplicate check.
@@ -89,21 +106,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if (!$registrationOpen) {
                         http_response_code(403);
                     } else {
-                        $duplicate = $pdo->prepare('SELECT 1 FROM teams WHERE team_name = ? OR ld_em = ? LIMIT 1');
-                        $duplicate->execute([$values['team_name'], $values['ld_em']]);
-                        if ($duplicate->fetchColumn()) {
-                            $error = 'That team name or leader email is already registered.';
+                        $duplicates = $pdo->prepare('SELECT
+                            EXISTS(SELECT 1 FROM teams WHERE LOWER(TRIM(team_name)) = LOWER(?)) AS team_taken,
+                            EXISTS(SELECT 1 FROM teams WHERE LOWER(TRIM(ld_em)) = LOWER(?)) AS email_taken');
+                        $duplicates->execute([$values['team_name'], $values['ld_em']]);
+                        $taken = $duplicates->fetch(PDO::FETCH_ASSOC);
+                        if ($taken['team_taken']) {
+                            $error = 'That team name is already registered.';
+                            $errorField = 'team_name';
+                        } elseif ($taken['email_taken']) {
+                            $error = 'That leader email is already registered.';
+                            $errorField = 'ld_em';
                         } else {
+                            // Check every roster slot, including the third teammate on older teams.
+                            $registeredPhone = $pdo->prepare("SELECT 1 FROM teams WHERE ? IN (
+                                REGEXP_REPLACE(ld_ph, '[^0-9]', ''),
+                                REGEXP_REPLACE(m1_ph, '[^0-9]', ''),
+                                REGEXP_REPLACE(m2_ph, '[^0-9]', ''),
+                                REGEXP_REPLACE(m3_ph, '[^0-9]', '')
+                            ) LIMIT 1");
+                            foreach ($participantPhones as $field => $phone) {
+                                $registeredPhone->execute([$phone]);
+                                if ($registeredPhone->fetchColumn()) {
+                                    $error = 'This phone number is already registered to a participant.';
+                                    $errorField = $field;
+                                    break;
+                                }
+                            }
+                        }
+                        if ($error === '') {
                             $pdo->beginTransaction();
                             try {
-                                $insert = $pdo->prepare('INSERT INTO teams
+                                $insert = $pdo->prepare("INSERT INTO teams
                                     (team_name, ld_name, ld_em, ld_ph, ld_dept,
                                      m1_name, m1_ph, m1_dept, m2_name, m2_ph, m2_dept,
                                      m3_name, m3_ph, m3_dept, psd)
                                     VALUES (:team_name, :ld_name, :ld_em, :ld_ph, :ld_dept,
                                             :m1_name, :m1_ph, :m1_dept, :m2_name, :m2_ph, :m2_dept,
-                                            :m3_name, :m3_ph, :m3_dept, :psd)');
-                                $insert->execute($values + ['m3_name' => '', 'm3_ph' => '', 'm3_dept' => '', 'psd' => $password]);
+                                            '', '', '', :psd)");
+                                $insert->execute($values + ['psd' => $password]);
                                 $check = $pdo->prepare('SELECT psd FROM teams WHERE id = ?');
                                 $check->execute([$pdo->lastInsertId()]);
                                 if ($check->fetchColumn() !== $password) {
@@ -136,10 +177,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-function registrationField(string $key, array $fields, array $values, string $errorField, string $error, bool $required = false): void
+if ($errorField !== '') {
+    $requiredErrors[$errorField] = $error;
+}
+
+function registrationField(string $key, array $fields, array $values, array $fieldErrors, string $focusField): void
 {
     [$label, $type, $length] = $fields[$key];
-    $invalid = $errorField === $key;
+    $invalid = isset($fieldErrors[$key]);
     $autocomplete = [
         'team_name' => 'section-team organization',
         'ld_name' => 'section-leader name',
@@ -148,13 +193,13 @@ function registrationField(string $key, array $fields, array $values, string $er
     ];
     ?>
     <div class="field">
-        <label for="<?= $key ?>"><?= htmlspecialchars($label) ?><?= $required ? ' *' : '' ?></label>
+        <label for="<?= $key ?>"><?= htmlspecialchars($label) ?> *</label>
         <input id="<?= $key ?>" name="<?= $key ?>" type="<?= $type ?>" maxlength="<?= $length ?>"
             autocomplete="<?= $autocomplete[$key] ?? 'off' ?>" value="<?= htmlspecialchars($values[$key]) ?>"
             <?= $type === 'tel' ? 'inputmode="numeric" pattern="[0-9]{10}" title="Enter 10 digits"' : '' ?>
-            <?= $invalid ? 'aria-invalid="true" aria-describedby="' . $key . '-error" autofocus' : '' ?>
-            <?= $required ? 'required' : '' ?>>
-        <?php if ($invalid): ?><small class="field-error" id="<?= $key ?>-error"><?= htmlspecialchars($error) ?></small><?php endif; ?>
+            <?= $invalid ? 'aria-invalid="true" aria-describedby="' . $key . '-error"' : '' ?>
+            <?= $focusField === $key ? 'autofocus' : '' ?> required>
+        <?php if ($invalid): ?><small class="field-error" id="<?= $key ?>-error"><?= htmlspecialchars($fieldErrors[$key]) ?></small><?php endif; ?>
     </div>
     <?php
 }
@@ -172,7 +217,7 @@ function registrationField(string $key, array $fields, array $values, string $er
 <main>
     <nav aria-label="Participant navigation">
         <a href="login.php">Team sign-in</a>
-        <?php if ($settings['volunteer_registration_open']): ?>
+        <?php if (volunteerRegistrationIsOpen($settings)): ?>
             <a href="volunteer-register.php">Volunteer registration</a>
         <?php endif; ?>
     </nav>
@@ -201,44 +246,46 @@ function registrationField(string $key, array $fields, array $values, string $er
         <?php if ($error !== '' && $errorField === ''): ?>
             <p class="form-alert" role="alert"><?= htmlspecialchars($error) ?></p>
         <?php endif; ?>
-        <form method="post">
+        <form method="post" novalidate>
             <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
             <section class="form-section" aria-labelledby="team-heading">
                 <h2 id="team-heading">Team details</h2>
                 <p class="form-note">Fields marked * are required.</p>
-                <?php registrationField('team_name', $fields, $values, $errorField, $error, true); ?>
+                <?php registrationField('team_name', $fields, $values, $requiredErrors, $errorField); ?>
             </section>
             <section class="form-section" aria-labelledby="leader-heading">
                 <h2 id="leader-heading">Team leader</h2>
                 <div class="field-grid">
                     <?php foreach (['ld_name', 'ld_dept', 'ld_em', 'ld_ph'] as $key) {
-                        registrationField($key, $fields, $values, $errorField, $error, true);
+                        registrationField($key, $fields, $values, $requiredErrors, $errorField);
                     } ?>
                 </div>
                 <div class="field">
                     <label for="password">Leader password *</label>
                     <input id="password" name="password" type="password" autocomplete="new-password"
-                        aria-describedby="password-help" <?= $errorField === 'password' ? 'aria-invalid="true" autofocus' : '' ?>
+                        aria-describedby="password-help" <?= isset($requiredErrors['password']) ? 'aria-invalid="true"' : '' ?>
+                        <?= $errorField === 'password' ? 'autofocus' : '' ?>
                         minlength="8" maxlength="72" required>
-                    <small id="password-help"<?= $errorField === 'password' ? ' class="field-error"' : '' ?>>
-                        <?= $errorField === 'password' ? htmlspecialchars($error) : 'Use at least 8 characters.' ?>
+                    <small id="password-help"<?= isset($requiredErrors['password']) ? ' class="field-error"' : '' ?>>
+                        <?= htmlspecialchars($requiredErrors['password'] ?? 'Use at least 8 characters.') ?>
                     </small>
                 </div>
             </section>
             <section class="form-section" aria-labelledby="roster-heading">
                 <h2 id="roster-heading">Teammates</h2>
-                <p class="form-note">Each team must have three participants, including one leader and two teammates.</p>
-                <?php for ($number = 1; $number <= 2; $number++): ?>
-                    <?php $prefix = "m{$number}_"; ?>
-                    <details open>
-                        <summary>Teammate <?= $number ?></summary>
-                        <fieldset class="field-grid" aria-label="Teammate <?= $number ?>">
-                            <?php foreach (['name', 'ph', 'dept'] as $field) {
-                                registrationField($prefix . $field, $fields, $values, $errorField, $error, true);
+                <p class="form-note">You can add up to two teammates. Complete all fields for each teammate you add.</p>
+                <?php foreach ($teammates as $member => $enabled): ?>
+                    <div class="teammate-option">
+                        <input type="checkbox" id="<?= $member ?>_enabled" name="<?= $member ?>_enabled" value="1"
+                            aria-controls="<?= $member ?>_fields" <?= $enabled ? 'checked' : '' ?>>
+                        <label for="<?= $member ?>_enabled">Add teammate <?= substr($member, 1) ?></label>
+                        <fieldset id="<?= $member ?>_fields" class="field-grid" aria-label="Teammate <?= substr($member, 1) ?>">
+                            <?php foreach (['name', 'ph', 'dept'] as $suffix) {
+                                registrationField($member . '_' . $suffix, $fields, $values, $requiredErrors, $errorField);
                             } ?>
                         </fieldset>
-                    </details>
-                <?php endfor; ?>
+                    </div>
+                <?php endforeach; ?>
             </section>
             <div class="registration-actions">
                 <button type="submit">Register team</button>

@@ -7,18 +7,12 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 header('Cache-Control: no-store');
 
 $settings = readSiteSettings($pdo);
-$deadlineTimezone = new DateTimeZone('Asia/Kolkata');
-$registrationDeadline = new DateTimeImmutable('2026-12-16 10:00:00', $deadlineTimezone);
-$deadlinePassed = new DateTimeImmutable('now', $deadlineTimezone) >= $registrationDeadline;
-$registrationOpen = $settings['volunteer_registration_open'] && !$deadlinePassed;
+$registrationOpen = volunteerRegistrationIsOpen($settings);
 $success = !empty($_SESSION['volunteer_registration_success']);
 unset($_SESSION['volunteer_registration_success']);
 $_SESSION['volunteer_registration_csrf'] ??= bin2hex(random_bytes(32));
 $csrf = $_SESSION['volunteer_registration_csrf'];
-$colleges = [
-    'Supreme Knowledge Foundation Group of Institutions',
-    'Supreme Institute of Management and Technology',
-];
+$colleges = $settings['volunteer_registration_colleges'];
 $values = [
     'full_name' => '',
     'department' => '',
@@ -55,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
-        if ($error === '' && !in_array($values['college_name'], $colleges, true)) {
+        if ($error === '' && $colleges && !in_array($values['college_name'], $colleges, true)) {
             $error = 'Choose one of the listed colleges.';
             $errorField = 'college_name';
         }
@@ -84,13 +78,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($error === '') {
             $settings = readSiteSettings($pdo);
-            $deadlinePassed = new DateTimeImmutable('now', $deadlineTimezone) >= $registrationDeadline;
-            $registrationOpen = $settings['volunteer_registration_open'] && !$deadlinePassed;
+            $registrationOpen = volunteerRegistrationIsOpen($settings);
+            $colleges = $settings['volunteer_registration_colleges'];
             if (!$registrationOpen) {
                 http_response_code(403);
-                $error = $deadlinePassed
-                    ? 'The volunteer application deadline has passed.'
-                    : 'Volunteer registration is closed.';
+                $error = 'Volunteer registration is closed.';
+            } elseif ($colleges && !in_array($values['college_name'], $colleges, true)) {
+                $error = 'Choose one of the listed colleges.';
+                $errorField = 'college_name';
             } else {
                 $passwordHash = password_hash($password, PASSWORD_DEFAULT);
                 if (!is_string($passwordHash)) {
@@ -130,6 +125,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $siteName = htmlspecialchars($settings['site_name']);
+$deadline = volunteerRegistrationDeadline($settings['volunteer_registration_deadline']);
+$deadlineLabel = $deadline?->format('j F Y, g:i A') . ' IST';
 ?>
 <!DOCTYPE html>
 <html lang="en" data-theme="light" class="registration-page volunteer-registration-page">
@@ -150,21 +147,21 @@ $siteName = htmlspecialchars($settings['site_name']);
         <img class="codecom-logo" src="images/logo.png" alt="CodeCom" width="180" height="60">
         <h1>Volunteer registration</h1>
         <p>Join the CodeCom volunteer team.</p>
-        <p class="volunteer-deadline"><strong>Registration closes at 10:00 AM IST on 14 December 2026.</strong></p>
+        <?php if ($registrationOpen && !$success && $deadline): ?>
+            <p class="volunteer-deadline"><strong>Registration closes on <?= htmlspecialchars($deadlineLabel) ?>.</strong></p>
+        <?php endif; ?>
     </header>
 
     <?php if ($success): ?>
         <section class="form-section" role="status">
             <h2>Response saved</h2>
-            <p>Your response has been saved. If you are selected for volunteering, Rajesh will contact you.</p>
+            <p>Your response has been saved. The organizers will contact selected volunteers.</p>
             <a href="Admin/login.php">Sign in once approved</a>
         </section>
     <?php elseif (!$registrationOpen): ?>
         <section class="form-section">
             <h2>Volunteer registration is closed</h2>
-            <p><?= $deadlinePassed
-                ? 'The application deadline was 10:00 AM IST on 16 December 2026.'
-                : 'We are not accepting volunteer applications right now.' ?></p>
+            <p>We are not accepting volunteer applications right now.</p>
         </section>
     <?php else: ?>
         <?php if ($error !== ''): ?>
@@ -192,6 +189,11 @@ $siteName = htmlspecialchars($settings['site_name']);
                             <?= $errorField === 'roll_number' ? 'aria-invalid="true" autofocus' : '' ?>>
                     </label>
                     <label class="field" for="college_name">College
+                        <?php if (!$colleges): ?>
+                        <input id="college_name" name="college_name" maxlength="160"
+                            value="<?= htmlspecialchars($values['college_name']) ?>" required
+                            <?= $errorField === 'college_name' ? 'aria-invalid="true" autofocus' : '' ?>>
+                        <?php else: ?>
                         <select id="college_name" name="college_name" required
                             <?= $errorField === 'college_name' ? 'aria-invalid="true" autofocus' : '' ?>>
                             <option value="">Choose your college</option>
@@ -202,6 +204,7 @@ $siteName = htmlspecialchars($settings['site_name']);
                                 </option>
                             <?php endforeach; ?>
                         </select>
+                        <?php endif; ?>
                     </label>
                     <label class="field" for="mobile_number">Mobile number
                         <input id="mobile_number" name="mobile_number" type="tel" inputmode="tel"

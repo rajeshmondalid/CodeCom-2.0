@@ -43,10 +43,10 @@ $eventName = $isStaff ? 'CodeCom' : $siteName;
                 <input id="signin-password" name="password" type="password" autocomplete="current-password" required>
                 <button class="site-button" type="submit">Sign in <span aria-hidden="true">→</span></button>
             </form>
-            <?php if (!$isStaff && ($siteSettings['registration_open'] || $siteSettings['volunteer_registration_open'])): ?>
+            <?php if (!$isStaff && ($siteSettings['registration_open'] || volunteerRegistrationIsOpen($siteSettings))): ?>
                 <nav class="access-register" aria-label="Registration">
                     <?php if ($siteSettings['registration_open']): ?><a href="register.php">Register a team</a><?php endif; ?>
-                    <?php if ($siteSettings['volunteer_registration_open']): ?><a href="volunteer-register.php">Register as a volunteer</a><?php endif; ?>
+                    <?php if (volunteerRegistrationIsOpen($siteSettings)): ?><a href="volunteer-register.php">Register as a volunteer</a><?php endif; ?>
                 </nav>
             <?php endif; ?>
         </section>

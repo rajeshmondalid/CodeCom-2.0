@@ -61,7 +61,8 @@ admin Queries page.
 Apply `007_help_desk_replies.sql` to enable admin replies and team notifications.
 
 Apply `008_volunteer_registrations.sql` to collect volunteer applications. Admins
-can pause or resume applications from Website Settings and review submissions
+can open or close applications, set an optional deadline in India Standard Time,
+and configure allowed colleges in Website Settings. Admins review submissions
 from the Volunteer applications page. Volunteer passwords are stored as hashes.
 
 See [OnlineCompiler.io setup](ONLINECOMPILER-JUDGE.md) for configuring and
