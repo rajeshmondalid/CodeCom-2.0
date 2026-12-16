@@ -6,7 +6,6 @@ function sitePreferenceDefaults(): array
         'site_subtitle' => 'Student Portal',
         'support_whatsapp' => '917908971324',
         'support_email' => '',
-        'max_teammates' => 3,
         'registration_intro' => 'The team leader submits this form and uses the email and password below to sign in.',
         'registration_closed_message' => 'Already registered? You can still sign in to your team.',
         'volunteer_registration_open' => true,

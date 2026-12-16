@@ -10,6 +10,20 @@ include 'config.php';
 $message = "";
 $msg_type = ""; // 'success' or 'error'
 
+function validateNewTeamRoster(array $leaderAndTeammates, array $extraFields): void
+{
+    foreach ($leaderAndTeammates as $value) {
+        if (!is_string($value) || trim($value) === '') {
+            throw new RuntimeException('Enter all details for the leader and both teammates.');
+        }
+    }
+    foreach ($extraFields as $value) {
+        if ($value !== null && (!is_string($value) || trim($value) !== '')) {
+            throw new RuntimeException('Each team must have one leader and two teammates.');
+        }
+    }
+}
+
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     
     // --- 1. CSV UPLOAD HANDLER ---
@@ -34,9 +48,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $stmt = $pdo->prepare($sql);
                 
                 while (($row = fgetcsv($handle)) !== false) {
-                    // Pad row to ensure 16 columns (matches the query above)
-                    // Expected CSV Order: 
-                    // TeamName, Pass, ManualScore, LdName, LdPh, LdEm, LdDept, M1Name, M1Ph, M1Dept, M2Name, M2Ph, M2Dept, M3Name, M3Ph, M3Dept
+                    $row = array_pad($row, 13, null);
+                    validateNewTeamRoster(array_slice($row, 3, 10), array_slice($row, 13));
                     if (!is_string($row[1] ?? null) || $row[1] === '' || strlen($row[1]) > 72 || str_contains($row[1], "\0")) {
                         throw new RuntimeException('Invalid password in CSV.');
                     }
@@ -53,7 +66,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 
             } catch (Exception $e) {
                 $pdo->rollBack();
-                $message = 'Import failed. Check the CSV fields and passwords.';
+                $message = 'Import failed. Check the CSV fields and passwords. Each team needs one leader and two teammates.';
                 $msg_type = "error";
             }
         } else {
@@ -65,6 +78,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     // --- 2. SINGLE TEAM HANDLER ---
     elseif (isset($_POST['team_name'])) {
         try {
+            $roster = [];
+            foreach (['ld_name', 'ld_ph', 'ld_em', 'ld_dept', 'm1_name', 'm1_ph', 'm1_dept', 'm2_name', 'm2_ph', 'm2_dept'] as $field) {
+                $roster[] = $_POST[$field] ?? null;
+            }
+            validateNewTeamRoster($roster, [$_POST['m3_name'] ?? null, $_POST['m3_ph'] ?? null, $_POST['m3_dept'] ?? null]);
             if (!is_string($_POST['psd'] ?? null) || $_POST['psd'] === '' || strlen($_POST['psd']) > 72 || str_contains($_POST['psd'], "\0")) {
                 throw new RuntimeException('Invalid team password.');
             }
@@ -81,16 +99,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $_POST['team_name'], 
                 password_hash($_POST['psd'], PASSWORD_DEFAULT),
                 0, // Default manual score is 0
-                $_POST['ld_name'], $_POST['ld_ph'], $_POST['ld_em'], $_POST['ld_dept'],
-                $_POST['m1_name'], $_POST['m1_ph'], $_POST['m1_dept'],
-                $_POST['m2_name'], $_POST['m2_ph'], $_POST['m2_dept'],
-                $_POST['m3_name'], $_POST['m3_ph'], $_POST['m3_dept']
+                ...$roster,
+                '', '', ''
             ]);
             
             $message = "Team '" . htmlspecialchars($_POST['team_name']) . "' added successfully.";
             $msg_type = "success";
         } catch (Exception $e) {
-            $message = 'Team creation failed. Check the fields and password.';
+            $message = 'Team creation failed. Check the password and complete all details for one leader and two teammates.';
             $msg_type = "error";
         }
     }
@@ -269,7 +285,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     <!--        <option value="IT">IT</option>-->
                     <!--    </select>-->
                     <!--</div>-->
-                    <div><label>Department</label><input type="text" name="ld_dept" placeholder="e.g. BCA"></div>
+                    <div><label>Department</label><input type="text" name="ld_dept" placeholder="e.g. BCA" required></div>
 
                     <div>
                         <label>Phone</label>
@@ -284,31 +300,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             <div class="card">
                 <div class="card-title"><i data-lucide="user-plus"></i> Additional Members</div>
+                <p>Each team has one leader and two teammates.</p>
                 
                 <div style="margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border);">
                     <div style="font-size:0.9rem; color:var(--accent); font-weight:600; margin-bottom:10px;">Member 1</div>
                     <div class="grid-3">
-                        <div><label>Name</label><input type="text" name="m1_name"></div>
-                        <div><label>Department</label><input type="text" name="m1_dept" placeholder="e.g. BCA"></div>
-                        <div><label>Phone</label><input type="tel" name="m1_ph"></div>
+                        <div><label>Name</label><input type="text" name="m1_name" required></div>
+                        <div><label>Department</label><input type="text" name="m1_dept" placeholder="e.g. BCA" required></div>
+                        <div><label>Phone</label><input type="tel" name="m1_ph" required></div>
                     </div>
                 </div>
 
                 <div style="margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border);">
                     <div style="font-size:0.9rem; color:var(--accent); font-weight:600; margin-bottom:10px;">Member 2</div>
                     <div class="grid-3">
-                        <div><label>Name</label><input type="text" name="m2_name"></div>
-                        <div><label>Department</label><input type="text" name="m2_dept" placeholder="e.g. BCA"></div>
-                        <div><label>Phone</label><input type="tel" name="m2_ph"></div>
-                    </div>
-                </div>
-
-                <div>
-                    <div style="font-size:0.9rem; color:var(--accent); font-weight:600; margin-bottom:10px;">Member 3</div>
-                    <div class="grid-3">
-                        <div><label>Name</label><input type="text" name="m3_name"></div>
-                        <div><label>Department</label><input type="text" name="m3_dept" placeholder="e.g. BCA"></div>
-                        <div><label>Phone</label><input type="tel" name="m3_ph"></div>
+                        <div><label>Name</label><input type="text" name="m2_name" required></div>
+                        <div><label>Department</label><input type="text" name="m2_dept" placeholder="e.g. BCA" required></div>
+                        <div><label>Phone</label><input type="tel" name="m2_ph" required></div>
                     </div>
                 </div>
             </div>
@@ -321,12 +329,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <div class="card">
             <div class="card-title"><i data-lucide="upload-cloud"></i> Upload CSV File</div>
             <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:20px; line-height:1.6;">
-                <strong>Required CSV Column Order (16 Columns):</strong><br>
+                <strong>Required CSV Column Order (13 Columns):</strong><br>
                 <code>TeamName, Password, ManualScore, 
                 LeaderName, LdPh, LdEmail, LdDept, 
                 M1Name, M1Ph, M1Dept, 
-                M2Name, M2Ph, M2Dept, 
-                M3Name, M3Ph, M3Dept</code>
+                M2Name, M2Ph, M2Dept</code>
             </p>
 
             <form method="POST" enctype="multipart/form-data">

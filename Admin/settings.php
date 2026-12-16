@@ -55,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($settings['support_email'] !== '' && !filter_var($settings['support_email'], FILTER_VALIDATE_EMAIL)) {
             $fieldErrors['support_email'] = 'Enter a valid support email address.';
         }
-        foreach (['max_teammates' => ['0', '1', '2', '3'], 'leaderboard_refresh' => ['15', '30', '60', '120']] as $key => $options) {
+        foreach (['leaderboard_refresh' => ['15', '30', '60', '120']] as $key => $options) {
             $value = $_POST[$key] ?? null;
             if (!in_array($value, $options, true)) {
                 $fieldErrors[$key] = 'Choose one of the available values.';
@@ -160,15 +160,7 @@ require __DIR__ . '/partials/common.php';
                 <label class="settings-toggle"><input type="checkbox" name="registration_open" value="1"
                     <?= $settings['registration_open'] ? 'checked' : '' ?>> Allow public team registration</label>
                 <p class="settings-hint">Existing teams can still sign in when registration is closed.</p>
-                <div class="settings-grid">
-                    <label for="max_teammates">Maximum additional teammates
-                        <select id="max_teammates" name="max_teammates">
-                            <?php foreach ([0 => 'Leader only', 1 => '1 teammate', 2 => '2 teammates', 3 => '3 teammates'] as $value => $label): ?>
-                                <option value="<?= $value ?>" <?= $settings['max_teammates'] === $value ? 'selected' : '' ?>><?= $label ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </label>
-                </div>
+                <p class="settings-hint">Each team has one leader and two teammates.</p>
                 <div class="settings-grid">
                     <label for="registration_intro">Instructions on the registration form
                         <input id="registration_intro" name="registration_intro" maxlength="240" value="<?= htmlspecialchars($settings['registration_intro']) ?>">

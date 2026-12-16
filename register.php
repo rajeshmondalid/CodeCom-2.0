@@ -9,7 +9,6 @@ header('Cache-Control: no-store');
 $settings = readSiteSettings($pdo);
 $siteName = htmlspecialchars($settings['site_name']);
 $registrationOpen = $settings['registration_open'];
-$maxTeammates = $settings['max_teammates'];
 $success = !empty($_SESSION['team_registered']);
 unset($_SESSION['team_registered']);
 $_SESSION['registration_csrf'] ??= bin2hex(random_bytes(32));
@@ -23,7 +22,7 @@ $fields = [
     'ld_ph' => ['Phone number', 'tel', 10],
     'ld_dept' => ['Department', 'text', 50],
 ];
-for ($number = 1; $number <= 3; $number++) {
+for ($number = 1; $number <= 2; $number++) {
     $fields["m{$number}_name"] = ['Full name', 'text', 100];
     $fields["m{$number}_ph"] = ['Phone number', 'tel', 10];
     $fields["m{$number}_dept"] = ['Department', 'text', 50];
@@ -62,19 +61,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $errorField = 'password';
             }
         }
-        $highestMember = 0;
-        for ($number = 1; $number <= 3 && $error === ''; $number++) {
+        if ($error === '' && array_intersect(['m3_name', 'm3_ph', 'm3_dept'], array_keys($_POST))) {
+            $error = 'Register exactly three participants: one leader and two teammates.';
+        }
+        for ($number = 1; $number <= 2 && $error === ''; $number++) {
             $name = $values["m{$number}_name"];
             $phone = $values["m{$number}_ph"];
             $department = $values["m{$number}_dept"];
-            if ($name === '' && $phone === '' && $department === '') {
-                continue;
-            }
-            $highestMember = $number;
-            if ($number > $maxTeammates) {
-                $error = 'The registration limit has changed. Review the teammates shown and submit again.';
-            } elseif ($name === '' || $department === '' || !preg_match('/\A[0-9]{10}\z/', $phone)) {
-                $error = "Enter all details and a 10-digit phone number for member {$number}, or leave that member blank.";
+            if ($name === '' || $department === '' || !preg_match('/\A[0-9]{10}\z/', $phone)) {
+                $error = "Enter all details and a 10-digit phone number for member {$number}.";
                 $errorField = "m{$number}_name";
             }
         }
@@ -90,12 +85,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 try {
                     $settings = readSiteSettings($pdo);
-                    $maxTeammates = $settings['max_teammates'];
                     $registrationOpen = $settings['registration_open'];
                     if (!$registrationOpen) {
                         http_response_code(403);
-                    } elseif ($highestMember > $maxTeammates) {
-                        $error = 'The registration limit has changed. Review the teammates shown and submit again.';
                     } else {
                         $duplicate = $pdo->prepare('SELECT 1 FROM teams WHERE team_name = ? OR ld_em = ? LIMIT 1');
                         $duplicate->execute([$values['team_name'], $values['ld_em']]);
@@ -111,7 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     VALUES (:team_name, :ld_name, :ld_em, :ld_ph, :ld_dept,
                                             :m1_name, :m1_ph, :m1_dept, :m2_name, :m2_ph, :m2_dept,
                                             :m3_name, :m3_ph, :m3_dept, :psd)');
-                                $insert->execute($values + ['psd' => $password]);
+                                $insert->execute($values + ['m3_name' => '', 'm3_ph' => '', 'm3_dept' => '', 'psd' => $password]);
                                 $check = $pdo->prepare('SELECT psd FROM teams WHERE id = ?');
                                 $check->execute([$pdo->lastInsertId()]);
                                 if ($check->fetchColumn() !== $password) {
@@ -233,24 +225,21 @@ function registrationField(string $key, array $fields, array $values, string $er
                     </small>
                 </div>
             </section>
-            <?php if ($maxTeammates > 0): ?>
             <section class="form-section" aria-labelledby="roster-heading">
                 <h2 id="roster-heading">Teammates</h2>
-                <p class="form-note">Optional. Add up to <?= $maxTeammates ?> <?= $maxTeammates === 1 ? 'teammate' : 'teammates' ?> and complete all fields for each person.</p>
-                <?php for ($number = 1; $number <= $maxTeammates; $number++): ?>
+                <p class="form-note">Each team must have three participants, including one leader and two teammates.</p>
+                <?php for ($number = 1; $number <= 2; $number++): ?>
                     <?php $prefix = "m{$number}_"; ?>
-                    <details <?= $values[$prefix . 'name'] !== '' || $values[$prefix . 'ph'] !== ''
-                        || $values[$prefix . 'dept'] !== '' || str_starts_with($errorField, $prefix) ? 'open' : '' ?>>
+                    <details open>
                         <summary>Teammate <?= $number ?></summary>
                         <fieldset class="field-grid" aria-label="Teammate <?= $number ?>">
                             <?php foreach (['name', 'ph', 'dept'] as $field) {
-                                registrationField($prefix . $field, $fields, $values, $errorField, $error);
+                                registrationField($prefix . $field, $fields, $values, $errorField, $error, true);
                             } ?>
                         </fieldset>
                     </details>
                 <?php endfor; ?>
             </section>
-            <?php endif; ?>
             <div class="registration-actions">
                 <button type="submit">Register team</button>
                 <a href="login.php">Already registered? Sign in</a>
