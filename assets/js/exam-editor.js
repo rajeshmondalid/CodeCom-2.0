@@ -182,10 +182,12 @@ window.addEventListener("pagehide", () => {
   leavingQuestion = true;
   clearTimeout(focusCheck);
 });
+let printScreenLogged = false;
 document.addEventListener("keydown", event => {
   if (!examReady || event.repeat) return;
   const key = event.key.toLowerCase();
   if (key === "printscreen" || (event.metaKey && event.shiftKey && key === "s")) {
+    if (key === "printscreen") printScreenLogged = true;
     if (event.cancelable) event.preventDefault();
     reportExamEvent("screenshot-shortcut");
     document.querySelector("#warning").textContent = "A screenshot shortcut signal was logged.";
@@ -195,7 +197,9 @@ document.addEventListener("keydown", event => {
   }
 }, true);
 document.addEventListener("keyup", event => {
-  if (examReady && event.key === "PrintScreen") reportExamEvent("screenshot-shortcut");
+  if (event.key !== "PrintScreen") return;
+  if (examReady && !printScreenLogged) reportExamEvent("screenshot-shortcut");
+  printScreenLogged = false;
 }, true);
 window.addEventListener("pageshow", () => {
   leavingQuestion = false;
@@ -436,6 +440,7 @@ async function requestJudge(action) {
     alert("No code runtime is available. Refresh once the judge is ready.");
     return;
   }
+  const previewInput = action === "run" ? customInput.value : "";
   clearOutput();
   gotoOutputTab();
   setCompilerLoadingState(true);
@@ -448,7 +453,7 @@ async function requestJudge(action) {
         question_id: questionId,
         language: selectedLanguage,
         code: editor.getValue(),
-        stdin: action === "run" ? customInput.value : "",
+        stdin: previewInput,
       }),
     });
     const data = await response.json();
@@ -469,7 +474,9 @@ async function requestJudge(action) {
       };
       const messages = [feedback[data.verdict] ?? "Some hidden tests did not pass. Edit your code and try again."];
       if (action === "run") {
-        outputTextEl.textContent = data.output || (data.error ? "" : "Preview produced no output.");
+        if (typeof data.output === "string") {
+          outputTextEl.textContent = `Preview input:\n${previewInput || "(empty)"}\n\nPreview output:\n${data.output || "(empty)"}\n\nHidden-test result:`;
+        }
         if (data.error) messages.push(data.error);
         if (data.sample?.matches) {
           successTextEl.textContent = "The public sample passed. The hidden verdict is shown above.";

@@ -1,8 +1,8 @@
-@import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
 body {
   margin: 0;
-  font-family: "Poppins";
-  background-color: #e3e3e3;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  background-color: #f6f8fb;
+  color: #172033;
 }
 .container {
   display: flex;
@@ -10,7 +10,8 @@ body {
   width: 100%;
 }
 .left-panel {
-  padding-inline: 1em;
+  padding-inline: 1.25rem;
+  background: #ffffff;
 }
 .left-panel,
 .right-panel {
@@ -21,7 +22,7 @@ body {
   width: 35%;
 }
 .right-panel {
-  background-color: #222222;
+  background-color: #111827;
   width: 65%;
   display: flex;
   flex-direction: column;
@@ -46,14 +47,15 @@ body {
   display: flex;
   gap: 4px;
   padding: 4px;
-  background-color: black;
+  background-color: #0f172a;
   justify-content: center;
 }
 .controls-bar .gap {
   width: 100%;
 }
 .btn {
-  border: none;
+  border: 1px solid #334155;
+  border-radius: .5rem;
   padding-inline: 1em;
   font-weight: bold;
   text-wrap: nowrap;
@@ -65,10 +67,12 @@ body {
   filter: brightness(1.1);
 }
 .btn.runcode {
-  background-color: skyblue;
+  background-color: #dbeafe;
+  color: #1e3a8a;
 }
 .btn.submitcode {
-  background-color: greenyellow;
+  background-color: #2563eb;
+  color: white;
 }
 .btn-tab {
   border: none;
@@ -102,7 +106,7 @@ body {
 .sidebar {
   width: 6em;
   height: 100dvh;
-  background: black;
+  background: #0f172a;
   display: flex;
   flex-direction: column;
 }
@@ -114,7 +118,7 @@ body {
   align-items: center;
   justify-content: center;
   text-align: center;
-  background-color: rgb(97, 97, 97);
+  background-color: #1e293b;
   color: white;
 }
 
@@ -227,7 +231,8 @@ body {
   justify-content: space-between;
   align-items: center;
   padding: 0 1em;
-  background-color: whitesmoke;
+  background-color: #ffffff;
+  border-bottom: 1px solid #dfe5ec;
 }
 
 .team-name {
@@ -245,8 +250,9 @@ body {
 
 .container-parent {
   padding: 2px 0.5em;
-  background-color: whitesmoke;
-  border-radius: 1em;
+  background-color: #ffffff;
+  border: 1px solid #dfe5ec;
+  border-radius: .75rem;
 }
 
 .container-title {

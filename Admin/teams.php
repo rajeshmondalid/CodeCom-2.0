@@ -1,8 +1,11 @@
 <?php
-session_start();
-if (empty($_SESSION['admin_email'])) {
-    header('Location: login.php');
-    exit;
+$volunteerView = isset($volunteer, $feature);
+if (!$volunteerView) {
+    session_start();
+    if (empty($_SESSION['admin_email'])) {
+        header('Location: login.php');
+        exit;
+    }
 }
 require_once __DIR__ . '/config.php';
 require dirname(__DIR__) . '/app/Exam/monitor.php';
@@ -12,7 +15,7 @@ $csrf = $_SESSION['team_delete_csrf'] ??= bin2hex(random_bytes(32));
 $feedback = $_SESSION['team_delete_feedback'] ?? null;
 unset($_SESSION['team_delete_feedback']);
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if (!$volunteerView && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $token = $_POST['csrf'] ?? null;
     if (!is_string($token) || !hash_equals($csrf, $token)) {
         http_response_code(403);
@@ -46,25 +49,26 @@ $teamCount = count($teams);
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" type="image/webp" href="../images/codecom-logo.webp">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Registered Teams // Admin</title>
-    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=<?= substr(hash_file('sha256', dirname(__DIR__, 1) . '/assets/css/theme.css'), 0, 12) ?>">
     <script src="../assets/js/admin-teams.js" defer></script>
 </head>
 <body class="teams-page">
-    <?php require __DIR__ . '/partials/sidebar.php'; ?>
+    <?php if ($volunteerView): ?>
+        <?php require dirname(__DIR__) . '/Volunteer/partials/navigation.php'; ?>
+    <?php else: ?>
+        <?php require __DIR__ . '/partials/sidebar.php'; ?>
+    <?php endif; ?>
 <main class="teams-directory">
-    <nav class="teams-navigation" aria-label="Admin navigation">
-        <a href="index.php">&larr; Admin dashboard</a>
-        <a href="exam_activity.php">Activities &amp; attempts &rarr;</a>
-    </nav>
     <header class="teams-heading">
         <div>
             <h1>Registered teams</h1>
             <p><?= $teamCount ?> <?= $teamCount === 1 ? 'team' : 'teams' ?> in the directory</p>
         </div>
-        <a href="add_team.php" class="teams-button teams-primary">+ Add team</a>
+        <?php if (!$volunteerView): ?><a href="add_team.php" class="teams-button teams-primary">+ Add team</a><?php endif; ?>
     </header>
 
     <?php if ($feedback): ?>
@@ -128,7 +132,7 @@ $teamCount = count($teams);
                     <?php else: ?>
                         <p class="team-roster team-solo">Leader only</p>
                     <?php endif; ?>
-                    <footer class="team-actions">
+                    <?php if (!$volunteerView): ?><footer class="team-actions">
                         <a href="exam_activity.php?team=<?= $id ?>" class="teams-button team-activity-link">Activity</a>
                         <a href="edit_team.php?id=<?= $id ?>" class="teams-button">Edit</a>
                         <details class="team-more">
@@ -138,7 +142,10 @@ $teamCount = count($teams);
                                 <button type="button" class="team-delete-trigger">Delete team</button>
                             </div>
                         </details>
-                    </footer>
+                    </footer><?php endif; ?>
+                    <?php if ($volunteerView): ?>
+                        <footer class="team-actions"><?php $recordId = $id; require dirname(__DIR__) . '/Volunteer/partials/record-actions.php'; ?></footer>
+                    <?php endif; ?>
                 </article>
             <?php endforeach; ?>
         </div>
@@ -146,7 +153,7 @@ $teamCount = count($teams);
             <p>No teams match your search.</p>
             <button type="button" id="team-clear-search" class="teams-button">Clear search</button>
         </div>
-        <dialog id="team-delete-dialog" class="teams-dialog" role="alertdialog" aria-labelledby="team-delete-title"
+        <?php if (!$volunteerView): ?><dialog id="team-delete-dialog" class="teams-dialog" role="alertdialog" aria-labelledby="team-delete-title"
             aria-describedby="team-delete-description">
             <h2 id="team-delete-title">Delete team?</h2>
             <p id="team-delete-description">This permanently deletes <strong id="team-delete-name"></strong>.</p>
@@ -158,7 +165,7 @@ $teamCount = count($teams);
                     <button type="submit" class="teams-button teams-danger">Delete team</button>
                 </form>
             </div>
-        </dialog>
+        </dialog><?php endif; ?>
     <?php endif; ?>
 </main>
 </body>

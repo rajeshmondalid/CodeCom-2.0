@@ -1,5 +1,6 @@
 <?php
 session_start();
+require __DIR__ . '/../app/Admin/form_token.php';
 if (!isset($_SESSION['admin_email'])) {
     header('Location: login.php');
     exit;
@@ -26,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header("Location: exams.php?msg=created");
             exit;
         } catch (PDOException $e) {
-            $message = "Database Error: " . $e->getMessage();
+            $message = 'The database operation could not be completed.';
             $msg_type = "error";
         }
     } else {
@@ -38,6 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" type="image/webp" href="../images/codecom-logo.webp">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add New Exam // Admin</title>
@@ -82,7 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             align-items: center;
             margin-bottom: 20px;
         }
-        .header h1 { margin: 0; font-size: 1.5rem; color: #fff; }
+        .header h1 { margin: 0; font-size: 1.5rem; color: var(--theme-text); }
         
         .back-link {
             color: var(--text-muted);
@@ -131,7 +133,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             width: 100%;
             background: var(--input-bg);
             border: 1px solid var(--border);
-            color: #fff;
+            color: var(--theme-text);
             padding: 12px;
             border-radius: 6px;
             font-size: 0.95rem;
@@ -164,7 +166,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             position: relative;
             width: 40px;
             height: 22px;
-            background: #30363d;
+            background: var(--theme-line);
             border-radius: 20px;
             transition: 0.3s;
         }
@@ -201,11 +203,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             gap: 8px;
             transition: background 0.2s;
         }
-        .submit-btn:hover { background: #2ea043; }
+        .submit-btn:hover { background: var(--theme-button-hover); }
 
         @media (max-width: 500px) { .row { grid-template-columns: 1fr; } }
     </style>
-    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=<?= substr(hash_file('sha256', dirname(__DIR__, 1) . '/assets/css/theme.css'), 0, 12) ?>">
 </head>
 <body>
     <?php require __DIR__ . '/partials/sidebar.php'; ?>
@@ -228,6 +230,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <div class="card">
             <form method="POST">
+                <input type="hidden" name="admin_token" value="<?= $_SESSION['admin_form_token'] ?>">
                 
                 <div class="form-group">
                     <label>Exam Title</label>

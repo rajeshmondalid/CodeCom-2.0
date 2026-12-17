@@ -21,6 +21,27 @@ if (!$teams) {
 }
 
 $team_id = $teams['id'];
+$showCertificate = false;
+if ($siteSettings['show_certificate_shortcut']) {
+    $attendance = $pdo->prepare('SELECT EXISTS(SELECT 1 FROM submissions WHERE team_id = ?)');
+    $attendance->execute([$team_id]);
+    $showCertificate = (bool) $attendance->fetchColumn();
+    foreach (['exam_attempts', 'exam_monitor_history'] as $table) {
+        if ($showCertificate) {
+            break;
+        }
+        try {
+            $attendance = $pdo->prepare("SELECT EXISTS(SELECT 1 FROM {$table} WHERE team_id = ?)");
+            $attendance->execute([$team_id]);
+            $showCertificate = (bool) $attendance->fetchColumn();
+        } catch (PDOException $error) {
+            // Older deployments may lack an attendance table.
+            if ((int) ($error->errorInfo[1] ?? 0) !== 1146) {
+                throw $error;
+            }
+        }
+    }
+}
 $rosterSize = 1;
 foreach (['m1_name', 'm2_name', 'm3_name'] as $memberName) {
     if (trim((string) ($teams[$memberName] ?? '')) !== '') {
@@ -54,6 +75,7 @@ $active_notice = $noticeStmt->fetch(PDO::FETCH_ASSOC);
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" type="image/webp" href="images/codecom-logo.webp">
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Dashboard // <?= $siteName ?></title>
@@ -70,16 +92,16 @@ $active_notice = $noticeStmt->fetch(PDO::FETCH_ASSOC);
     window.clarity("identify", ...<?= json_encode([(string) $teams['id'], (string) $teams['id'], $teams['team_name'], $teams['ld_em']], JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE) ?>);
     </script>
 
-    <link rel="stylesheet" href="assets/css/theme.css">
-    <link rel="stylesheet" href="assets/css/participant-dashboard.css">
+    <link rel="stylesheet" href="assets/css/theme.css?v=<?= substr(hash_file('sha256', __DIR__ . '/assets/css/theme.css'), 0, 12) ?>">
+    <link rel="stylesheet" href="assets/css/participant-dashboard.css?v=<?= substr(hash_file('sha256', __DIR__ . '/assets/css/participant-dashboard.css'), 0, 12) ?>">
 </head>
 <body class="participant-dashboard">
 
 
 <nav class="dashboard-nav" aria-label="Participant navigation">
     <a class="dashboard-brand" href="index.php" aria-current="page">
-        <span class="dashboard-brand-mark" aria-hidden="true">&lt;/&gt;</span>
-        <span>
+        <img src="images/codecom-logo.webp" alt="" width="494" height="170">
+        <span class="dashboard-brand-text">
             <strong><?= $siteName ?></strong>
             <?php if ($siteSettings['site_subtitle'] !== ''): ?>
                 <small><?= htmlspecialchars($siteSettings['site_subtitle']) ?></small>
@@ -93,21 +115,21 @@ $active_notice = $noticeStmt->fetch(PDO::FETCH_ASSOC);
 </nav>
 
 <main class="dashboard-content">
-    <header class="dashboard-hero">
+    <header class="dashboard-hero" aria-labelledby="dashboard-team-name">
         <div class="dashboard-heading">
             <p class="dashboard-hero-label">Team dashboard</p>
-            <h1><?= htmlspecialchars($teams['team_name']) ?></h1>
+            <h1 id="dashboard-team-name"><?= htmlspecialchars($teams['team_name']) ?></h1>
             <p class="dashboard-team-id">Team #SKF<?= str_pad((string) (int) $teams['id'], 3, '0', STR_PAD_LEFT) ?></p>
-            <?php if ($exams || $siteSettings['leaderboard_enabled'] || $siteSettings['show_certificate_shortcut']): ?>
+            <?php if ($exams || $siteSettings['leaderboard_enabled'] || $showCertificate): ?>
                 <nav class="dashboard-hero-actions" aria-label="Dashboard shortcuts">
                     <?php if ($exams): ?><a class="site-button dashboard-hero-link" href="#exam-heading">View exams <span aria-hidden="true">&darr;</span></a><?php endif; ?>
                     <?php if ($siteSettings['leaderboard_enabled']): ?><a class="site-button dashboard-resource-link" href="rankings.php">Leaderboard</a><?php endif; ?>
-                    <?php if ($siteSettings['show_certificate_shortcut']): ?><a class="site-button dashboard-resource-link" href="get_certificate.php">Certificates</a><?php endif; ?>
+                    <?php if ($showCertificate): ?><a class="site-button dashboard-resource-link" href="get_certificate.php">Certificates</a><?php endif; ?>
                 </nav>
             <?php endif; ?>
         </div>
-        <div class="dashboard-hero-art">
-            <img src="images/dashboard-terminal.webp" alt="" width="1200" height="800" fetchpriority="high">
+        <div class="dashboard-hero-art" aria-hidden="true">
+            <img src="images/participant-hero.webp?v=<?= substr(hash_file('sha256', __DIR__ . '/images/participant-hero.webp'), 0, 12) ?>" alt="" width="1200" height="800" fetchpriority="high">
         </div>
     </header>
 
@@ -118,7 +140,9 @@ $active_notice = $noticeStmt->fetch(PDO::FETCH_ASSOC);
     <div class="dashboard-notice notice-<?= $noticeTone ?>" aria-labelledby="dashboard-notice-title">
         <h2 id="dashboard-notice-title"><?= htmlspecialchars($active_notice['title']) ?></h2>
         <p><?= nl2br(htmlspecialchars($active_notice['message'])) ?></p>
-        <?php if (!empty($active_notice['link_text']) && !empty($active_notice['link_url'])): ?>
+        <?php if (!empty($active_notice['link_text']) && !empty($active_notice['link_url'])
+            && !preg_match('/[\x00-\x20\x7f\\\\]/', $active_notice['link_url'])
+            && in_array(strtolower((string) parse_url($active_notice['link_url'], PHP_URL_SCHEME)), ['', 'https', 'http'], true)): ?>
             <a href="<?= htmlspecialchars($active_notice['link_url']) ?>"><?= htmlspecialchars($active_notice['link_text']) ?></a>
         <?php endif; ?>
     </div>
@@ -196,9 +220,9 @@ $active_notice = $noticeStmt->fetch(PDO::FETCH_ASSOC);
             </section>
             <section class="dashboard-section dashboard-support">
                 <h2>Help desk</h2>
-                <?php if ($siteSettings['support_whatsapp'] !== '' || $siteSettings['support_email'] !== ''): ?>
+                <!-- <?php if ($siteSettings['support_whatsapp'] !== '' || $siteSettings['support_email'] !== ''): ?>
                     <div><?php require __DIR__ . '/app/Site/support_links.php'; ?></div>
-                <?php endif; ?>
+                <?php endif; ?> -->
                 <div><button type="button" class="site-button" data-open-help>Report a problem</button></div>
             </section>
         </aside>

@@ -19,7 +19,8 @@ async function refreshStandings() {
   refreshingStandings = true;
   refreshStandingsButton.disabled = true;
   try {
-    const response = await fetch("rankings.php?fragment=1", { cache: "no-store" });
+    const exam = document.querySelector("#standings-data").dataset.exam;
+    const response = await fetch(`rankings.php?fragment=1&exam=${encodeURIComponent(exam)}`, { cache: "no-store" });
     if (response.status === 401) {
       document.querySelector("#standings-data").replaceChildren();
       standingsStatus.textContent = "Your session ended. Sign in to refresh the standings.";

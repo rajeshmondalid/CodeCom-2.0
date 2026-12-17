@@ -55,7 +55,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($settings['support_email'] !== '' && !filter_var($settings['support_email'], FILTER_VALIDATE_EMAIL)) {
             $fieldErrors['support_email'] = 'Enter a valid support email address.';
         }
-        foreach (['max_teammates' => ['0', '1', '2', '3'], 'leaderboard_refresh' => ['15', '30', '60', '120']] as $key => $options) {
+        $deadline = $_POST['volunteer_registration_deadline'] ?? '';
+        if (!is_string($deadline) || ($deadline !== '' && volunteerRegistrationDeadline($deadline) === null)) {
+            $fieldErrors['volunteer_registration_deadline'] = 'Enter a valid deadline in India Standard Time.';
+        } else {
+            $settings['volunteer_registration_deadline'] = $deadline;
+        }
+        $collegeText = $_POST['volunteer_registration_colleges'] ?? '';
+        if (!is_string($collegeText) || strlen($collegeText) > 10000) {
+            $fieldErrors['volunteer_registration_colleges'] = 'Enter a college list of at most 10,000 bytes.';
+        } else {
+            $colleges = array_values(array_unique(array_filter(array_map('trim', preg_split('/\R/', $collegeText)), 'strlen')));
+            $settings['volunteer_registration_colleges'] = $colleges;
+            foreach ($colleges as $college) {
+                if (!preg_match('/\A[^\p{Cc}]{1,160}\z/u', $college)) {
+                    $fieldErrors['volunteer_registration_colleges'] = 'Use at most 160 characters per college name.';
+                    break;
+                }
+            }
+        }
+        foreach (['leaderboard_refresh' => ['15', '30', '60', '120']] as $key => $options) {
             $value = $_POST[$key] ?? null;
             if (!in_array($value, $options, true)) {
                 $fieldErrors[$key] = 'Choose one of the available values.';
@@ -117,7 +136,7 @@ require __DIR__ . '/partials/common.php';
         <?php if ($settings !== null): ?>
             <a href="#portal">Portal</a><a href="#registration">Registration</a><a href="#volunteers">Volunteers</a><a href="#leaderboard">Leaderboard</a>
         <?php endif; ?>
-        <a href="#compiler">Code judge</a><a href="#management">Management</a>
+        <a href="about_settings.php">About page</a><a href="#compiler">Code judge</a><a href="#management">Management</a>
     </nav>
     <?php if ($message !== ''): ?><p class="settings-feedback" role="status"><?= htmlspecialchars($message) ?></p><?php endif; ?>
     <?php if ($error !== ''): ?><p class="settings-feedback settings-error" role="alert"><?= htmlspecialchars($error) ?></p><?php endif; ?>
@@ -160,15 +179,7 @@ require __DIR__ . '/partials/common.php';
                 <label class="settings-toggle"><input type="checkbox" name="registration_open" value="1"
                     <?= $settings['registration_open'] ? 'checked' : '' ?>> Allow public team registration</label>
                 <p class="settings-hint">Existing teams can still sign in when registration is closed.</p>
-                <div class="settings-grid">
-                    <label for="max_teammates">Maximum additional teammates
-                        <select id="max_teammates" name="max_teammates">
-                            <?php foreach ([0 => 'Leader only', 1 => '1 teammate', 2 => '2 teammates', 3 => '3 teammates'] as $value => $label): ?>
-                                <option value="<?= $value ?>" <?= $settings['max_teammates'] === $value ? 'selected' : '' ?>><?= $label ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </label>
-                </div>
+                <p class="settings-hint">Public registration allows one leader and up to two teammates.</p>
                 <div class="settings-grid">
                     <label for="registration_intro">Instructions on the registration form
                         <input id="registration_intro" name="registration_intro" maxlength="240" value="<?= htmlspecialchars($settings['registration_intro']) ?>">
@@ -184,7 +195,18 @@ require __DIR__ . '/partials/common.php';
                 <h2>Volunteer registration</h2>
                 <label class="settings-toggle"><input type="checkbox" name="volunteer_registration_open" value="1"
                     <?= $settings['volunteer_registration_open'] ? 'checked' : '' ?>> Accept volunteer applications</label>
-                <p class="settings-hint">Turn this off to stop new applications. Applications also close automatically at 10:00 AM IST on 16 December 2026. Existing applications will be kept.</p>
+                <p class="settings-hint">Turn this off to stop new applications. A deadline closes the form automatically.</p>
+                <div class="settings-grid">
+                    <label for="volunteer_registration_deadline">Application deadline (IST, optional)
+                        <input type="datetime-local" id="volunteer_registration_deadline" name="volunteer_registration_deadline"
+                            value="<?= htmlspecialchars($settings['volunteer_registration_deadline']) ?>">
+                    </label>
+                    <label for="volunteer_registration_colleges">Allowed colleges (one per line)
+                        <textarea id="volunteer_registration_colleges" name="volunteer_registration_colleges" rows="3"
+                            maxlength="10000"><?= htmlspecialchars(implode("\n", $settings['volunteer_registration_colleges'])) ?></textarea>
+                        <small>Leave blank to let applicants enter their college.</small>
+                    </label>
+                </div>
                 <p class="settings-links"><a href="volunteers.php">Review volunteer applications</a><a href="../volunteer-register.php">View public form</a></p>
             </article>
 
@@ -202,7 +224,7 @@ require __DIR__ . '/partials/common.php';
                     </label>
                 </div>
                 <label class="settings-toggle"><input type="checkbox" name="show_leaderboard_signals" value="1"
-                    <?= $settings['show_leaderboard_signals'] ? 'checked' : '' ?>> Show browser signal counts under team names</label>
+                    <?= $settings['show_leaderboard_signals'] ? 'checked' : '' ?>> Show each team its own screenshot signal count</label>
                 <label class="settings-toggle"><input type="checkbox" name="show_question_verdicts" value="1"
                     <?= $settings['show_question_verdicts'] ? 'checked' : '' ?>> Show attempted question titles and verdicts</label>
                 <p class="settings-hint">Admins can still review activity and submissions from the admin panel.</p>

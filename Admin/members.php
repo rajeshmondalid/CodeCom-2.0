@@ -2,6 +2,7 @@
 session_start();
 if (!isset($_SESSION['admin_email'])) {
   header('Location: login.php');
+    exit;
 }
 include 'config.php';
 
@@ -11,15 +12,10 @@ $members = $stmt->fetchAll();
 $title = "Members";
 include __DIR__ . '/partials/common.php';
 ?>
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Members</title>
-    <link rel="stylesheet" href="../assets/css/theme.css">
-</head>
 <body>
     <?php require __DIR__ . '/partials/sidebar.php'; ?>
     <h1>Members</h1>
+    <div class="portal-table-wrap" tabindex="0" role="region" aria-label="Members table">
     <table border="1">
         <tr>
             <th>ID</th>
@@ -32,10 +28,10 @@ include __DIR__ . '/partials/common.php';
         <?php foreach ($members as $member): ?>
         <tr>
             <td><?= $member['id'] ?></td>
-            <td><?= $member['name'] ?></td>
+            <td><?= htmlspecialchars($member['name']) ?></td>
             <td><?= $member['leader'] ? 'Yes' : 'No' ?></td>
-            <td><?= $member['phone'] ?></td>
-            <td><?= $member['email'] ?></td>
+            <td><?= htmlspecialchars((string) $member['phone']) ?></td>
+            <td><?= htmlspecialchars((string) $member['email']) ?></td>
             <td>
                 <a href="edit_member.php?id=<?= $member['id'] ?>">Edit</a>
                 <a href="delete.php?type=member&id=<?= $member['id'] ?>">Delete</a>
@@ -43,6 +39,7 @@ include __DIR__ . '/partials/common.php';
         </tr>
         <?php endforeach; ?>
     </table>
+    </div>
     <a href="edit_member.php">Add New Member</a>
 </body>
 </html>

@@ -13,6 +13,7 @@ function respond(int $status, array $data): void
 require __DIR__ . '/app/Exam/access.php';
 require __DIR__ . '/app/Exam/monitor.php';
 require __DIR__ . '/app/Exam/judge.php';
+require __DIR__ . '/app/Site/rate_limit.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     respond(405, ['message' => 'Use POST.']);
@@ -87,12 +88,18 @@ try {
     if (!$cases) {
         respond(503, ['message' => 'No hidden tests are configured for this question.']);
     }
+    $wait = reserveRequest($pdo, 'judge-team:' . (int) $team, 5, 60);
+    if ($wait) {
+        header('Retry-After: ' . $wait);
+        respond(429, ['message' => "Your team has used its five executions for this minute. Try again in $wait seconds."]);
+    }
     set_time_limit(105);
     $verdict = judgeSubmission($language, $code, $cases);
     $passed = $verdict === 'accepted';
     $pdo->beginTransaction();
+    $examOpen = lockExamScoringWindow($pdo, $exam);
     lockExamAttempt($pdo, $exam, $team);
-    if (!activeExamDeadline($pdo)) {
+    if (!$examOpen || !activeExamDeadline($pdo)) {
         $pdo->rollBack();
         respond(403, ['message' => 'The exam closed before grading finished.']);
     }
@@ -106,11 +113,12 @@ try {
         $save = $pdo->prepare('UPDATE submissions SET code = ?, language = ?, pass = ? WHERE id = ?');
         $save->execute([$code, $language, (int) $passed, $previous['id']]);
     }
-    if ($passed && empty($previous['pass']) && $secondsAtSubmission !== false) {
-        $finish = $pdo->prepare('UPDATE exam_problem_active_time
-            SET solved_at = NOW(), active_seconds = ?
-            WHERE exam_id = ? AND team_id = ? AND question_id = ? AND solved_at IS NULL');
-        $finish->execute([(int) $secondsAtSubmission, $exam, $team, $question]);
+    if ($passed && empty($previous['pass'])) {
+        $finish = $pdo->prepare('INSERT INTO exam_problem_active_time
+            (exam_id, team_id, question_id, active_seconds, solved_at) VALUES (?, ?, ?, ?, NOW())
+            ON DUPLICATE KEY UPDATE active_seconds = IF(solved_at IS NULL, ?, active_seconds),
+                solved_at = COALESCE(solved_at, NOW())');
+        $finish->execute([$exam, $team, $question, (int) $secondsAtSubmission, (int) $secondsAtSubmission]);
     }
     $pdo->commit();
 

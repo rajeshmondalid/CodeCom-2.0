@@ -1,14 +1,18 @@
 <?php
-session_start();
-if (!isset($_SESSION['admin_email'])) {
-    header('Location: login.php');
-    exit;
+$volunteerView = isset($volunteer, $feature);
+if (!$volunteerView) {
+    session_start();
+    require __DIR__ . '/../app/Admin/form_token.php';
+    if (!isset($_SESSION['admin_email'])) {
+        header('Location: login.php');
+        exit;
+    }
 }
-include 'config.php';
+require_once __DIR__ . '/config.php';
 
 // 1. Handle Delete Request
 $msg = "";
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
+if (!$volunteerView && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
     $delete_id = intval($_POST['delete_id']);
     try {
         // Delete related questions first (optional, depends on your FK constraints)
@@ -18,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
         $stmt->execute([$delete_id]);
         $msg = "Exam deleted successfully.";
     } catch (PDOException $e) {
-        $msg = "Error: " . $e->getMessage();
+        $msg = 'The database operation could not be completed.';
     }
 }
 
@@ -29,6 +33,7 @@ $exams = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" type="image/webp" href="../images/codecom-logo.webp">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Exams // Admin</title>
@@ -64,7 +69,7 @@ $exams = $stmt->fetchAll(PDO::FETCH_ASSOC);
             justify-content: space-between;
             align-items: center;
         }
-        .header h1 { margin: 0; color: #fff; font-size: 1.8rem; }
+        .header h1 { margin: 0; color: var(--theme-text); font-size: 1.8rem; }
 
         .add-btn {
             background: var(--primary);
@@ -78,7 +83,7 @@ $exams = $stmt->fetchAll(PDO::FETCH_ASSOC);
             gap: 8px;
             transition: 0.2s;
         }
-        .add-btn:hover { background: #2ea043; }
+        .add-btn:hover { background: var(--theme-button-hover); }
 
         /* Search */
         .search-container {
@@ -91,7 +96,7 @@ $exams = $stmt->fetchAll(PDO::FETCH_ASSOC);
             background: var(--card-bg);
             border: 1px solid var(--border);
             padding: 12px 12px 12px 40px;
-            color: white;
+            color: var(--theme-text);
             border-radius: 8px;
             font-size: 1rem;
         }
@@ -133,12 +138,12 @@ $exams = $stmt->fetchAll(PDO::FETCH_ASSOC);
             margin-bottom: 15px;
         }
 
-        .exam-title { font-size: 1.1rem; font-weight: 700; color: #fff; margin: 0; }
+        .exam-title { font-size: 1.1rem; font-weight: 700; color: var(--theme-text); margin: 0; }
         
         .id-badge {
             font-family: monospace;
             font-size: 0.8rem;
-            background: rgba(88, 166, 255, 0.1);
+            background: rgb(70 135 62 / 0.1);
             color: var(--accent);
             padding: 2px 6px;
             border-radius: 4px;
@@ -152,8 +157,8 @@ $exams = $stmt->fetchAll(PDO::FETCH_ASSOC);
             text-transform: uppercase;
             display: inline-block;
         }
-        .active { background: rgba(35, 134, 54, 0.2); color: #3fb950; border: 1px solid rgba(35, 134, 54, 0.4); }
-        .inactive { background: rgba(139, 148, 158, 0.2); color: #8b949e; border: 1px solid rgba(139, 148, 158, 0.4); }
+        .active { background: rgba(35, 134, 54, 0.2); color: #22632c; border: 1px solid rgba(35, 134, 54, 0.4); }
+        .inactive { background: rgba(139, 148, 158, 0.2); color: var(--theme-muted); border: 1px solid rgba(139, 148, 158, 0.4); }
 
         .info-row {
             display: flex;
@@ -184,8 +189,8 @@ $exams = $stmt->fetchAll(PDO::FETCH_ASSOC);
             border-radius: 6px;
             transition: 0.2s;
         }
-        .edit-link { color: var(--text); background: #21262d; border: 1px solid var(--border); }
-        .edit-link:hover { background: #30363d; border-color: var(--text-muted); }
+        .edit-link { color: var(--text); background: var(--theme-raised); border: 1px solid var(--border); }
+        .edit-link:hover { background: var(--theme-line); border-color: var(--text-muted); }
         
         .delete-btn {
             background: transparent;
@@ -206,21 +211,25 @@ $exams = $stmt->fetchAll(PDO::FETCH_ASSOC);
             margin: 0 auto 20px auto;
             padding: 10px 15px;
             border-radius: 6px;
-            background: rgba(88, 166, 255, 0.1);
+            background: rgb(70 135 62 / 0.1);
             color: var(--accent);
-            border: 1px solid rgba(88, 166, 255, 0.3);
+            border: 1px solid rgb(70 135 62 / 0.3);
         }
     </style>
-    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=<?= substr(hash_file('sha256', dirname(__DIR__, 1) . '/assets/css/theme.css'), 0, 12) ?>">
 </head>
 <body>
-    <?php require __DIR__ . '/partials/sidebar.php'; ?>
+    <?php if ($volunteerView): ?>
+        <?php require dirname(__DIR__) . '/Volunteer/partials/navigation.php'; ?>
+    <?php else: ?>
+        <?php require __DIR__ . '/partials/sidebar.php'; ?>
+    <?php endif; ?>
 
     <div class="header">
         <h1>Exams</h1>
-        <a href="add_exam.php" class="add-btn">
+        <?php if (!$volunteerView): ?><a href="add_exam.php" class="add-btn">
             <i data-lucide="plus-circle"></i> Add New Exam
-        </a>
+        </a><?php endif; ?>
     </div>
 
     <?php if ($msg): ?>
@@ -255,20 +264,23 @@ $exams = $stmt->fetchAll(PDO::FETCH_ASSOC);
             </div>
             <div class="info-row">
                 <i data-lucide="award" width="16"></i> 
-                Total Marks: <strong style="color:#fff"><?= htmlspecialchars($exam['total_marks']) ?></strong>
+                Total Marks: <strong style="color:var(--theme-text)"><?= htmlspecialchars($exam['total_marks']) ?></strong>
             </div>
 
             <div class="actions">
-                <a href="edit_exam.php?id=<?= $exam['id'] ?>" class="action-link edit-link">
+                <?php if ($volunteerView): ?>
+                    <?php $recordId = (int) $exam['id']; require dirname(__DIR__) . '/Volunteer/partials/record-actions.php'; ?>
+                <?php else: ?><a href="edit_exam.php?id=<?= $exam['id'] ?>" class="action-link edit-link">
                     <i data-lucide="edit-2" width="14"></i> Edit
                 </a>
                 
                 <form method="POST" onsubmit="return confirm('Are you sure you want to delete this exam?');" style="margin:0;">
+                    <input type="hidden" name="admin_token" value="<?= $_SESSION['admin_form_token'] ?>">
                     <input type="hidden" name="delete_id" value="<?= $exam['id'] ?>">
                     <button type="submit" class="delete-btn">
                         <i data-lucide="trash" width="14"></i> Delete
                     </button>
-                </form>
+                </form><?php endif; ?>
             </div>
         </div>
         <?php endforeach; ?>

@@ -41,6 +41,15 @@ function lockExamAttempt(PDO $pdo, int $exam, int $team): void
     $statement->fetchAll(PDO::FETCH_COLUMN);
 }
 
+// Hold a shared exam lock while writing scores or incidents so closing and
+// publishing the exam cannot race with a write from an active attempt.
+function lockExamScoringWindow(PDO $pdo, int $exam): bool
+{
+    $statement = $pdo->prepare('SELECT available FROM exams WHERE id = ? LOCK IN SHARE MODE');
+    $statement->execute([$exam]);
+    return (int) $statement->fetchColumn() === 1;
+}
+
 function updateExamWorkspace(PDO $pdo, int $exam, int $team, ?int $question, array $state): void
 {
     $now = (int) $pdo->query('SELECT UNIX_TIMESTAMP()')->fetchColumn();

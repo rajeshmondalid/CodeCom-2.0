@@ -1,7 +1,9 @@
 <?php
 session_start();
+require __DIR__ . '/../app/Admin/form_token.php';
 if (!isset($_SESSION['admin_email'])) {
   header('Location: login.php');
+    exit;
 }
 include 'config.php';
 
@@ -38,6 +40,7 @@ include __DIR__ . '/partials/common.php';
     <?php require __DIR__ . '/partials/sidebar.php'; ?>
     <h1><?= $member ? 'Edit Member' : 'Add Member' ?></h1>
     <form method="POST">
+        <input type="hidden" name="admin_token" value="<?= $_SESSION['admin_form_token'] ?>">
         <label for="name">Name:</label>
         <input type="text" id="name" name="name" value="<?= htmlspecialchars($member['name'] ?? '') ?>" required>
         <br>

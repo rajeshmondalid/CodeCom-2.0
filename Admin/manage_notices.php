@@ -1,16 +1,28 @@
 <?php
-session_start();
-require 'config.php';
-
-// 1. Security Check
-if (!isset($_SESSION['admin_email'])) {
-    header('Location: login.php');
-    exit;
+$volunteerView = isset($volunteer, $feature) && $feature === 'notices';
+if (!$volunteerView) {
+    require dirname(__DIR__) . '/app/Admin/require_admin.php';
 }
+require __DIR__ . '/../app/Admin/form_token.php';
+require_once __DIR__ . '/config.php';
+$noticeGrants = $volunteerView ? $volunteer['grants']['notices'] : ['create', 'edit', 'delete'];
+$canCreateNotice = in_array('create', $noticeGrants, true);
+$canToggleNotice = in_array('edit', $noticeGrants, true);
+$canDeleteNotice = in_array('delete', $noticeGrants, true);
 
 // 2. Handle Form Submissions
 $msg = "";
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $allowed = match ($_POST['action'] ?? null) {
+        'add' => $canCreateNotice,
+        'toggle' => $canToggleNotice,
+        'delete' => $canDeleteNotice,
+        default => false,
+    };
+    if (!$allowed) {
+        http_response_code(403);
+        exit('You do not have permission for this notice action.');
+    }
     
     // --- ADD NOTICE ---
     if (isset($_POST['action']) && $_POST['action'] === 'add') {
@@ -43,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $id = intval($_POST['id']);
         $stmt = $pdo->prepare("UPDATE notices SET is_active = NOT is_active WHERE id = ?");
         $stmt->execute([$id]);
-        header("Location: manage_notices.php");
+        header('Location: ' . ($volunteerView ? 'feature.php?name=notices' : 'manage_notices.php'), true, 303);
         exit;
     }
 }
@@ -55,6 +67,7 @@ $notices = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" type="image/webp" href="../images/codecom-logo.webp">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Notices // Admin</title>
@@ -75,7 +88,7 @@ $notices = $stmt->fetchAll(PDO::FETCH_ASSOC);
         .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 30px; }
         .form-group { margin-bottom: 15px; }
         label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; }
-        input, select, textarea { width: 100%; background: var(--bg-input); border: 1px solid var(--border); color: #fff; padding: 10px; border-radius: 6px; }
+        input, select, textarea { width: 100%; background: var(--bg-input); border: 1px solid var(--border); color: var(--theme-text); padding: 10px; border-radius: 6px; }
         
         .btn { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
         
@@ -98,11 +111,15 @@ $notices = $stmt->fetchAll(PDO::FETCH_ASSOC);
         .btn-icon { background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 6px; border-radius: 4px; cursor: pointer; }
         .btn-icon:hover { color: var(--danger); border-color: var(--danger); }
     </style>
-    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=<?= substr(hash_file('sha256', dirname(__DIR__, 1) . '/assets/css/theme.css'), 0, 12) ?>">
 </head>
 <body>
 
-    <?php require __DIR__ . '/partials/sidebar.php'; ?>
+    <?php if ($volunteerView): ?>
+        <?php require dirname(__DIR__) . '/Volunteer/partials/navigation.php'; ?>
+    <?php else: ?>
+        <?php require __DIR__ . '/partials/sidebar.php'; ?>
+    <?php endif; ?>
 
     <main class="main">
         <div class="header"><h1>Notice Board Manager</h1></div>
@@ -113,9 +130,10 @@ $notices = $stmt->fetchAll(PDO::FETCH_ASSOC);
             </div>
         <?php endif; ?>
 
-        <div class="card">
+        <?php if ($canCreateNotice): ?><div class="card">
             <h3 style="margin-top:0; margin-bottom:20px;">Create New Notice</h3>
             <form method="POST">
+                <input type="hidden" name="admin_token" value="<?= $_SESSION['admin_form_token'] ?>">
                 <input type="hidden" name="action" value="add">
                 
                 <div class="form-group">
@@ -128,7 +146,7 @@ $notices = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <textarea name="message" placeholder="Details..." required style="min-height:80px; resize:vertical;"></textarea>
                 </div>
 
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+                <div class="notice-fields">
                     <div class="form-group">
                         <label>Button Label (Optional)</label>
                         <input type="text" name="link_text" placeholder="e.g. Check Leaderboard">
@@ -139,7 +157,7 @@ $notices = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     </div>
                 </div>
 
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+                <div class="notice-fields">
                     <div class="form-group">
                         <label>Type</label>
                         <select name="type">
@@ -157,23 +175,23 @@ $notices = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                 <button type="submit" class="btn"><i data-lucide="send" size="18"></i> Post Notice</button>
             </form>
-        </div>
+        </div><?php endif; ?>
 
-        <div class="card" style="padding:0; overflow:hidden;">
+        <div class="card" style="padding:0; overflow-x:auto;">
             <table>
                 <thead>
                     <tr>
                         <th>Title</th>
                         <th>Button</th>
                         <th>Status</th>
-                        <th>Action</th>
+                        <?php if ($canDeleteNotice): ?><th>Action</th><?php endif; ?>
                     </tr>
                 </thead>
                 <tbody>
                     <?php foreach($notices as $row): ?>
                     <tr>
                         <td>
-                            <div style="font-weight:600; color:#fff;"><?= htmlspecialchars($row['title']) ?></div>
+                            <div style="font-weight:600; color:var(--theme-text);"><?= htmlspecialchars($row['title']) ?></div>
                             <div style="font-size:0.85rem; color:var(--text-muted);"><?= htmlspecialchars(substr($row['message'], 0, 40)) ?>...</div>
                         </td>
                         <td>
@@ -186,7 +204,9 @@ $notices = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             <?php endif; ?>
                         </td>
                         <td>
+                            <?php if ($canToggleNotice): ?>
                             <form method="POST" style="display:inline;">
+                                <input type="hidden" name="admin_token" value="<?= $_SESSION['admin_form_token'] ?>">
                                 <input type="hidden" name="action" value="toggle">
                                 <input type="hidden" name="id" value="<?= $row['id'] ?>">
                                 <button type="submit" class="switch-btn">
@@ -197,14 +217,18 @@ $notices = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <?php endif; ?>
                                 </button>
                             </form>
+                            <?php else: ?>
+                                <?= $row['is_active'] ? 'Active' : 'Hidden' ?>
+                            <?php endif; ?>
                         </td>
-                        <td>
+                        <?php if ($canDeleteNotice): ?><td>
                             <form method="POST" onsubmit="return confirm('Delete this?');">
+                                <input type="hidden" name="admin_token" value="<?= $_SESSION['admin_form_token'] ?>">
                                 <input type="hidden" name="action" value="delete">
                                 <input type="hidden" name="id" value="<?= $row['id'] ?>">
-                                <button type="submit" class="btn-icon"><i data-lucide="trash-2" size="16"></i></button>
+                                <button type="submit" class="btn-icon" aria-label="Delete notice"><i data-lucide="trash-2" size="16"></i></button>
                             </form>
-                        </td>
+                        </td><?php endif; ?>
                     </tr>
                     <?php endforeach; ?>
                 </tbody>

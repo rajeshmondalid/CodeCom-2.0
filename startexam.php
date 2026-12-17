@@ -41,10 +41,11 @@ if (isset($_GET['exam_id'])) {
         <!DOCTYPE html>
         <html lang="en">
         <head>
+            <link rel="icon" type="image/webp" href="images/codecom-logo.webp">
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <title>Exam attempt closed</title>
-            <link rel="stylesheet" href="assets/css/theme.css">
+            <link rel="stylesheet" href="assets/css/theme.css?v=<?= substr(hash_file('sha256', __DIR__ . '/assets/css/theme.css'), 0, 12) ?>">
         </head>
         <body class="exam-cancelled">
             <main>
@@ -117,10 +118,11 @@ $siteName = htmlspecialchars(readSiteSettings($pdo)['site_name']);
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" type="image/webp" href="images/codecom-logo.webp">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Before you start // <?= $siteName ?></title>
-    <link rel="stylesheet" href="assets/css/theme.css">
+    <link rel="stylesheet" href="assets/css/theme.css?v=<?= substr(hash_file('sha256', __DIR__ . '/assets/css/theme.css'), 0, 12) ?>">
 </head>
 <body class="exam-start">
     <main class="exam-brief">
@@ -137,7 +139,8 @@ $siteName = htmlspecialchars(readSiteSettings($pdo)['site_name']);
             <ul>
                 <li>Select <strong>Enter fullscreen</strong> after you start. Keep the exam tab visible and focused.</li>
                 <li>Hiding the exam gives you one warning. A second incident ends the attempt. The exam timer keeps running if you leave.</li>
-                <li>Clipboard and drag-and-drop actions are blocked. The portal logs browser activity, including screenshot shortcuts the browser receives.</li>
+                <li>Each solved question earns 100 points. Each recorded tab switch deducts 100 points.</li>
+                <li>Clipboard and drag-and-drop actions are blocked. A confirmed screenshot incident deducts 50 points, and a confirmed copy or paste incident deducts 20 points.</li>
             </ul>
         </section>
         <section class="exam-brief-section" aria-labelledby="submission-rules">

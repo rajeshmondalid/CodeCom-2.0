@@ -25,9 +25,10 @@ $exam = (int) $_SESSION['exam_id'];
 $team = (int) $_SESSION['team_id'];
 try {
     $pdo->beginTransaction();
+    $examOpen = lockExamScoringWindow($pdo, $exam);
     lockExamAttempt($pdo, $exam, $team);
     $state = examMonitorState($pdo, $exam, $team);
-    if (activeExamDeadline($pdo)) {
+    if ($examOpen && activeExamDeadline($pdo)) {
         $state = recordExamSignal($pdo, $exam, $team, $event, $state);
     } elseif (empty($state['terminated_at'])) {
         http_response_code(403);

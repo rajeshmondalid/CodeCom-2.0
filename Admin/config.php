@@ -1,22 +1,21 @@
 <?php
-$localConfig = __DIR__ . '/config.local.php';
-if (is_file($localConfig)) {
-    require_once $localConfig;
+// Keep host-specific credentials outside version control.
+if (is_file(__DIR__ . '/config.local.php')) {
+    require __DIR__ . '/config.local.php';
 }
-$host = isset($host) ? $host : (getenv('DB_HOST') ?: 'localhost');
-$db = isset($db) ? $db : (getenv('DB_NAME') ?: 'codecom');
-$user = isset($user) ? $user : (getenv('DB_USER') ?: 'root');
-$pass = isset($pass) ? $pass : (getenv('DB_PASSWORD') !== false ? getenv('DB_PASSWORD') : '');
+$host = getenv('CODECOM_DB_HOST') ?: ($host ?? 'localhost');
+$db = getenv('CODECOM_DB_NAME') ?: ($db ?? 'codecom');
+$user = getenv('CODECOM_DB_USER') ?: ($user ?? '');
+$pass = getenv('CODECOM_DB_PASSWORD') !== false ? getenv('CODECOM_DB_PASSWORD') : ($pass ?? '');
 if (!defined('ONLINECOMPILER_API_KEY')) {
-    $apiKey = getenv('ONLINECOMPILER_API_KEY');
-    define('ONLINECOMPILER_API_KEY', $apiKey === false ? '' : $apiKey);
+    define('ONLINECOMPILER_API_KEY', getenv('ONLINECOMPILER_API_KEY') ?: '');
 }
 try {
-    $pdo = new PDO("mysql:host=$host;dbname=$db", $user, $pass);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo = new PDO("mysql:host=$host;dbname=$db;charset=utf8mb4", $user, $pass, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+    ]);
 } catch (PDOException $e) {
-    error_log('Database connection failed: ' . $e->getMessage());
+    error_log('CodeCom database connection failed.');
     http_response_code(503);
-    exit('Database unavailable.');
+    exit('Database temporarily unavailable.');
 }
-?>

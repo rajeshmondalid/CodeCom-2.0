@@ -6,16 +6,34 @@ function sitePreferenceDefaults(): array
         'site_subtitle' => 'Student Portal',
         'support_whatsapp' => '917908971324',
         'support_email' => '',
-        'max_teammates' => 3,
         'registration_intro' => 'The team leader submits this form and uses the email and password below to sign in.',
         'registration_closed_message' => 'Already registered? You can still sign in to your team.',
-        'volunteer_registration_open' => true,
+        'volunteer_registration_open' => false,
+        'volunteer_registration_deadline' => '',
+        'volunteer_registration_colleges' => [],
         'leaderboard_enabled' => true,
         'leaderboard_refresh' => 30,
         'show_leaderboard_signals' => true,
         'show_question_verdicts' => true,
         'show_certificate_shortcut' => true,
     ];
+}
+
+function volunteerRegistrationDeadline(string $value): ?DateTimeImmutable
+{
+    if (!preg_match('/\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}\z/', $value)) {
+        return null;
+    }
+    $deadline = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $value, new DateTimeZone('Asia/Kolkata'));
+    return $deadline && $deadline->format('Y-m-d\TH:i') === $value ? $deadline : null;
+}
+
+function volunteerRegistrationIsOpen(array $settings): bool
+{
+    $value = $settings['volunteer_registration_deadline'];
+    $deadline = volunteerRegistrationDeadline($value);
+    return $settings['volunteer_registration_open']
+        && ($value === '' || ($deadline !== null && new DateTimeImmutable('now') < $deadline));
 }
 
 function readSiteSettings(PDO $pdo, bool $requireTable = false): array

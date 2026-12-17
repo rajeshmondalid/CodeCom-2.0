@@ -1,10 +1,13 @@
 <?php
-session_start();
-if (!isset($_SESSION['admin_email'])) {
-    header('Location: login.php');
-    exit;
+$volunteerView = isset($volunteer, $feature);
+if (!$volunteerView) {
+    session_start();
+    if (!isset($_SESSION['admin_email'])) {
+        header('Location: login.php');
+        exit;
+    }
 }
-include 'config.php';
+require_once __DIR__ . '/config.php';
 
 // Fetch questions joined with Exam Title for better context
 $stmt = $pdo->query("
@@ -18,6 +21,7 @@ $questions = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" type="image/webp" href="../images/codecom-logo.webp">
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Manage Questions // Admin</title>
@@ -54,7 +58,7 @@ $questions = $stmt->fetchAll(PDO::FETCH_ASSOC);
             margin-right: auto;
         }
 
-        .header h1 { margin: 0; font-size: 1.8rem; color: #fff; }
+        .header h1 { margin: 0; font-size: 1.8rem; color: var(--theme-text); }
 
         .add-btn {
             background: var(--primary);
@@ -68,7 +72,7 @@ $questions = $stmt->fetchAll(PDO::FETCH_ASSOC);
             gap: 8px;
             transition: 0.2s;
         }
-        .add-btn:hover { background: #2ea043; }
+        .add-btn:hover { background: var(--theme-button-hover); }
 
         .search-bar {
             width: 100%;
@@ -80,7 +84,7 @@ $questions = $stmt->fetchAll(PDO::FETCH_ASSOC);
             padding: 12px;
             background: var(--card-bg);
             border: 1px solid var(--border);
-            color: white;
+            color: var(--theme-text);
             border-radius: 8px;
             font-size: 1rem;
         }
@@ -113,12 +117,12 @@ $questions = $stmt->fetchAll(PDO::FETCH_ASSOC);
         .q-title {
             font-size: 1.1rem;
             font-weight: 700;
-            color: #fff;
+            color: var(--theme-text);
             margin: 0;
         }
 
         .badge {
-            background: rgba(88, 166, 255, 0.15);
+            background: rgb(70 135 62 / 0.15);
             color: var(--accent);
             padding: 4px 8px;
             border-radius: 12px;
@@ -156,25 +160,29 @@ $questions = $stmt->fetchAll(PDO::FETCH_ASSOC);
             gap: 6px;
         }
 
-        .btn-edit { background: #1f2937; color: var(--text); border: 1px solid var(--border); }
-        .btn-edit:hover { background: #30363d; }
+        .btn-edit { background: var(--theme-raised); color: var(--text); border: 1px solid var(--border); }
+        .btn-edit:hover { background: var(--theme-line); }
 
         .btn-delete { background: rgba(218, 54, 51, 0.1); color: var(--danger); border: 1px solid transparent; }
         .btn-delete:hover { background: rgba(218, 54, 51, 0.2); }
     </style>
-    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=<?= substr(hash_file('sha256', dirname(__DIR__, 1) . '/assets/css/theme.css'), 0, 12) ?>">
 </head>
 <body>
-    <?php require __DIR__ . '/partials/sidebar.php'; ?>
+    <?php if ($volunteerView): ?>
+        <?php require dirname(__DIR__) . '/Volunteer/partials/navigation.php'; ?>
+    <?php else: ?>
+        <?php require __DIR__ . '/partials/sidebar.php'; ?>
+    <?php endif; ?>
 
     <div class="header">
         <a href="index.php" class="back-btn" title="Back to Dashboard">
                 <i data-lucide="arrow-left" width="20"></i>
             </a>
         <h1>Question Bank</h1>
-        <a href="add_question.php" class="add-btn">
+        <?php if (!$volunteerView): ?><a href="add_question.php" class="add-btn">
             <i data-lucide="plus-circle"></i> Add Question
-        </a>
+        </a><?php endif; ?>
     </div>
 
     <div class="search-bar">
@@ -189,7 +197,7 @@ $questions = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <h3 class="q-title"><?= htmlspecialchars($q['title']) ?></h3>
                     <div style="margin-top:5px; display:flex; gap:10px; align-items:center">
                         <span class="badge">ID: <?= $q['id'] ?></span>
-                        <span style="font-size:0.8rem; color:#8b949e">
+                        <span style="font-size:0.8rem; color:var(--theme-muted)">
                             Exam: <?= htmlspecialchars($q['exam_title'] ?? 'N/A') ?>
                         </span>
                     </div>
@@ -201,18 +209,20 @@ $questions = $stmt->fetchAll(PDO::FETCH_ASSOC);
             </div>
 
             <div class="card-actions">
-                <a href="edit_question.php?id=<?= $q['id'] ?>" class="action-btn btn-edit">
+                <?php if ($volunteerView): ?>
+                    <?php $recordId = (int) $q['id']; require dirname(__DIR__) . '/Volunteer/partials/record-actions.php'; ?>
+                <?php else: ?><a href="edit_question.php?id=<?= $q['id'] ?>" class="action-btn btn-edit">
                     <i data-lucide="edit-2" size="14"></i> Edit
                 </a>
                 <a href="delete_questions.php?type=question&id=<?= $q['id'] ?>" class="action-btn btn-delete" onclick="return confirm('Are you sure?');">
                     <i data-lucide="trash" size="14"></i> Delete
-                </a>
+                </a><?php endif; ?>
             </div>
         </div>
         <?php endforeach; ?>
         
         <?php if(empty($questions)): ?>
-            <div style="text-align:center; padding:40px; color:#8b949e;">No questions found. Add one to get started.</div>
+            <div style="text-align:center; padding:40px; color:var(--theme-muted);">No questions found. Add one to get started.</div>
         <?php endif; ?>
     </div>
 

@@ -2,6 +2,7 @@
 // update_score.php
 require 'config.php';
 session_start();
+require __DIR__ . '/../app/Admin/form_token.php';
 
 if (!isset($_SESSION['admin_email'])) {
     http_response_code(403);
@@ -27,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             echo "Failed to update database";
         }
     } catch (PDOException $e) {
-        echo "Error: " . $e->getMessage();
+        echo 'The database operation could not be completed.';
     }
 }
 ?>

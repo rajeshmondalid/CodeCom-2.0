@@ -1,5 +1,6 @@
 <?php
 session_start();
+require __DIR__ . '/../app/Admin/form_token.php';
 if (!isset($_SESSION['admin_email'])) {
     header('Location: login.php');
     exit;
@@ -31,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         $msg = "Certificate settings updated successfully!";
     } catch (PDOException $e) {
-        $msg = "Error: " . $e->getMessage();
+        $msg = 'The database operation could not be completed.';
     }
 }
 
@@ -41,6 +42,7 @@ $cert = $pdo->query("SELECT * FROM certificate_config WHERE id = 1")->fetch(PDO:
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" type="image/webp" href="../images/codecom-logo.webp">
     <meta charset="UTF-8">
     <title>Certificate Settings // Admin</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -51,28 +53,28 @@ $cert = $pdo->query("SELECT * FROM certificate_config WHERE id = 1")->fetch(PDO:
         .container { max-width: 1000px; margin: 0 auto; }
         
         .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .back-link { color: #8b949e; text-decoration: none; display: flex; align-items: center; gap: 8px; font-weight: 600; }
-        .back-link:hover { color: #fff; }
+        .back-link { color: var(--theme-muted); text-decoration: none; display: flex; align-items: center; gap: 8px; font-weight: 600; }
+        .back-link:hover { color: var(--theme-text); }
 
         .card { background: var(--card); border: 1px solid var(--border); padding: 30px; border-radius: 12px; margin-bottom: 20px; }
-        h2 { margin-top: 0; border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 20px; color: #fff; font-size: 1.2rem; }
+        h2 { margin-top: 0; border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 20px; color: var(--theme-text); font-size: 1.2rem; }
         
         .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
         .grid-2 { grid-template-columns: 1fr 1fr; }
         .full { grid-column: 1 / -1; }
         
         .form-group { margin-bottom: 15px; }
-        label { display: block; margin-bottom: 8px; font-weight: 600; color: #fff; font-size: 0.85rem; }
-        input { width: 100%; background: #0d1117; border: 1px solid var(--border); color: #fff; padding: 10px; border-radius: 6px; box-sizing: border-box; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--theme-text); font-size: 0.85rem; }
+        input { width: 100%; background: var(--theme-panel); border: 1px solid var(--border); color: var(--theme-text); padding: 10px; border-radius: 6px; box-sizing: border-box; }
         input:focus { outline: 2px solid var(--primary); border-color: transparent; }
         
         .section-label { color: var(--primary); font-weight: 700; margin-bottom: 10px; grid-column: 1 / -1; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px dashed var(--border); padding-bottom: 5px; margin-top: 10px;}
 
         .btn { background: var(--primary); color: white; border: none; padding: 14px; border-radius: 6px; font-weight: 700; cursor: pointer; width: 100%; font-size: 1rem; margin-top: 20px; }
-        .btn:hover { background: #2ea043; }
-        .alert { background: rgba(16, 185, 129, 0.15); color: #3fb950; padding: 15px; border-radius: 6px; margin-bottom: 20px; border: 1px solid rgba(16, 185, 129, 0.4); }
+        .btn:hover { background: var(--theme-button-hover); }
+        .alert { background: rgba(16, 185, 129, 0.15); color: #22632c; padding: 15px; border-radius: 6px; margin-bottom: 20px; border: 1px solid rgba(16, 185, 129, 0.4); }
     </style>
-    <link rel="stylesheet" href="../assets/css/theme.css">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=<?= substr(hash_file('sha256', dirname(__DIR__, 1) . '/assets/css/theme.css'), 0, 12) ?>">
 </head>
 <body>
     <?php require __DIR__ . '/partials/sidebar.php'; ?>
@@ -80,7 +82,7 @@ $cert = $pdo->query("SELECT * FROM certificate_config WHERE id = 1")->fetch(PDO:
 <div class="container">
     <div class="header">
         <a href="index.php" class="back-link"><i data-lucide="arrow-left" size="18"></i> Dashboard</a>
-        <h1 style="margin:0; font-size:1.5rem; color:#fff;">Edit Certificate Template</h1>
+        <h1 style="margin:0; font-size:1.5rem; color:var(--theme-text);">Edit Certificate Template</h1>
     </div>
 
     <?php if($msg): ?>
@@ -88,6 +90,7 @@ $cert = $pdo->query("SELECT * FROM certificate_config WHERE id = 1")->fetch(PDO:
     <?php endif; ?>
 
     <form method="POST">
+        <input type="hidden" name="admin_token" value="<?= $_SESSION['admin_form_token'] ?>">
         
         <div class="card">
             <h2><i data-lucide="type" style="vertical-align:middle;"></i> Main Content</h2>

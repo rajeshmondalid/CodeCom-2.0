@@ -1,72 +1,19 @@
 # CodeCom
 
-CodeCom is a PHP and MySQL team exam portal. The site root and `Admin/`
-contain the web entry points so existing links and exam requests keep their URLs.
+CodeCom runs team coding competitions. The participant portal handles registration, exams, standings, support requests, and attendance-gated certificates. The Admin workspace manages the event, and the Volunteer workspace gives organizers assigned access and their own certificates.
 
-```text
-Admin/                Admin pages and the site's config.php
-  partials/           Shared admin markup
-app/                  Internal PHP modules
-  Admin/              Admin session guard
-  Exam/               Exam access checks and OnlineCompiler.io integration
-  Site/               Site settings and defaults
-assets/
-  css/                Shared theme and legacy styles
-  js/                 Exam editor and supporting scripts
-database/
-  migrations/         Current incremental changes
-  legacy/             Earlier standalone SQL scripts
-  snapshots/          Historical database exports
-images/               Existing public image URLs
-tools/                CLI maintenance and verification scripts
-```
+## Documentation
 
-Configure `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and
-`ONLINECOMPILER_API_KEY` with environment variables, or copy
-`Admin/config.example.php` to the ignored `Admin/config.local.php` and set the
-values there. Never commit the local configuration or credentials. Deploy the
-new directories together with the PHP entry points. Keep the Apache
-`.htaccess` files in place to deny direct access to internal PHP and database
-files. If you use a different web server, configure the equivalent
-restrictions there.
+| Start here | What it covers |
+| --- | --- |
+| [Participant and volunteer guide](docs/user-guide.md) | Registration, sign-in, exam workflow, results, support, and certificates |
+| [Administrator guide](docs/admin-guide.md) | Setting up and operating a competition from registration through certificate distribution |
+| [Installation and operations](docs/operations.md) | PHP, Apache, database baseline and migrations, judge setup, deployment, and troubleshooting |
+| [Developer reference](docs/developer-reference.md) | Architecture, source layout, database ownership, browser endpoint contracts, and verification |
+| [OnlineCompiler.io setup](ONLINECOMPILER-JUDGE.md) | Hosted judge configuration and CLI verification |
 
-For an existing database that still needs website settings and public team
-registration, apply the numbered SQL files under `database/migrations/` in
-order. If you already applied the original `site_settings.sql` and
-`team_registration.sql`, moving them does not require running them again.
-Historical database snapshots are excluded from source control because they
-may contain production data.
-
-Apply `003_exam_monitoring.sql` before deploying the updated exam and
-leaderboard pages. Deploy between exams because open editor tabs will need
-to reload to use the new exam-specific tokens. Active solve time starts
-being recorded after deployment. Historical elapsed times are retained in
-the database and are not shown as active solve time.
-
-Apply `004_site_preferences.sql` to enable the expanded Website Settings
-page. Existing site names and registration settings are retained.
-
-Apply `005_exam_monitor_history.sql` before deploying the update that keeps
-monitoring records when exam attempts are reset. Open editor tabs must
-reload to use the new attempt-specific tokens.
-
-Apply `006_help_desk_queries.sql` to enable student help-desk reports and the
-admin Queries page.
-
-Apply `007_help_desk_replies.sql` to enable admin replies and team notifications.
-
-Apply `008_volunteer_registrations.sql` to collect volunteer applications. Admins
-can pause or resume applications from Website Settings and review submissions
-from the Volunteer applications page. Volunteer passwords are stored as hashes.
-
-See [OnlineCompiler.io setup](ONLINECOMPILER-JUDGE.md) for configuring and
-testing the hosted judge.
-# Volunteer portal access
-
-Administrators and volunteers use the same entry point: `Admin/login.php`. The administrator account is sent to the admin dashboard; an approved volunteer is sent to `Volunteer/index.php` and receives a separate, restricted session.
-
-Before using volunteer access, apply migrations `008_volunteer_registrations.sql` and `009_volunteer_portal_access.sql` in order. In **Admin > Volunteer applications**, set an account to **Active**, choose a role name, select its feature permissions, and save. Volunteers sign in with the email and password submitted on the volunteer registration form.
+For an existing installation, read [Installation and operations](docs/operations.md) before deploying. A new installation needs a compatible base schema before running the incremental migrations.
 
 ## License and contributions
 
-The [CodeCom license](LICENSE) authorizes Supreme Knowledge Foundation (SKF) to deploy covered releases for its own operations, permits public contributions, and prohibits sales of covered software. Previous grants under [Apache License 2.0](LICENSE-APACHE-2.0) remain in effect. See the [contribution guide](CONTRIBUTING.md).
+Under the [CodeCom license](LICENSE), Supreme Knowledge Foundation (SKF) may deploy covered releases for its own operations, anyone may contribute, and sales are prohibited. The terms preserve rights already granted under [Apache License 2.0](LICENSE-APACHE-2.0). See the [contribution guide](CONTRIBUTING.md) for how to submit changes.
