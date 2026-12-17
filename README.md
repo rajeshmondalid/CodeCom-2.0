@@ -66,3 +66,7 @@ testing the hosted judge.
 Administrators and volunteers use the same entry point: `Admin/login.php`. The administrator account is sent to the admin dashboard; an approved volunteer is sent to `Volunteer/index.php` and receives a separate, restricted session.
 
 Before using volunteer access, apply migrations `008_volunteer_registrations.sql` and `009_volunteer_portal_access.sql` in order. In **Admin > Volunteer applications**, set an account to **Active**, choose a role name, select its feature permissions, and save. Volunteers sign in with the email and password submitted on the volunteer registration form.
+
+## License and contributions
+
+The [CodeCom license](LICENSE) authorizes Supreme Knowledge Foundation (SKF) to deploy covered releases for its own operations, permits public contributions, and prohibits sales of covered software. Previous grants under [Apache License 2.0](LICENSE-APACHE-2.0) remain in effect. See the [contribution guide](CONTRIBUTING.md).
