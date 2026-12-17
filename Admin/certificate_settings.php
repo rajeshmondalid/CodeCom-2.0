@@ -42,7 +42,7 @@ $cert = $pdo->query("SELECT * FROM certificate_config WHERE id = 1")->fetch(PDO:
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="icon" type="image/png" href="../images/logo.png">
+    <link rel="icon" type="image/webp" href="../images/codecom-logo.webp">
     <meta charset="UTF-8">
     <title>Certificate Settings // Admin</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">

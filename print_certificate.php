@@ -1,18 +1,24 @@
 <?php
 session_start();
 require 'Admin/config.php';
+require __DIR__ . '/app/Site/certificate_attendance.php';
+header('Cache-Control: no-store');
 
 // 1. Security & Validation
 if (!isset($_GET['team_id']) || !isset($_GET['role'])) {
     die("Invalid Request: Missing parameters.");
 }
 
-$team_id = intval($_GET['team_id']);
+$team_id = filter_input(INPUT_GET, 'team_id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+$role = $_GET['role'];
+if (!$team_id || !is_string($role)) {
+    http_response_code(400);
+    exit('Invalid certificate request.');
+}
 if (empty($_SESSION['admin_email']) && (empty($_SESSION['team_id']) || (int) $_SESSION['team_id'] !== $team_id)) {
     http_response_code(403);
     exit('Sign in with the team that owns this certificate.');
 }
-$role = $_GET['role']; // 'leader', 'm1', 'm2', 'm3'
 
 // 2. Fetch Team Data
 $stmt = $pdo->prepare("SELECT * FROM teams WHERE id = ?");
@@ -24,33 +30,23 @@ if (!$team) {
 }
 
 // 3. Determine Student Name & Dept based on Role
-$student_name = "";
-$student_dept = "";
-
-switch ($role) {
-    case 'leader':
-        $student_name = $team['ld_name'];
-        $student_dept = $team['ld_dept'];
-        break;
-    case 'm1':
-        $student_name = $team['m1_name'];
-        $student_dept = $team['m1_dept'];
-        break;
-    case 'm2':
-        $student_name = $team['m2_name'];
-        $student_dept = $team['m2_dept'];
-        break;
-    case 'm3':
-        $student_name = $team['m3_name'];
-        $student_dept = $team['m3_dept'];
-        break;
-    default:
-        die("Invalid Role.");
+try {
+    $attendance = loadCertificateAttendance($pdo, $team_id);
+} catch (PDOException $exception) {
+    http_response_code(503);
+    exit('Certificate attendance is temporarily unavailable.');
 }
-
-if (empty($student_name)) {
-    die("No student found for this slot.");
+$member = certificateRoster($team, $attendance[$team_id] ?? [])[$role] ?? null;
+if (!$member) {
+    http_response_code(404);
+    exit('No participant found for this roster slot.');
 }
+if ($member['status'] !== 'present') {
+    http_response_code(403);
+    exit(CERTIFICATE_ATTENDANCE_LABELS[$member['status']] . '.');
+}
+$student_name = $member['name'];
+$student_dept = $member['dept'];
 
 // 4. Fetch Certificate Configuration (From Admin Panel)
 $cert = $pdo->query("SELECT * FROM certificate_config WHERE id = 1")->fetch(PDO::FETCH_ASSOC);
@@ -71,7 +67,7 @@ if(!$cert) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="icon" type="image/png" href="images/logo.png">
+    <link rel="icon" type="image/webp" href="images/codecom-logo.webp">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Certificate - <?= htmlspecialchars($student_name) ?></title>

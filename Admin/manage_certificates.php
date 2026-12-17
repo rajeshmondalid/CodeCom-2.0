@@ -1,135 +1,147 @@
 <?php
-session_start();
-include 'config.php';
-
 require dirname(__DIR__) . '/app/Admin/require_admin.php';
+require __DIR__ . '/config.php';
+require dirname(__DIR__) . '/app/Site/certificate_attendance.php';
+header('Cache-Control: no-store');
 
-// --- 2. FETCH TEAMS & ATTENDANCE ---
-// We use a subquery to count submissions. If count > 0, they attended.
-$sql = "SELECT t.*, 
-        (SELECT COUNT(*) FROM submissions s WHERE s.team_id = t.id) as attempt_count 
-        FROM teams t ORDER BY t.id ASC";
-$stmt = $pdo->query($sql);
-$teams = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$csrf = $_SESSION['attendance_csrf'] ??= bin2hex(random_bytes(32));
+$message = $_SESSION['attendance_message'] ?? '';
+unset($_SESSION['attendance_message']);
+$error = '';
+$available = false;
+$teams = [];
+$attendance = [];
+
+try {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $token = $_POST['csrf'] ?? null;
+        if (!is_string($token) || !hash_equals($csrf, $token)) {
+            http_response_code(403);
+            exit('Invalid attendance request.');
+        }
+        $teamId = filter_input(INPUT_POST, 'team_id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $version = $_POST['roster_version'] ?? null;
+        $action = $_POST['action'] ?? 'save';
+        $statuses = $_POST['attendance'] ?? [];
+        if (!$teamId || !is_string($version) || !is_array($statuses)
+            || !in_array($action, ['save', 'present', 'absent'], true)) {
+            throw new DomainException('Invalid attendance request.');
+        }
+
+        $pdo->beginTransaction();
+        $select = $pdo->prepare('SELECT * FROM teams WHERE id = ? FOR UPDATE');
+        $select->execute([$teamId]);
+        $team = $select->fetch(PDO::FETCH_ASSOC);
+        $members = $team ? certificateRoster($team) : [];
+        if (!$members || !hash_equals(certificateRosterVersion($members), $version)) {
+            throw new DomainException('The roster changed. Review the current participants and try again.');
+        }
+
+        $save = $pdo->prepare('INSERT INTO certificate_attendance
+            (team_id, member_role, member_identity, attendance_status, verified_by) VALUES (?, ?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE member_identity = ?, attendance_status = ?, verified_by = ?, verified_at = CURRENT_TIMESTAMP');
+        $clear = $pdo->prepare('DELETE FROM certificate_attendance WHERE team_id = ? AND member_role = ?');
+        $admin = $_SESSION['admin_email'];
+        foreach ($members as $role => $member) {
+            $status = $action === 'save' ? ($statuses[$role] ?? null) : $action;
+            if (!is_string($status) || !isset(CERTIFICATE_ATTENDANCE_LABELS[$status])) {
+                throw new DomainException('Choose an attendance status for every participant.');
+            }
+            if ($status === 'unverified') {
+                $clear->execute([$teamId, $role]);
+            } else {
+                $identity = $member['identity'];
+                $save->execute([$teamId, $role, $identity, $status, $admin, $identity, $status, $admin]);
+            }
+        }
+        $pdo->commit();
+        $_SESSION['attendance_message'] = 'Attendance saved for ' . $team['team_name'] . '.';
+        header('Location: manage_certificates.php#team-' . $teamId, true, 303);
+        exit;
+    }
+} catch (DomainException $exception) {
+    if ($pdo->inTransaction()) $pdo->rollBack();
+    $error = $exception->getMessage();
+} catch (PDOException $exception) {
+    if ($pdo->inTransaction()) $pdo->rollBack();
+    error_log('Certificate attendance save failed: ' . $exception->getCode());
+    $error = 'Attendance could not be saved.';
+}
+
+try {
+    $attendance = loadCertificateAttendance($pdo);
+    $teams = $pdo->query('SELECT * FROM teams ORDER BY team_name, id')->fetchAll(PDO::FETCH_ASSOC);
+    $available = true;
+} catch (PDOException $exception) {
+    error_log('Certificate attendance load failed: ' . $exception->getCode());
+    $error = 'Attendance is unavailable. Apply the certificate attendance migration to enable verification.';
+}
+
+$title = 'Certificates and attendance';
+require __DIR__ . '/partials/common.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <link rel="icon" type="image/png" href="../images/logo.png">
-    <meta charset="UTF-8">
-    <title>Manage Certificates // Admin</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <style>
-        :root { --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #c9d1d9; }
-        body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; padding: 30px; margin: 0; }
-        .container { max-width: 1200px; margin: 0 auto; }
-        
-        h1 { margin-bottom: 20px; color: var(--theme-text); display: flex; align-items: center; gap: 10px; }
-        
-        /* Table Styling */
-        .table-wrapper { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
-        table { width: 100%; border-collapse: collapse; min-width: 800px; }
-        th, td { padding: 14px 20px; text-align: left; border-bottom: 1px solid var(--border); }
-        th { background: var(--theme-raised); color: var(--theme-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; }
-        tr:hover { background: var(--theme-raised); }
-        
-        /* Badges */
-        .badge { padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
-        .attended { background: rgba(35, 134, 54, 0.2); color: #22632c; border: 1px solid rgba(35, 134, 54, 0.4); }
-        .absent { background: rgba(248, 81, 73, 0.2); color: var(--theme-error); border: 1px solid rgba(248, 81, 73, 0.4); }
-
-        /* Action Buttons */
-        .cert-btn {
-            text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
-            padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600;
-            background: var(--theme-button); color: white; margin-right: 6px; margin-bottom: 6px; transition: 0.2s;
-        }
-        .cert-btn:hover { background: var(--theme-button-hover); }
-        .cert-btn.disabled { opacity: 0.5; pointer-events: none; background: var(--theme-line); color: var(--theme-muted); }
-        
-        /* Header Buttons */
-        .btn-back { color: var(--theme-link); text-decoration: none; display: flex; align-items: center; gap: 6px; font-weight: 600; }
-        .btn-back:hover { text-decoration: underline; }
-
-        .btn-bulk {
-            background: var(--theme-button); color: white; text-decoration: none;
-            padding: 10px 20px; border-radius: 6px; font-weight: 700; font-size: 0.9rem;
-            display: flex; align-items: center; gap: 8px; border: 1px solid rgba(255,255,255,0.1);
-            transition: all 0.2s;
-        }
-        .btn-bulk:hover { background: var(--theme-button-hover); transform: translateY(-2px); }
-    </style>
-    <link rel="stylesheet" href="../assets/css/theme.css?v=<?= substr(hash_file('sha256', dirname(__DIR__, 1) . '/assets/css/theme.css'), 0, 12) ?>">
-</head>
 <body>
-    <?php require __DIR__ . '/partials/sidebar.php'; ?>
-
-<div class="container">
-    <header class="header">
-        <h1>Certificates</h1>
-        
-        <div style="display:flex; flex-wrap:wrap; gap:15px; align-items:center;">
-            <a href="print_bulk.php" target="_blank" class="btn-bulk">
-                <i data-lucide="printer" size="18"></i> Print certificates
-            </a>
-            <a href="index.php" class="btn-back"><i data-lucide="arrow-left" size="16"></i> Back to Dashboard</a>
-        </div>
-    </header>
-
-    <div class="table-wrapper">
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Team Name</th>
-                    <th>Status</th>
-                    <th>Individual Downloads</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach($teams as $team): ?>
-                <?php $attended = $team['attempt_count'] > 0; ?>
-                <tr>
-                    <td style="font-family:'monospace'; color:var(--theme-muted);">#<?= $team['id'] ?></td>
-                    <td><strong style="color:var(--theme-text);"><?= htmlspecialchars($team['team_name']) ?></strong></td>
-                    <td>
-                        <?php if($attended): ?>
-                            <span class="badge attended">ATTENDED</span>
-                        <?php else: ?>
-                            <span class="badge absent">ABSENT</span>
-                        <?php endif; ?>
-                    </td>
-                    <td>
-                        <a href="../print_certificate.php?role=leader&team_id=<?= $team['id'] ?>" target="_blank" class="cert-btn <?= !$attended ? 'disabled' : '' ?>">
-                            <i data-lucide="crown" size="12"></i> Leader
-                        </a>
-
-                        <?php if(!empty($team['m1_name'])): ?>
-                        <a href="../print_certificate.php?role=m1&team_id=<?= $team['id'] ?>" target="_blank" class="cert-btn <?= !$attended ? 'disabled' : '' ?>">
-                            <i data-lucide="user" size="12"></i> M1
-                        </a>
-                        <?php endif; ?>
-
-                        <?php if(!empty($team['m2_name'])): ?>
-                        <a href="../print_certificate.php?role=m2&team_id=<?= $team['id'] ?>" target="_blank" class="cert-btn <?= !$attended ? 'disabled' : '' ?>">
-                            <i data-lucide="user" size="12"></i> M2
-                        </a>
-                        <?php endif; ?>
-
-                        <?php if(!empty($team['m3_name'])): ?>
-                        <a href="../print_certificate.php?role=m3&team_id=<?= $team['id'] ?>" target="_blank" class="cert-btn <?= !$attended ? 'disabled' : '' ?>">
-                            <i data-lucide="user" size="12"></i> M3
-                        </a>
-                        <?php endif; ?>
-                    </td>
-                </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
-    </div>
-</div>
-
-<script>lucide.createIcons();</script>
+<?php require __DIR__ . '/partials/sidebar.php'; ?>
+<main class="container">
+    <h1>Certificates and attendance</h1>
+    <p>Mark each participant present or absent. Verified present participants can download their certificates.</p>
+    <?php if ($message !== ''): ?><p role="status"><?= htmlspecialchars($message) ?></p><?php endif; ?>
+    <?php if ($error !== ''): ?><p role="alert"><?= htmlspecialchars($error) ?></p><?php endif; ?>
+    <?php if ($available): ?>
+        <p><a class="site-button" href="print_bulk.php" target="_blank" rel="noopener noreferrer">Print verified certificates</a></p>
+        <?php if (!$teams): ?><p>No teams are registered.</p><?php endif; ?>
+        <?php foreach ($teams as $team): ?>
+            <?php
+            $id = (int) $team['id'];
+            $members = certificateRoster($team, $attendance[$id] ?? []);
+            $counts = array_count_values(array_column($members, 'status'));
+            ?>
+            <article id="team-<?= $id ?>">
+                <header>
+                    <strong><?= htmlspecialchars($team['team_name']) ?></strong>
+                    <small> · <?= $counts['present'] ?? 0 ?> present · <?= $counts['absent'] ?? 0 ?> absent · <?= $counts['unverified'] ?? 0 ?> awaiting verification</small>
+                </header>
+                <?php if (!$members): ?><p>No participants are listed.</p><?php else: ?>
+                <form method="post">
+                    <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
+                    <input type="hidden" name="team_id" value="<?= $id ?>">
+                    <input type="hidden" name="roster_version" value="<?= certificateRosterVersion($members) ?>">
+                    <div class="portal-table-wrap" role="region" aria-label="Participant attendance" tabindex="0">
+                        <table>
+                            <thead><tr><th>Participant</th><th>Attendance</th><th>Certificate</th></tr></thead>
+                            <tbody>
+                            <?php foreach ($members as $role => $member): ?>
+                                <tr>
+                                    <td><label for="attendance-<?= $id ?>-<?= $role ?>">
+                                        <?= htmlspecialchars($member['name']) ?> <small>(<?= $member['role'] ?>)</small>
+                                    </label></td>
+                                    <td><select id="attendance-<?= $id ?>-<?= $role ?>" name="attendance[<?= $role ?>]">
+                                        <?php foreach (CERTIFICATE_ATTENDANCE_LABELS as $value => $label): ?>
+                                            <option value="<?= $value ?>" <?= $member['status'] === $value ? 'selected' : '' ?>><?= $label ?></option>
+                                        <?php endforeach; ?>
+                                    </select></td>
+                                    <td>
+                                        <?php if ($member['status'] === 'present'): ?>
+                                            <a href="../print_certificate.php?team_id=<?= $id ?>&amp;role=<?= $role ?>" target="_blank" rel="noopener noreferrer">Open certificate</a>
+                                        <?php else: ?>
+                                            <?= CERTIFICATE_ATTENDANCE_LABELS[$member['status']] ?>
+                                        <?php endif; ?>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="help-actions">
+                        <button type="submit" name="action" value="present" class="help-secondary">Mark all present</button>
+                        <button type="submit" name="action" value="absent" class="help-secondary">Mark all absent</button>
+                        <button type="submit" name="action" value="save" class="site-button">Save attendance</button>
+                    </div>
+                </form>
+                <?php endif; ?>
+            </article>
+        <?php endforeach; ?>
+    <?php endif; ?>
+</main>
 </body>
 </html>

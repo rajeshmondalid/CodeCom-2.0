@@ -52,7 +52,7 @@ try {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Competition overview · <?= $siteName ?></title>
-    <link rel="icon" href="../images/logo.png">
+    <link rel="icon" type="image/webp" href="../images/codecom-logo.webp">
     <link rel="stylesheet" href="../assets/css/theme.css?v=<?= substr(hash_file('sha256', dirname(__DIR__, 1) . '/assets/css/theme.css'), 0, 12) ?>">
 </head>
 <body>
@@ -91,7 +91,7 @@ try {
                     <a href="add_team.php">Add a team</a>
                     <a href="manage_notices.php">Post a notice</a>
                     <a href="volunteers.php">Manage volunteer access</a>
-                    <a href="print_bulk.php">Print certificates</a>
+                    <a href="manage_certificates.php">Verify attendance and print certificates</a>
                     <a href="https://clarity.microsoft.com/projects/view/v85gjw0xvw/recordings" target="_blank" rel="noopener noreferrer">Clarity recordings</a>
                 </nav>
             </section>

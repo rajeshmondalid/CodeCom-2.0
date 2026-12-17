@@ -60,6 +60,16 @@ admin Queries page.
 
 Apply `007_help_desk_replies.sql` to enable admin replies and team notifications.
 
+Apply `012_exam_scoring.sql` after the exam monitoring migrations to enable
+exam-specific standings. The leaderboard awards 100 points per solved question
+and deducts 100 per tab switch, 50 per confirmed screenshot incident, and 20
+per confirmed copy or paste incident. In **Admin > Results**, review incidents,
+close the exam from the Exams page, then publish the official standings.
+
+Apply `013_certificate_attendance.sql` to enable manual attendance verification.
+In **Admin > Certificates**, mark each participant present or absent. Individual
+downloads and bulk printing are available for verified present participants.
+
 Apply `008_volunteer_registrations.sql` to collect volunteer applications. Admins
 can open or close applications, set an optional deadline in India Standard Time,
 and configure allowed colleges in Website Settings. Admins review submissions

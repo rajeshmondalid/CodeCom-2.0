@@ -1,6 +1,8 @@
 <?php
 session_start();
 require 'Admin/config.php';
+require __DIR__ . '/app/Site/certificate_attendance.php';
+header('Cache-Control: no-store');
 
 // 1. Security Check
 if (!isset($_SESSION['email'])) {
@@ -18,17 +20,18 @@ if (!$team) {
 }
 
 // 3. Define Team Members
-$members = [
-    'leader' => ['name' => $team['ld_name'], 'role' => 'Team Leader'],
-    'm1'     => ['name' => $team['m1_name'], 'role' => 'Member 1'],
-    'm2'     => ['name' => $team['m2_name'], 'role' => 'Member 2'],
-    'm3'     => ['name' => $team['m3_name'], 'role' => 'Member 3']
-];
+try {
+    $attendance = loadCertificateAttendance($pdo, (int) $team['id']);
+} catch (PDOException $exception) {
+    http_response_code(503);
+    exit('Certificate attendance is temporarily unavailable.');
+}
+$members = certificateRoster($team, $attendance[$team['id']] ?? []);
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="icon" type="image/png" href="images/logo.png">
+    <link rel="icon" type="image/webp" href="images/codecom-logo.webp">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Download Certificates // CodeCom</title>
@@ -64,22 +67,24 @@ $members = [
 <div class="container">
     <div class="header">
         <h1>Team certificates</h1>
-        <p>Select a member to view and download their certificate.</p>
+        <p>Certificates are available after an administrator confirms attendance.</p>
     </div>
 
     <div class="card">
         <?php foreach($members as $role_key => $data): ?>
-            <?php if(!empty($data['name'])): ?>
             <div class="member-item">
                 <div class="info">
                     <h3><?= htmlspecialchars($data['name']) ?></h3>
                     <span><?= htmlspecialchars($data['role']) ?></span>
                 </div>
-                <a href="print_certificate.php?team_id=<?= $team['id'] ?>&role=<?= $role_key ?>" target="_blank" rel="noopener noreferrer" class="download-btn">
+                <?php if ($data['status'] === 'present'): ?>
+                <a href="print_certificate.php?team_id=<?= (int) $team['id'] ?>&amp;role=<?= $role_key ?>" target="_blank" rel="noopener noreferrer" class="download-btn">
                     <i data-lucide="download" size="16"></i> Download
                 </a>
+                <?php else: ?>
+                    <span><?= CERTIFICATE_ATTENDANCE_LABELS[$data['status']] ?></span>
+                <?php endif; ?>
             </div>
-            <?php endif; ?>
         <?php endforeach; ?>
     </div>
 

@@ -8,13 +8,13 @@ $eventName = $isStaff ? 'CodeCom' : $siteName;
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $heading ?> · <?= $eventName ?></title>
-    <link rel="icon" href="<?= $assetPrefix ?>images/logo.png">
+    <link rel="icon" type="image/webp" href="<?= $assetPrefix ?>images/codecom-logo.webp">
     <link rel="stylesheet" href="<?= $assetPrefix ?>assets/css/theme.css?v=<?= substr(hash_file('sha256', dirname(__DIR__, 2) . '/assets/css/theme.css'), 0, 12) ?>">
     <link rel="stylesheet" href="<?= $assetPrefix ?>assets/css/signin.css?v=<?= substr(hash_file('sha256', dirname(__DIR__, 2) . '/assets/css/signin.css'), 0, 12) ?>">
 </head>
 <body class="access-page">
     <header class="access-mast">
-        <a href="<?= $assetPrefix ?>login.php"><img src="<?= $assetPrefix ?>images/logo.png" width="144" height="48" alt="CodeCom"></a>
+        <a href="<?= $assetPrefix ?>login.php"><img src="<?= $assetPrefix ?>images/codecom-logo.webp" width="144" height="48" alt="CodeCom"></a>
         <a href="<?= $assetPrefix ?>about.php">About CodeCom <span aria-hidden="true">↗</span></a>
     </header>
     <main class="access-layout">

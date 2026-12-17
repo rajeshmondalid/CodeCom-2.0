@@ -224,7 +224,7 @@ require __DIR__ . '/partials/common.php';
                     </label>
                 </div>
                 <label class="settings-toggle"><input type="checkbox" name="show_leaderboard_signals" value="1"
-                    <?= $settings['show_leaderboard_signals'] ? 'checked' : '' ?>> Show browser signal counts under team names</label>
+                    <?= $settings['show_leaderboard_signals'] ? 'checked' : '' ?>> Show each team its own screenshot signal count</label>
                 <label class="settings-toggle"><input type="checkbox" name="show_question_verdicts" value="1"
                     <?= $settings['show_question_verdicts'] ? 'checked' : '' ?>> Show attempted question titles and verdicts</label>
                 <p class="settings-hint">Admins can still review activity and submissions from the admin panel.</p>

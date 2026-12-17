@@ -31,7 +31,7 @@ $renderIcon = static function (string $icon): void {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($about['title']) ?></title>
-    <link rel="icon" type="image/png" href="images/logo.png">
+    <link rel="icon" type="image/webp" href="images/codecom-logo.webp">
     <link rel="stylesheet" href="assets/css/theme.css?v=<?= substr(hash_file('sha256', __DIR__ . '/assets/css/theme.css'), 0, 12) ?>">
 </head>
 <body class="participant-about">
@@ -41,7 +41,7 @@ $renderIcon = static function (string $icon): void {
         </nav>
 
         <section class="hero" aria-labelledby="about-title">
-            <img class="codecom-logo" src="images/logo.png" alt="" width="180" height="60">
+            <img class="codecom-logo" src="images/codecom-logo.webp" alt="" width="180" height="60">
             <h1 id="about-title"><?= htmlspecialchars($about['title']) ?></h1>
             <p><?= nl2br(htmlspecialchars($about['description'])) ?></p>
             <?php if ($about['website'] !== '' || $about['linkedin'] !== '' || $about['instagram'] !== ''): ?>

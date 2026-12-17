@@ -5,8 +5,7 @@
     </div>
     <div class="workspace-links" id="workspace-links">
         <div class="workspace-identity">
-            <span class="workspace-monogram" aria-hidden="true">&lt;/&gt;</span>
-            <div><strong>CodeCom</strong><small><?= htmlspecialchars($workspaceRole) ?></small></div>
+            <div><img class="workspace-logo" src="../images/codecom-logo.webp" alt="CodeCom" width="120" height="41"><small><?= htmlspecialchars($workspaceRole) ?></small></div>
         </div>
         <nav class="workspace-nav" aria-label="Portal pages">
             <?php foreach ($workspaceGroups as $group => $links): ?>

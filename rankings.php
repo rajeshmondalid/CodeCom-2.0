@@ -2,7 +2,7 @@
 require_once __DIR__ . '/Admin/config.php';
 require __DIR__ . '/app/Site/settings.php';
 require __DIR__ . '/problem_timing.php';
-require __DIR__ . '/app/Exam/monitor.php';
+require __DIR__ . '/app/Exam/scoring.php';
 session_start();
 header('Cache-Control: no-store');
 
@@ -16,6 +16,7 @@ if (!isset($_SESSION['email'])) {
     exit;
 }
 $viewerTeam = (int) ($_SESSION['team_id'] ?? 0);
+$viewerExam = (int) ($_SESSION['exam_id'] ?? 0);
 session_write_close();
 
 try {
@@ -30,37 +31,15 @@ try {
         exit('The participant leaderboard is currently hidden.');
     }
     $teams = [];
-    $problems = [];
-    $activeTimes = [];
+    $exams = [];
+    $examId = 0;
+    $official = false;
     if ($enabled) {
-        // Aggregate independently so activity and problem timings cannot multiply submission counts.
-        $teams = $pdo->query("SELECT t.id, t.team_name, t.ld_name, COALESCE(t.manual_score, 0) AS bonus,
-            COALESCE(s.attempts, 0) AS attempts, COALESCE(s.solved, 0) AS solved,
-            COALESCE(m.screenshot_signals, 0) AS screenshot_signals,
-            COALESCE(m.tab_incidents, 0) AS tab_incidents, COALESCE(m.cancelled, 0) AS cancelled
-            FROM teams t
-            LEFT JOIN (
-                SELECT team_id, COUNT(*) AS attempts,
-                    COUNT(DISTINCT CASE WHEN pass = 1 THEN question_id END) AS solved
-                FROM submissions GROUP BY team_id
-            ) s ON s.team_id = t.id
-            LEFT JOIN (" . examMonitorTotalsQuery() . ") m ON m.team_id = t.id")->fetchAll(PDO::FETCH_ASSOC);
-        foreach ($pdo->query("SELECT attempt.team_id, attempt.exam_id, attempt.question_id, attempt.accepted,
-            q.title AS question_title, e.title AS exam_title, p.active_seconds
-            FROM (
-                SELECT team_id, exam_id, question_id, MAX(CASE WHEN pass = 1 THEN 1 ELSE 0 END) AS accepted
-                FROM submissions GROUP BY team_id, exam_id, question_id
-            ) attempt
-            LEFT JOIN questions q ON q.id = attempt.question_id
-            LEFT JOIN exams e ON e.id = attempt.exam_id
-            LEFT JOIN exam_problem_active_time p ON p.team_id = attempt.team_id AND p.exam_id = attempt.exam_id
-                AND p.question_id = attempt.question_id AND p.solved_at IS NOT NULL AND attempt.accepted = 1
-            ORDER BY attempt.team_id, attempt.exam_id, attempt.question_id") as $problem) {
-            $id = $problem['team_id'];
-            $problems[$id][] = $problem;
-            if ($problem['active_seconds'] !== null) {
-                $activeTimes[$id][] = (int) $problem['active_seconds'];
-            }
+        $exams = $pdo->query('SELECT id, title FROM exams ORDER BY available DESC, id DESC')->fetchAll(PDO::FETCH_KEY_PAIR);
+        $requestedExam = filter_input(INPUT_GET, 'exam', FILTER_VALIDATE_INT) ?: $viewerExam;
+        $examId = isset($exams[$requestedExam]) ? $requestedExam : (int) array_key_first($exams);
+        if ($examId) {
+            ['official' => $official, 'teams' => $teams] = loadExamStandings($pdo, $examId);
         }
     }
 } catch (PDOException $error) {
@@ -69,75 +48,81 @@ try {
     exit('The leaderboard is temporarily unavailable.');
 }
 
-foreach ($teams as &$team) {
-    $team['accuracy'] = $team['attempts'] ? (int) round($team['solved'] / $team['attempts'] * 100) : 0;
-    $team['score'] = $team['solved'] * 100 + $team['accuracy'] + $team['bonus'];
+$placements = [1 => '1st', 2 => '2nd', 3 => '3rd'];
+$podium = [];
+foreach ($teams as $team) {
+    if ($team['rank'] !== null) {
+        $podium[$team['rank']][] = $team;
+    }
 }
-unset($team);
-usort($teams, static fn ($left, $right) =>
-    ($right['score'] <=> $left['score'])
-    ?: ($right['solved'] <=> $left['solved'])
-    ?: ($left['attempts'] <=> $right['attempts'])
-    ?: ($left['id'] <=> $right['id']));
+ksort($podium, SORT_NUMERIC);
+$podium = array_slice(array_values($podium), 0, count($placements));
 
 ob_start();
 ?>
-<div id="standings-data" data-refresh-seconds="<?= (int) $refreshSeconds ?>">
+<div id="standings-data" data-refresh-seconds="<?= (int) $refreshSeconds ?>" data-exam="<?= $examId ?>">
     <?php if (!$enabled): ?>
         <p class="rankings-empty">The participant leaderboard is currently hidden.</p>
     <?php elseif (!$teams): ?>
-        <p class="rankings-empty">No teams have registered yet.</p>
+        <p class="rankings-empty">No standings are available for this exam yet.</p>
     <?php else: ?>
-        <ol class="rankings-podium" aria-label="Top three teams">
-            <?php foreach (array_slice($teams, 0, 3) as $index => $team): ?>
-                <li>
-                    <span class="placement" aria-label="Rank <?= $index + 1 ?>">#<?= $index + 1 ?></span>
+        <div class="rankings-section-heading">
+            <?php if ($podium): ?><h2>Podium</h2><?php endif; ?>
+            <span class="rankings-status<?= $official ? ' is-official' : '' ?>"><?= $official ? 'Official results' : 'Provisional standings' ?></span>
+        </div>
+        <?php if ($podium): ?>
+        <ol class="rankings-podium" aria-label="Top three places">
+            <?php foreach ($podium as $index => $group): ?>
+                <?php $place = $index + 1; $team = $group[0]; ?>
+                <li data-place="<?= $place ?>">
+                    <?php if ($place === 1): ?><span class="podium-trophy" aria-hidden="true">&#127942;</span><?php endif; ?>
+                    <span class="placement"><?= $placements[$place] ?></span>
                     <div class="podium-team">
-                        <h2><?= htmlspecialchars($team['team_name']) ?></h2>
-                        <p><?= (int) $team['solved'] ?> solved &middot; <?= $team['accuracy'] ?>% accuracy</p>
+                        <h3><?= count($group) > 1 ? count($group) . ' teams tied' : htmlspecialchars($team['team_name']) ?></h3>
+                        <p><?= (int) $team['solved'] ?> solved &middot; <?= (int) $team['score'] ?> pts</p>
+                        <?php if ($team['rank'] !== $place): ?>
+                            <p>Overall rank #<?= (int) $team['rank'] ?></p>
+                        <?php endif; ?>
                     </div>
-                    <strong><?= $team['score'] ?> <small>pts</small></strong>
                 </li>
             <?php endforeach; ?>
         </ol>
+        <?php endif; ?>
         <section class="rankings-list" aria-labelledby="teams-heading">
             <h2 id="teams-heading">Team standings <small><?= count($teams) ?> teams</small></h2>
-            <?php foreach ($teams as $index => $team):
+            <?php foreach ($teams as $team):
                 $id = (int) $team['id'];
-                $recorded = $activeTimes[$id] ?? [];
-                $attempted = $problems[$id] ?? [];
+                $attempted = $team['problems'];
                 $ownTeam = $id === $viewerTeam;
             ?>
                 <details data-team="<?= $id ?>" class="rankings-team<?= $ownTeam ? ' own-team' : '' ?>">
                     <summary>
-                        <span class="rankings-place" aria-label="Rank <?= $index + 1 ?>">#<?= $index + 1 ?></span>
+                        <span class="rankings-place"<?= $team['rank'] === null ? ' aria-label="Unranked"' : '' ?>><?= $team['rank'] !== null ? '#' . $team['rank'] : '—' ?></span>
                         <span class="rankings-identity">
                             <strong><?= htmlspecialchars($team['team_name']) ?></strong>
                             <?= $ownTeam ? '<span class="own-label">Your team</span>' : '' ?>
                             <?php if ($team['ld_name'] !== ''): ?><small><?= htmlspecialchars($team['ld_name']) ?></small><?php endif; ?>
-                            <?php if ($showSignals): ?>
-                            <span class="team-signals">
-                                <span>Screenshot signals <b><?= (int) $team['screenshot_signals'] ?></b></span>
-                                <span>Tab switches <b><?= (int) $team['tab_incidents'] ?></b></span>
-                                <?php if ($team['cancelled']): ?><span>Cancelled <b><?= (int) $team['cancelled'] ?></b></span><?php endif; ?>
-                            </span>
-                            <?php endif; ?>
+                            <?php if ($team['cancelled']): ?><small>Attempt cancelled</small><?php endif; ?>
                         </span>
-                        <span class="rankings-metric"><b><?= (int) $team['solved'] ?> / <?= count($attempted) ?></b><small>Solved / attempted</small></span>
-                        <span class="rankings-metric"><b><?= $team['accuracy'] ?>%</b><small>Accuracy</small></span>
+                        <span class="rankings-metric rankings-secondary"><b><?= (int) $team['solved'] ?></b><small>Solved</small></span>
+                        <span class="rankings-metric rankings-secondary"><b><?= $team['earned'] ?></b><small>Earned</small></span>
                         <span class="rankings-metric rankings-score"><b><?= $team['score'] ?></b><small>Points</small></span>
                         <span class="rankings-chevron" aria-hidden="true"></span>
                     </summary>
                     <div class="team-results">
                         <dl class="team-result-totals">
-                            <div><dt>Submissions</dt><dd><?= (int) $team['attempts'] ?></dd></div>
-                            <div><dt>Bonus points</dt><dd><?= (int) $team['bonus'] ?></dd></div>
-                            <div><dt>Active solve time</dt>
-                                <dd><?= $recorded ? formatSolveDuration(array_sum($recorded)) : 'Not recorded' ?></dd>
-                                <?php if ($recorded && count($recorded) < $team['solved']): ?>
-                                    <dd class="rankings-muted"><?= count($recorded) ?> of <?= (int) $team['solved'] ?> timed</dd>
-                                <?php endif; ?>
-                            </div>
+                            <div><dt>Earned points</dt><dd><?= $team['earned'] ?> from <?= $team['solved'] ?> solved</dd></div>
+                            <div><dt>Tab switches</dt><dd><?= $team['penalties']['tab'] ?> &times; &minus;100</dd></div>
+                            <div><dt>Confirmed screenshots</dt><dd><?= $team['penalties']['screenshot'] ?> &times; &minus;50</dd></div>
+                            <div><dt>Confirmed copy/paste</dt><dd><?= $team['penalties']['clipboard'] ?> &times; &minus;20</dd></div>
+                            <div><dt>Total deducted</dt><dd><?= $team['deducted'] ?></dd></div>
+                            <div><dt>Time to last solve</dt><dd><?= formatSolveDuration($team['last_solve']) ?></dd></div>
+                            <?php if ($ownTeam && !$official && $team['pending']): ?>
+                                <div><dt>Pending review</dt><dd><?= $team['pending'] ?></dd></div>
+                            <?php endif; ?>
+                            <?php if ($ownTeam && $showSignals): ?>
+                                <div><dt>Screenshot signals recorded</dt><dd><?= $team['screenshot_signals'] ?? 0 ?></dd></div>
+                            <?php endif; ?>
                         </dl>
                         <?php if ($showVerdicts): ?>
                         <h3>Attempted questions</h3>
@@ -149,11 +134,10 @@ ob_start();
                                     <li>
                                         <div>
                                             <strong><?= htmlspecialchars($problem['question_title'] ?? 'Question #' . $problem['question_id']) ?></strong>
-                                            <small><?= htmlspecialchars($problem['exam_title'] ?? 'Exam #' . $problem['exam_id']) ?></small>
                                         </div>
                                         <div class="question-outcome">
                                             <span class="verdict <?= $problem['accepted'] ? 'accepted' : 'not-accepted' ?>"><?= $problem['accepted'] ? 'Accepted' : 'Not accepted' ?></span>
-                                            <?php if ($problem['active_seconds'] !== null): ?>
+                                            <?php if ($problem['accepted'] && $problem['active_seconds'] !== null): ?>
                                                 <small><?= formatSolveDuration((int) $problem['active_seconds']) ?></small>
                                             <?php endif; ?>
                                         </div>
@@ -178,34 +162,52 @@ if ($fragment) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="icon" type="image/png" href="images/logo.png">
+    <link rel="icon" type="image/webp" href="images/codecom-logo.webp">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Leaderboard // <?= $siteName ?></title>
     <link rel="stylesheet" href="assets/css/theme.css?v=<?= substr(hash_file('sha256', __DIR__ . '/assets/css/theme.css'), 0, 12) ?>">
+    <link rel="stylesheet" href="assets/css/leaderboard.css?v=<?= substr(hash_file('sha256', __DIR__ . '/assets/css/leaderboard.css'), 0, 12) ?>">
     <?php if ($enabled): ?><script src="assets/js/leaderboard.js?v=<?= hash_file('sha256', __DIR__ . '/assets/js/leaderboard.js') ?>" defer></script><?php endif; ?>
 </head>
 <body class="live-rankings">
     <nav class="rankings-nav" aria-label="Portal navigation">
-        <a href="index.php"><?= $siteName ?></a>
-        <a href="index.php">Back to dashboard</a>
+        <a class="rankings-brand" href="index.php" aria-label="<?= $siteName ?> dashboard"><img src="images/codecom-logo.webp" alt="" width="128" height="44"></a>
+        <a href="index.php"><span aria-hidden="true">&larr; </span>Dashboard</a>
     </nav>
     <main>
         <header class="rankings-header">
-            <div>
-                <img class="codecom-logo" src="images/logo.png" alt="CodeCom" width="144" height="48">
+            <div class="rankings-intro">
                 <h1>Leaderboard</h1>
-                <?php if ($enabled): ?><p>Score = 100 points per solve + accuracy percentage + bonus.</p><?php endif; ?>
+                <?php if ($examId): ?><p><?= htmlspecialchars($exams[$examId]) ?></p><?php endif; ?>
             </div>
-            <?php if ($enabled): ?><div class="rankings-refresh">
-                <p id="standings-status" role="status">Refreshes every <?= (int) $refreshSeconds ?> seconds</p>
-                <button id="refresh-standings" type="button">Refresh now</button>
-            </div><?php endif; ?>
+            <?php if ($enabled): ?>
+            <dl class="rankings-rules" aria-label="Scoring rules">
+                <div><dt>Solved question</dt><dd>+100</dd></div>
+                <div><dt>Tab switch</dt><dd>&minus;100</dd></div>
+                <div><dt>Confirmed screenshot</dt><dd>&minus;50</dd></div>
+                <div><dt>Confirmed copy or paste</dt><dd>&minus;20</dd></div>
+            </dl>
+            <?php endif; ?>
         </header>
         <?php if ($enabled): ?>
-            <p class="rankings-note">Expand a team to see <?= $showVerdicts ? 'submitted questions, verdicts, and' : 'its' ?> solve time.
-                <?php if ($showSignals): ?>Browser counts include previous attempts. Tab-switch counts include other times the exam was hidden. Screenshot signals are shortcuts received by the browser.<?php endif; ?>
-            </p>
+            <div class="rankings-toolbar">
+            <?php if ($exams): ?>
+                <form method="get" class="rankings-exam-form">
+                    <label for="rankings-exam">Exam</label>
+                    <select id="rankings-exam" name="exam">
+                        <?php foreach ($exams as $id => $title): ?>
+                            <option value="<?= (int) $id ?>" <?= (int) $id === $examId ? 'selected' : '' ?>><?= htmlspecialchars($title) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <button type="submit">View standings</button>
+                </form>
+            <?php endif; ?>
+            <div class="rankings-refresh">
+                <p id="standings-status" role="status">Refreshes every <?= (int) $refreshSeconds ?> seconds</p>
+                <button id="refresh-standings" type="button" aria-label="Refresh standings"><span aria-hidden="true">&#8635;</span> Refresh</button>
+            </div>
+            </div>
         <?php endif; ?>
         <?= $board ?>
     </main>

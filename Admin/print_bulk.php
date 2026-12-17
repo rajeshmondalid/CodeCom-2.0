@@ -4,6 +4,8 @@ $batch_size = 20; // Number of teams per batch (Prevent browser crash)
 
 session_start();
 include 'config.php';
+require dirname(__DIR__) . '/app/Site/certificate_attendance.php';
+header('Cache-Control: no-store');
 
 // 2. Security Check
 if (!isset($_SESSION['admin_email'])) {
@@ -13,41 +15,40 @@ if (!isset($_SESSION['admin_email'])) {
 // 3. Handle Batching
 $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
 if ($page < 1) $page = 1;
-$offset = ($page - 1) * $batch_size;
-
-// 4. Fetch Total Count (For Pagination)
-$count_sql = "SELECT COUNT(DISTINCT t.id) FROM teams t 
-              JOIN submissions s ON t.id = s.team_id";
-$total_teams = $pdo->query($count_sql)->fetchColumn();
-$total_pages = ceil($total_teams / $batch_size);
-
-// 5. Fetch Current Batch
-$sql = "SELECT DISTINCT t.* FROM teams t 
-        JOIN submissions s ON t.id = s.team_id 
-        ORDER BY t.id ASC 
-        LIMIT :limit OFFSET :offset";
-
 try {
-    $stmt = $pdo->prepare($sql);
-    $stmt->bindValue(':limit', $batch_size, PDO::PARAM_INT);
-    $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
-    $stmt->execute();
-    $teams = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $attendance = loadCertificateAttendance($pdo);
+    $rosters = [];
+    $candidates = $pdo->query("SELECT t.* FROM teams t WHERE EXISTS (
+        SELECT 1 FROM certificate_attendance a WHERE a.team_id = t.id AND a.attendance_status = 'present'
+    ) ORDER BY t.id");
+    foreach ($candidates as $team) {
+        $members = array_filter(certificateRoster($team, $attendance[$team['id']] ?? []),
+            static fn ($member) => $member['status'] === 'present');
+        if ($members) {
+            $rosters[] = $members;
+        }
+    }
 } catch (PDOException $e) {
-    die('The database operation could not be completed.');
+    http_response_code(503);
+    exit('Certificate attendance is temporarily unavailable.');
 }
 
+$total_teams = count($rosters);
 if ($total_teams === 0) {
     die("<div style='text-align:center; padding:50px; font-family:sans-serif;'>
-            <h2>No Attended Teams Found</h2>
-            <p>Only teams who have submitted code will appear here.</p>
+            <h2>No verified attendance yet</h2>
+            <p>Mark participants present before printing certificates.</p>
          </div>");
 }
+$total_pages = (int) ceil($total_teams / $batch_size);
+$page = min($page, $total_pages);
+$offset = ($page - 1) * $batch_size;
+$batch = array_slice($rosters, $offset, $batch_size);
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="icon" type="image/png" href="../images/logo.png">
+    <link rel="icon" type="image/webp" href="../images/codecom-logo.webp">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Bulk Print (Page <?= $page ?>)</title>
@@ -80,7 +81,7 @@ if ($total_teams === 0) {
     <div class="controls-bar no-print">
         <div class="status">
             Batch <strong><?= $page ?> / <?= $total_pages ?></strong> 
-            <span style="font-size:0.8rem; color:#8b949e; margin-left:10px;">(Printing Teams <?= $offset + 1 ?> - <?= $offset + count($teams) ?>)</span>
+            <span style="font-size:0.8rem; color:#8b949e; margin-left:10px;">(Printing Teams <?= $offset + 1 ?> - <?= $offset + count($batch) ?>)</span>
         </div>
         
         <div style="display:flex; gap:10px;">
@@ -103,16 +104,8 @@ if ($total_teams === 0) {
     <div class="no-print" style="height:90px;"></div>
 
     <?php 
-    foreach($teams as $team): 
-        $members = [
-            ['name' => $team['ld_name'], 'dept' => $team['ld_dept']],
-            ['name' => $team['m1_name'], 'dept' => $team['m1_dept']],
-            ['name' => $team['m2_name'], 'dept' => $team['m2_dept']],
-            ['name' => $team['m3_name'], 'dept' => $team['m3_dept']]
-        ];
-
+    foreach($batch as $members):
         foreach($members as $m): 
-            if(empty($m['name'])) continue; 
             $name = htmlspecialchars($m['name']);
             $dept = htmlspecialchars($m['dept']);
     ?>

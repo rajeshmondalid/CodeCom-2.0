@@ -75,7 +75,7 @@ $active_notice = $noticeStmt->fetch(PDO::FETCH_ASSOC);
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="icon" type="image/png" href="images/logo.png">
+    <link rel="icon" type="image/webp" href="images/codecom-logo.webp">
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Dashboard // <?= $siteName ?></title>
@@ -100,7 +100,7 @@ $active_notice = $noticeStmt->fetch(PDO::FETCH_ASSOC);
 
 <nav class="dashboard-nav" aria-label="Participant navigation">
     <a class="dashboard-brand" href="index.php" aria-current="page">
-        <img src="images/participant-logo.webp" alt="" width="494" height="170">
+        <img src="images/codecom-logo.webp" alt="" width="494" height="170">
         <span class="dashboard-brand-text">
             <strong><?= $siteName ?></strong>
             <?php if ($siteSettings['site_subtitle'] !== ''): ?>

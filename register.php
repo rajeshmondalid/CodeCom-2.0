@@ -207,7 +207,7 @@ function registrationField(string $key, array $fields, array $values, array $fie
 <!DOCTYPE html>
 <html lang="en" data-theme="light" class="registration-page">
 <head>
-    <link rel="icon" type="image/png" href="images/logo.png">
+    <link rel="icon" type="image/webp" href="images/codecom-logo.webp">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Team registration // <?= $siteName ?></title>
@@ -222,7 +222,7 @@ function registrationField(string $key, array $fields, array $values, array $fie
         <?php endif; ?>
     </nav>
     <header>
-        <img class="codecom-logo" src="images/logo.png" alt="CodeCom" width="180" height="60">
+        <img class="codecom-logo" src="images/codecom-logo.webp" alt="CodeCom" width="180" height="60">
         <h1>Team registration</h1>
         <?php if (!$success && $registrationOpen && $settings['registration_intro'] !== ''): ?>
             <p><?= htmlspecialchars($settings['registration_intro']) ?></p>

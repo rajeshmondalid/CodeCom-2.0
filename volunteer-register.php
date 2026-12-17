@@ -131,7 +131,7 @@ $deadlineLabel = $deadline?->format('j F Y, g:i A') . ' IST';
 <!DOCTYPE html>
 <html lang="en" data-theme="light" class="registration-page volunteer-registration-page">
 <head>
-    <link rel="icon" type="image/png" href="images/logo.png">
+    <link rel="icon" type="image/webp" href="images/codecom-logo.webp">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Volunteer registration // <?= $siteName ?></title>
@@ -144,7 +144,7 @@ $deadlineLabel = $deadline?->format('j F Y, g:i A') . ' IST';
         <a href="register.php">Team registration</a>
     </nav>
     <header>
-        <img class="codecom-logo" src="images/logo.png" alt="CodeCom" width="180" height="60">
+        <img class="codecom-logo" src="images/codecom-logo.webp" alt="CodeCom" width="180" height="60">
         <h1>Volunteer registration</h1>
         <p>Join the CodeCom volunteer team.</p>
         <?php if ($registrationOpen && !$success && $deadline): ?>
