@@ -20,7 +20,7 @@ require __DIR__ . '/partials/common.php';
 <main class="volunteers-content">
     <header class="volunteers-heading portal-heading-row">
         <div><h1>Volunteers</h1><p>Manage volunteer profiles and feature permissions.</p></div>
-        <a href="settings.php#volunteers">Registration settings</a>
+        <div><a href="volunteer_attendance.php">Organizer attendance</a> · <a href="settings.php#volunteers">Registration settings</a></div>
     </header>
     <?php if (!empty($_SESSION['volunteer_saved'])): unset($_SESSION['volunteer_saved']); ?>
         <p class="volunteers-message" role="status">Volunteer saved.</p>

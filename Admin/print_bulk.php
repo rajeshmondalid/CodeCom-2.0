@@ -44,6 +44,7 @@ $total_pages = (int) ceil($total_teams / $batch_size);
 $page = min($page, $total_pages);
 $offset = ($page - 1) * $batch_size;
 $batch = array_slice($rosters, $offset, $batch_size);
+$cert = $pdo->query('SELECT * FROM certificate_config WHERE id = 1')->fetch(PDO::FETCH_ASSOC) ?: [];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -55,7 +56,7 @@ $batch = array_slice($rosters, $offset, $batch_size);
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Great+Vibes&family=Montserrat:wght@400;500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="../assets/css/certificate.css?v=<?= substr(hash_file('sha256', dirname(__DIR__) . '/assets/css/certificate.css'), 0, 12) ?>">
     <style>
@@ -106,51 +107,11 @@ $batch = array_slice($rosters, $offset, $batch_size);
     <?php 
     foreach($batch as $members):
         foreach($members as $m): 
-            $name = htmlspecialchars($m['name']);
-            $dept = htmlspecialchars($m['dept']);
+            $student_name = $m['name'];
+            $student_dept = $m['dept'];
     ?>
 
-    <div class="page-container">
-        <div class="corner-shape tl-1"></div><div class="corner-shape tl-2"></div>
-        <div class="corner-shape tr-1"></div><div class="corner-shape tr-2"></div>
-        <div class="corner-shape bl-1"></div><div class="corner-shape bl-2"></div>
-        <div class="corner-shape br-1"></div><div class="corner-shape br-2"></div>
-
-        <div class="content-layer">
-            <div class="header-logos">
-                <div class="logo-placeholder logo-left"><img src="https://mic.gov.in/assets/img/MIC-Big.png" alt="MoE"></div>
-                <div class="logo-placeholder logo-center"><img src="https://skf.edu.in/images/skf-newlogo-new1.jpg?v=3" alt="SKF"></div>
-                <div class="logo-placeholder logo-right"><img src="https://iic.mic.gov.in/assets/img/iic-logo.png" alt="IIC"></div>
-            </div>
-
-            <h1 class="title-main">Certificate</h1>
-            <div class="title-sub">of Achievement</div>
-            <div class="presented-text">This Certificate is Presented To</div>
-            <div class="student-name"><?= $name ?></div>
-
-            <p class="body-text">
-                for Participating in the <strong>CODECOM26</strong> Coding Competition, organized by <br>
-                <strong>Supreme Knowledge Foundation</strong>, as a 
-                <span style="border-bottom:1px solid #000; padding:0 10px; font-weight:700;"><?= $dept ?></span> student, held on <br>
-                <strong>25th January 2026</strong> at <strong>Mankundu</strong>.
-            </p>
-            <div class="appreciation">we appreciate his/her achievement</div>
-
-            <div class="footer">
-                <div class="signature-block">
-                    <div class="sig-placeholder">D. Sarkar</div>
-                    <span class="sig-name">Prof. (Dr.) Dhrubasish Sarkar</span>
-                    <span class="sig-title">Department Chair | CSE & IT Studies<br>Supreme Knowledge Foundation</span>
-                </div>
-                <div class="wreath-container"><span>&#127894;</span></div>
-                <div class="signature-block">
-                    <div class="sig-placeholder">Sayon Ghosh</div>
-                    <span class="sig-name">Prof. Sayon Ghosh</span>
-                    <span class="sig-title">Convener, IIC(SKFGI)</span>
-                </div>
-            </div>
-        </div>
-    </div>
+    <?php require dirname(__DIR__) . '/app/Site/certificate_template.php'; ?>
     <?php endforeach; ?>
     <?php endforeach; ?>
 

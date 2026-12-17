@@ -1,7 +1,14 @@
 <?php
 require_once dirname(__DIR__) . '/Admin/config.php';
 require dirname(__DIR__) . '/app/Volunteer/access.php';
+require dirname(__DIR__) . '/app/Volunteer/certificate_attendance.php';
 $volunteer = requireVolunteer($pdo);
+$certificateStatus = null;
+try {
+    $certificateStatus = volunteerCertificateAttendance($pdo, (int) $volunteer['id']);
+} catch (PDOException $exception) {
+    error_log('Volunteer certificate status unavailable: ' . $exception->getCode());
+}
 $catalog = volunteerFeatureCatalog();
 $pageTitle = 'Volunteer dashboard';
 $statTables = [
@@ -27,6 +34,20 @@ require __DIR__ . '/partials/header.php';
         <h1>Volunteer workspace</h1>
     </div>
 </header>
+
+<article>
+    <h2>Organizer certificate</h2>
+    <?php if ($certificateStatus === 'present'): ?>
+        <p>Attendance verified. Open your certificate to print it or save it as a PDF.</p>
+        <a class="site-button" href="../print_organizer_certificate.php">Open certificate</a>
+    <?php elseif ($certificateStatus === 'absent'): ?>
+        <p>Your attendance was marked not present.</p>
+    <?php elseif ($certificateStatus === null): ?>
+        <p>Certificate status is temporarily unavailable.</p>
+    <?php else: ?>
+        <p>Your certificate will be available once an administrator verifies your attendance.</p>
+    <?php endif; ?>
+</article>
 
 <?php if (!$volunteer['permission_list']): ?>
     <article class="portal-empty">

@@ -55,13 +55,13 @@ function volunteerGrants(mixed $selected): array
     return $grants;
 }
 
-function requireVolunteer(PDO $pdo, ?string $feature = null): array
+function requireVolunteer(PDO $pdo, ?string $feature = null, string $loginUrl = '../Admin/login.php'): array
 {
     if (session_status() !== PHP_SESSION_ACTIVE) {
         session_start();
     }
     if (empty($_SESSION['volunteer_id'])) {
-        header('Location: ../Admin/login.php?portal=volunteer');
+        header('Location: ' . $loginUrl . '?portal=volunteer');
         exit;
     }
 
@@ -73,7 +73,7 @@ function requireVolunteer(PDO $pdo, ?string $feature = null): array
     if (!$volunteer || $volunteer['portal_status'] !== 'active'
         || !hash_equals(hash('sha256', $volunteer['password_hash']), $_SESSION['volunteer_credential'] ?? '')) {
         unset($_SESSION['volunteer_id'], $_SESSION['volunteer_credential']);
-        header('Location: ../Admin/login.php?error=' . urlencode('Please sign in again to access the volunteer portal.'));
+        header('Location: ' . $loginUrl . '?portal=volunteer&error=' . urlencode('Please sign in again to access the volunteer portal.'));
         exit;
     }
 

@@ -85,6 +85,7 @@ require __DIR__ . '/partials/common.php';
 <main class="container">
     <h1>Certificates and attendance</h1>
     <p>Mark each participant present or absent. Verified present participants can download their certificates.</p>
+    <p><a href="volunteer_attendance.php">Verify organizer attendance</a></p>
     <?php if ($message !== ''): ?><p role="status"><?= htmlspecialchars($message) ?></p><?php endif; ?>
     <?php if ($error !== ''): ?><p role="alert"><?= htmlspecialchars($error) ?></p><?php endif; ?>
     <?php if ($available): ?>

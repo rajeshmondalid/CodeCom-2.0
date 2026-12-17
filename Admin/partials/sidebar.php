@@ -14,7 +14,7 @@ $workspaceGroups = [
         ['Exam activity', 'exam_activity.php', ['exam_activity.php', 'delete_attempt.php']],
         ['Help desk', 'queries.php', ['queries.php']],
         ['Notices', 'manage_notices.php', ['manage_notices.php']],
-        ['Certificates', 'manage_certificates.php', ['manage_certificates.php', 'print_bulk.php']],
+        ['Certificates', 'manage_certificates.php', ['manage_certificates.php', 'print_bulk.php', 'volunteer_attendance.php']],
     ],
     'Administration' => [
         ['Volunteer access', 'volunteers.php', ['volunteers.php', 'edit_volunteer.php']],

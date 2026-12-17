@@ -82,6 +82,8 @@ testing the hosted judge.
 Administrators and volunteers use the same entry point: `Admin/login.php`. The administrator account is sent to the admin dashboard; an approved volunteer is sent to `Volunteer/index.php` and receives a separate, restricted session.
 
 Before using volunteer access, apply migrations `008_volunteer_registrations.sql` and `009_volunteer_portal_access.sql` in order. In **Admin > Volunteer applications**, set an account to **Active**, choose a role name, select its feature permissions, and save. Volunteers sign in with the email and password submitted on the volunteer registration form.
+
+Apply `014_volunteer_certificate_attendance.sql` for organizer certificates. Open **Admin > Volunteers > Organizer attendance** and mark the volunteer **Present**. The volunteer can then open the certificate from their workspace and save it as a PDF through the print dialog. The certificate uses the event details, logos, and signatures from **Certificate Settings**.
 ### Administrator sign-in
 
 Before deploying, apply `database/migrations/011_rate_limits.sql`. Team Run and Submit share five requests per rolling 60 seconds. Team and staff login each allow ten attempts per email per five minutes, with a shared ceiling of sixty per source IP per five minutes. Limits use MySQL and return HTTP 429 with Retry-After.
