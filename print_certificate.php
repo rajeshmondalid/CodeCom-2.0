@@ -49,4 +49,10 @@ $student_name = $member['name'];
 $student_dept = $member['dept'];
 
 $cert = $pdo->query('SELECT * FROM certificate_config WHERE id = 1')->fetch(PDO::FETCH_ASSOC) ?: [];
+require __DIR__ . '/app/Site/certificate_qr.php';
+$certificateQr = certificateQrImage(certificateQrPayload($cert, $member, [
+    'id' => $team_id,
+    'name' => $team['team_name'],
+    'roster' => certificateRoster($team),
+], certificateExamResults($pdo)));
 require __DIR__ . '/app/Site/certificate_print_page.php';

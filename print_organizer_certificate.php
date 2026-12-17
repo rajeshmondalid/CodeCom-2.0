@@ -24,4 +24,10 @@ $cert['title_sub'] = 'of Appreciation';
 $student_name = $volunteer['full_name'];
 $student_dept = $volunteer['role_name'];
 $isOrganizerCertificate = true;
+require __DIR__ . '/app/Site/certificate_qr.php';
+$certificateQr = certificateQrImage(certificateQrPayload($cert, [
+    'name' => $student_name,
+    'role' => $volunteer['role_name'],
+    'dept' => $volunteer['department'],
+]));
 require __DIR__ . '/app/Site/certificate_print_page.php';

@@ -5,6 +5,7 @@ $batch_size = 20; // Number of teams per batch (Prevent browser crash)
 session_start();
 include 'config.php';
 require dirname(__DIR__) . '/app/Site/certificate_attendance.php';
+require dirname(__DIR__) . '/app/Site/certificate_qr.php';
 header('Cache-Control: no-store');
 
 // 2. Security Check
@@ -22,10 +23,11 @@ try {
         SELECT 1 FROM certificate_attendance a WHERE a.team_id = t.id AND a.attendance_status = 'present'
     ) ORDER BY t.id");
     foreach ($candidates as $team) {
-        $members = array_filter(certificateRoster($team, $attendance[$team['id']] ?? []),
+        $roster = certificateRoster($team, $attendance[$team['id']] ?? []);
+        $members = array_filter($roster,
             static fn ($member) => $member['status'] === 'present');
         if ($members) {
-            $rosters[] = $members;
+            $rosters[] = ['id' => $team['id'], 'name' => $team['team_name'], 'roster' => $roster, 'members' => $members];
         }
     }
 } catch (PDOException $e) {
@@ -45,6 +47,7 @@ $page = min($page, $total_pages);
 $offset = ($page - 1) * $batch_size;
 $batch = array_slice($rosters, $offset, $batch_size);
 $cert = $pdo->query('SELECT * FROM certificate_config WHERE id = 1')->fetch(PDO::FETCH_ASSOC) ?: [];
+$certificateResults = certificateExamResults($pdo);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -105,10 +108,11 @@ $cert = $pdo->query('SELECT * FROM certificate_config WHERE id = 1')->fetch(PDO:
     <div class="no-print" style="height:90px;"></div>
 
     <?php 
-    foreach($batch as $members):
-        foreach($members as $m): 
+    foreach ($batch as $team):
+        foreach ($team['members'] as $m):
             $student_name = $m['name'];
             $student_dept = $m['dept'];
+            $certificateQr = certificateQrImage(certificateQrPayload($cert, $m, $team, $certificateResults));
     ?>
 
     <?php require dirname(__DIR__) . '/app/Site/certificate_template.php'; ?>

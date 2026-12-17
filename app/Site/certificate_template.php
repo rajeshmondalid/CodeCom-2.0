@@ -42,6 +42,16 @@ $details = array_filter([
             <?php endif; ?>
         </div>
 
-        <?php require __DIR__ . '/certificate_signatures.php'; ?>
+        <div class="certificate-proof">
+            <div class="certificate-signatures">
+                <?php require __DIR__ . '/certificate_signatures.php'; ?>
+            </div>
+            <?php if (!empty($certificateQr)): ?>
+                <figure class="certificate-qr">
+                    <img src="<?= htmlspecialchars($certificateQr) ?>" alt="QR code with certificate details" width="146" height="146">
+                    <figcaption>Scan for details</figcaption>
+                </figure>
+            <?php endif; ?>
+        </div>
     </div>
 </section>

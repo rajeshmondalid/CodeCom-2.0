@@ -66,7 +66,7 @@ function requireVolunteer(PDO $pdo, ?string $feature = null, string $loginUrl = 
     }
 
     header('Cache-Control: no-store');
-    $statement = $pdo->prepare('SELECT id, full_name, email, role_name, permissions, portal_status, password_hash
+    $statement = $pdo->prepare('SELECT id, full_name, email, department, role_name, permissions, portal_status, password_hash
         FROM volunteer_registrations WHERE id = ? LIMIT 1');
     $statement->execute([(int) $_SESSION['volunteer_id']]);
     $volunteer = $statement->fetch(PDO::FETCH_ASSOC);
