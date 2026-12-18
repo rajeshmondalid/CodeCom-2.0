@@ -1,0 +1,69 @@
+CodeCom SKF Use and Contribution License
+
+Copyright (c) 2026 HyprDevs Software Solutions.
+All rights reserved except as expressly granted below.
+
+1. Scope
+
+This license applies to the original CodeCom source code, documentation, and
+other materials distributed under this license, including modified versions
+and contributions incorporated into the project (the Software), to the extent
+the applicable rights holders have authorized these terms. It does not revoke
+Apache License 2.0 permissions for previously released material or restrict
+any rights separately granted under Apache License 2.0.
+
+2. Use by Supreme Knowledge Foundation
+
+Supreme Knowledge Foundation (SKF) may install, host, operate, copy, and modify
+the Software for its own educational, administrative, and event activities.
+SKF may allow its staff, volunteers, participants, and service providers to
+access or operate SKF's installation solely for those SKF activities. A
+service provider may host or maintain the Software on SKF's behalf and under
+its direction. This permission does not give those parties an independent
+right to deploy the Software for themselves or another organization.
+
+3. Public contributions
+
+Anyone may inspect, clone, fork, modify, and run a development copy of the
+Software solely to prepare, test, review, or submit contributions to the
+official CodeCom project. Development copies and forks may be shared to the
+extent needed for that contribution process. Keep this license and existing
+copyright and attribution notices with those copies. This permission does
+not authorize operating the Software for another organization or offering a
+fork as a separate product or service.
+
+4. Sales and other deployments
+
+No recipient may sell, resell, rent, sublicense for payment, or commercially
+distribute the Software or a modified version of it. No recipient may offer
+the Software as a paid product or hosted service. An organization other than
+SKF may not deploy or operate the Software, whether for payment or free of
+charge, except for the limited contribution and SKF service-provider
+permissions above. Uses outside these permissions require separate written
+permission from the relevant copyright holders. Paying for infrastructure or
+maintenance solely for an SKF installation does not grant the provider any
+independent rights to the Software.
+
+5. Contribution terms
+
+By intentionally submitting a contribution for inclusion, you confirm you
+have permission to submit it under these terms. You retain copyright in your
+contribution and grant the CodeCom maintainers a worldwide, perpetual,
+irrevocable, non-exclusive, royalty-free license to use, reproduce, modify,
+and distribute it as part of CodeCom under this license. You also grant SKF
+and other recipients the rights stated in Sections 2 and 3, as applicable,
+subject to Section 4. No copyright ownership is transferred.
+
+6. Third-party material and branding
+
+Third-party materials remain subject to their own terms. The licenses and
+notices included with bundled libraries continue to apply to those libraries.
+This license grants no independent rights in any party's name, logo, or
+trademark.
+
+7. Warranty
+
+The Software is provided "as is", without warranties of any kind, express or
+implied, to the extent permitted by applicable law. To that extent, the
+copyright holders and contributors are not liable for damages arising from
+the Software or its use.
