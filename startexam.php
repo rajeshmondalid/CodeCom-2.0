@@ -83,24 +83,32 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         http_response_code(403);
         exit('This exam has already been attempted.');
     }
-    // A reset grants one fresh timed attempt for this team, provided the exam is enabled.
-    $retryQuery = $pdo->prepare('SELECT attempt_id FROM exam_monitor_history
-        WHERE team_id = ? AND exam_id = ? AND retry_used_at IS NULL
+    // Freeze the balance at termination, or at reset if the attempt was still running.
+    $retryQuery = $pdo->prepare('SELECT attempt_id, retry_used_at,
+            COALESCE(GREATEST(0, TIMESTAMPDIFF(SECOND,
+                LEAST(reset_at, COALESCE(terminated_at, reset_at)), deadline_at)), 0) AS remaining_seconds
+        FROM exam_monitor_history WHERE team_id = ? AND exam_id = ?
         ORDER BY attempt_id DESC LIMIT 1 FOR UPDATE');
     $retryQuery->execute([$_SESSION['team_id'], $exam_id]);
-    $retryId = $retryQuery->fetchColumn();
-    $retry = (int) ($retryId !== false);
+    $resetAttempt = $retryQuery->fetch(PDO::FETCH_ASSOC);
+    $remainingSeconds = $resetAttempt ? (int) $resetAttempt['remaining_seconds'] : null;
+    if ($resetAttempt && ($resetAttempt['retry_used_at'] !== null || $remainingSeconds === 0)) {
+        $pdo->rollBack();
+        http_response_code(403);
+        exit('This exam attempt has no remaining time to resume.');
+    }
     $stmt = $pdo->prepare('INSERT INTO exam_attempts (exam_id, team_id, deadline_at)
-        SELECT e.id, t.id, TIMESTAMPADD(MINUTE, GREATEST(1, COALESCE(e.duration_minutes, 60)),
-            CASE WHEN ? = 1 THEN NOW() ELSE COALESCE(e.start_time, NOW()) END)
+        SELECT e.id, t.id, COALESCE(TIMESTAMPADD(SECOND, ?, NOW()),
+            TIMESTAMPADD(MINUTE, GREATEST(1, COALESCE(e.duration_minutes, 60)), COALESCE(e.start_time, NOW())))
         FROM exams e JOIN teams t ON t.id = ?
         WHERE e.id = ? AND e.available = 1
           AND (e.start_time IS NULL OR (e.start_time <= NOW() AND (? = 1 OR
             TIMESTAMPADD(MINUTE, GREATEST(1, COALESCE(e.duration_minutes, 60)), e.start_time) > NOW())))');
-    $stmt->execute([$retry, $_SESSION['team_id'], $exam_id, $retry]);
+    $stmt->execute([$remainingSeconds, $_SESSION['team_id'], $exam_id, (int) (bool) $resetAttempt]);
     $started = $stmt->rowCount() === 1;
-    if ($started && $retry) {
-        $pdo->prepare('UPDATE exam_monitor_history SET retry_used_at = NOW() WHERE attempt_id = ?')->execute([$retryId]);
+    if ($started && $resetAttempt) {
+        $pdo->prepare('UPDATE exam_monitor_history SET retry_used_at = NOW() WHERE attempt_id = ?')
+            ->execute([$resetAttempt['attempt_id']]);
     }
     $pdo->commit();
     if (!$started) {

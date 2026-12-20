@@ -53,7 +53,7 @@ flowchart LR
 1. A team signs in and accepts the rules for an available exam. The server binds its session to the exam attempt and issues an attempt-scoped token.
 2. Fullscreen and focus enable editor interaction. The editor sends periodic workspace updates. The server credits short heartbeat gaps for the active unsolved question and tracks the overall deadline separately.
 3. Grading validates the question belongs to the exam, enforces the per-team lock and quota, sends hidden tests to the judge, and rechecks the attempt before saving. A later failure does not overwrite an earlier pass.
-4. Monitoring persists reported signals and ends an attempt after two counted hidden-tab incidents. A reset archives attempt monitoring and requires a fresh attempt.
+4. Monitoring persists reported signals and ends an attempt after two counted hidden-tab incidents. A reset archives attempt monitoring. When the team rejoins, the server gives them the seconds left at termination, or at reset if the attempt was still running. An attempt with zero seconds left cannot resume.
 5. The leaderboard reads provisional data until official standings are saved. Publishing requires a closed exam and reviewed pending scoring incidents.
 
 ### Certificate lifecycle
