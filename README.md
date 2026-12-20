@@ -16,4 +16,4 @@ For an existing installation, read [Installation and operations](docs/operations
 
 ## License and contributions
 
-Under the [CodeCom license](LICENSE), Supreme Knowledge Foundation (SKF) may deploy covered releases for its own operations, anyone may contribute, and sales are prohibited. The terms preserve rights already granted under [Apache License 2.0](LICENSE-APACHE-2.0). See the [contribution guide](CONTRIBUTING.md) for how to submit changes.
+CodeCom is source-available under the [CodeCom license](LICENSE). Anyone may use and host CodeCom for non-commercial activities, including non-commercial coding competitions, and anyone may contribute. The license prohibits selling CodeCom, using it for commercial purposes, or offering it as a paid hosted service. The terms preserve rights already granted under [Apache License 2.0](LICENSE-APACHE-2.0). See the [contribution guide](CONTRIBUTING.md) for how to submit changes.
