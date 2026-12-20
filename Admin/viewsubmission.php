@@ -24,6 +24,66 @@ if (!$team) {
     die("Team not found.");
 }
 
+$reviewSecret = $_SESSION['submission_review_secret'] ??= bin2hex(random_bytes(32));
+$reviewToken = static function (array $submission) use ($reviewSecret): string {
+    return hash_hmac('sha256', serialize([
+        $submission['id'], $submission['team_id'], $submission['language'], $submission['code'],
+    ]), $reviewSecret);
+};
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $submissionId = filter_var($_POST['submission_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    $token = $_POST['review_token'] ?? null;
+    if (!$submissionId || !is_string($token)) {
+        http_response_code(400);
+        exit('Invalid submission review.');
+    }
+    try {
+        $lookup = $pdo->prepare('SELECT * FROM submissions WHERE id = ? AND team_id = ?');
+        $lookup->execute([$submissionId, $team_id]);
+        $reviewed = $lookup->fetch(PDO::FETCH_ASSOC);
+        if (!$reviewed || !hash_equals($reviewToken($reviewed), $token)) {
+            throw new DomainException('The submission changed or is unavailable. Review the current code before marking it correct.');
+        }
+        $pdo->beginTransaction();
+        // Serialize with judge writes and publication for this exam.
+        $lock = $pdo->prepare('SELECT id FROM exams WHERE id = ? FOR UPDATE');
+        $lock->execute([$reviewed['exam_id']]);
+        if ($lock->fetchColumn() === false) {
+            throw new DomainException('This exam is unavailable.');
+        }
+        $published = $pdo->prepare('SELECT 1 FROM exam_published_standings WHERE exam_id = ?');
+        $published->execute([$reviewed['exam_id']]);
+        if ($published->fetchColumn()) {
+            throw new DomainException('Official standings have already been published for this exam.');
+        }
+        $current = $pdo->prepare('SELECT * FROM submissions WHERE id = ? AND team_id = ? FOR UPDATE');
+        $current->execute([$submissionId, $team_id]);
+        $submission = $current->fetch(PDO::FETCH_ASSOC);
+        if (!$submission || !hash_equals($reviewToken($submission), $token)) {
+            throw new DomainException('The submission changed. Review the current code before marking it correct.');
+        }
+        $pdo->prepare('UPDATE submissions SET pass = 1 WHERE id = ? AND team_id = ?')
+            ->execute([$submissionId, $team_id]);
+        $pdo->commit();
+        $message = 'Submission marked correct.';
+    } catch (DomainException | PDOException $error) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        $message = $error instanceof DomainException ? $error->getMessage() : 'Could not save the submission review.';
+        if ($error instanceof PDOException) {
+            error_log('Submission review failed (SQLSTATE ' . $error->getCode() . ').');
+        }
+    }
+    $_SESSION['submission_review_message'] = $message;
+    header('Location: viewsubmission.php?team_id=' . $team_id . '#submission-' . $submissionId, true, 303);
+    exit;
+}
+
+$message = $_SESSION['submission_review_message'] ?? '';
+unset($_SESSION['submission_review_message']);
+
 // Fetch submissions for this team
 $stmt = $pdo->prepare("SELECT * FROM submissions WHERE team_id = ? ORDER BY question_id");
 $stmt->execute([$team_id]);
@@ -201,9 +261,13 @@ $submissions = $stmt->fetchAll(PDO::FETCH_ASSOC);
         </div>
     </div>
 
+    <?php if ($message !== ''): ?>
+        <p role="status"><?= htmlspecialchars($message) ?></p>
+    <?php endif; ?>
+
     <?php if ($submissions): ?>
         <?php foreach ($submissions as $index => $submission): ?>
-            <div class="submission-card">
+            <div class="submission-card" id="submission-<?= (int) $submission['id'] ?>">
                 <div class="card-header">
                     <div class="q-label">
                         <i data-lucide="file-code" width="16" color="var(--accent)"></i>
@@ -219,6 +283,11 @@ $submissions = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         <span class="status-badge status-fail">
                             <i data-lucide="x-circle" width="12" style="vertical-align: middle;"></i> Failed
                         </span>
+                        <form method="post" action="?team_id=<?= $team_id ?>">
+                            <input type="hidden" name="submission_id" value="<?= (int) $submission['id'] ?>">
+                            <input type="hidden" name="review_token" value="<?= $reviewToken($submission) ?>">
+                            <button type="submit">Mark correct</button>
+                        </form>
                     <?php endif; ?>
                 </div>
 

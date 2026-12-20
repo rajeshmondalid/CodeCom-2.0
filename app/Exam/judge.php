@@ -177,12 +177,21 @@ function examJudgePost(array $connection, array $payload, int $timeout): array
     $headers = ['Content-Type: application/json', 'Authorization: ' . examJudgeApiKey()];
 
     $body = '';
+    $retryAfter = null;
     $handle = curl_init();
     curl_setopt_array($handle, $connection + [
         CURLOPT_POST => true,
         CURLOPT_HTTPHEADER => $headers,
         CURLOPT_CONNECTTIMEOUT => 4,
         CURLOPT_TIMEOUT => $timeout,
+        CURLOPT_HEADERFUNCTION => static function ($handle, string $line) use (&$retryAfter): int {
+            if (stripos($line, 'Retry-After:') === 0) {
+                $value = trim(substr($line, strlen('Retry-After:')));
+                $date = ctype_digit($value) ? null : strtotime($value);
+                $retryAfter = $date === null ? (int) $value : ($date === false ? null : max(0, $date - time()));
+            }
+            return strlen($line);
+        },
         CURLOPT_WRITEFUNCTION => static function ($handle, string $chunk) use (&$body): int {
             if (strlen($body) + strlen($chunk) > 65536) {
                 return 0;
@@ -192,15 +201,27 @@ function examJudgePost(array $connection, array $payload, int $timeout): array
         },
         CURLOPT_POSTFIELDS => json_encode($payload, JSON_THROW_ON_ERROR),
     ]);
+    $deadline = microtime(true) + $timeout;
     $success = curl_exec($handle);
     $status = curl_getinfo($handle, CURLINFO_HTTP_CODE);
+    if ($status === 429) {
+        // Retry once within the original request budget and spread concurrent retries.
+        $delay = max(1, $retryAfter ?? 2) + random_int(0, 750) / 1000;
+        if ($delay <= 6 && $deadline - microtime(true) > $delay + 1) {
+            usleep((int) ($delay * 1000000));
+            $body = '';
+            curl_setopt($handle, CURLOPT_TIMEOUT_MS, max(1, (int) (($deadline - microtime(true)) * 1000)));
+            $success = curl_exec($handle);
+            $status = curl_getinfo($handle, CURLINFO_HTTP_CODE);
+        }
+    }
     $error = curl_errno($handle);
     curl_close($handle);
     if (in_array($error, [CURLE_COULDNT_CONNECT, CURLE_COULDNT_RESOLVE_HOST, CURLE_OPERATION_TIMEDOUT], true)) {
         throw new ExamJudgeOffline('The code judge did not respond.');
     }
     if ($status === 429) {
-        throw new ExamJudgeBusy('The code judge is busy or has reached its execution limit.');
+        throw new ExamJudgeBusy('OnlineCompiler.io returned HTTP 429.');
     }
     if ($status === 401 || $status === 403) {
         throw new RuntimeException('The code judge rejected its credentials.');
